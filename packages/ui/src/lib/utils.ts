@@ -1,5 +1,7 @@
 import * as React from "react";
 
+export { cn } from "cn";
+
 /** Tailwind's `md`, where the page layout gains its sidebar. */
 export const DESKTOP_QUERY = "(min-width: 768px)";
 
