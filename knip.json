@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "includeEntryExports": true,
+  "treatConfigHintsAsErrors": true,
+  "ignoreBinaries": ["ffmpeg"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/legacy-session-fixture/*.ts"]
+    },
+    "apps/expo": {
+      "entry": ["modules/*/src/*.web.ts"],
+      "ignoreDependencies": ["expo-updates"],
+      "includeEntryExports": false
+    },
+    "apps/web": {
+      "ignoreDependencies": ["@tailwindcss/postcss"]
+    },
+    "packages/ui": {
+      "includeEntryExports": false
+    }
+  }
+}

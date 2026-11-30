@@ -1,6 +1,6 @@
 import { defineRelations } from "drizzle-orm";
 
-import * as schema from "./drizzle-schema";
+import * as schema from "./drizzle-schema.ts";
 
 /** The one relation graph, keyed by the schema's export names. `drizzle-client.ts`
     hands it to `drizzle()`, which is what makes `db.query.<table>` exist.

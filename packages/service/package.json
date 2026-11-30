@@ -9,15 +9,14 @@
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "test": "NODE_ENV=test node --import tsx --test --test-reporter=spec 'src/**/*.test.ts'",
-    "test:db": "NODE_ENV=test RUN_DB_TESTS=1 pnpm with-env tsx --test --test-concurrency=1 --test-global-setup=./src/integration-setup.ts 'src/**/*.integration.ts'",
-    "typecheck": "tsc --noEmit",
-    "with-env": "dotenv -e ../../.env.database -e ../../.env --"
+    "test": "dotenv -e ../../.env.database -- pnpm test:node",
+    "test:node": "NODE_ENV=test POSTGRES_URL=${TEST_POSTGRES_URL:-} node --import tsx --test --test-concurrency=1 --test-reporter=spec 'src/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@orpc/server": "catalog:",
-    "@repo/contract": "workspace:^",
-    "@repo/db": "workspace:^",
+    "@repo/contract": "workspace:*",
+    "@repo/db": "workspace:*",
     "bcryptjs": "^3.0.3",
     "cookie-signature": "^1.2.2",
     "drizzle-orm": "catalog:",

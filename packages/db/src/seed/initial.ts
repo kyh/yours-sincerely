@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { inSequence } from "@repo/contract/in-sequence";
 import { eq } from "drizzle-orm";
 
-import { db } from "../drizzle-client";
-import { block, flag, like, post, user } from "../drizzle-schema";
+import { db } from "../drizzle-client.ts";
+import { block, flag, like, post, user } from "../drizzle-schema.ts";
 
 const chunksOf = function* chunksOf<T>(rows: T[], size: number) {
   for (let index = 0; index < rows.length; index += size) {

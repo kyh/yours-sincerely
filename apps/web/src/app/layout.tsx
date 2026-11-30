@@ -89,11 +89,7 @@ const fontSans = Inter({
   variable: "--font-sans",
 });
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-const RootLayout = (props: LayoutProps) => (
+const RootLayout = (props: LayoutProps<"/">) => (
   <html lang="en" suppressHydrationWarning>
     <body className={cn("bg-background text-foreground font-sans antialiased", fontSans.variable)}>
       <CapacitorBridge />

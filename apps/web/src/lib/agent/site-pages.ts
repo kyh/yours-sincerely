@@ -15,7 +15,7 @@ export type Block =
   | { kind: "list"; items: Inline[][] }
   | { kind: "table"; head: string[]; rows: string[][] };
 
-export interface Section {
+interface Section {
   heading: string;
   blocks: Block[];
 }

@@ -1,10 +1,6 @@
 {
-  "extends": "@kyh/tsconfig/base.json",
+  "extends": "@kyh/tsconfig/node.json",
   "compilerOptions": {
-    "allowImportingTsExtensions": true,
-    // Only for the WHATWG `URL` global that `auth/auth-navigation.ts` needs: the base lib
-    // is ES2023, which has no `URL`, and pulling in `dom` would let modules that
-    // also run on the server reach for `window`. Matches packages/db.
     "types": ["node"]
   },
   "include": ["src"],

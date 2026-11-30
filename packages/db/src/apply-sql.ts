@@ -5,7 +5,7 @@ import path from "node:path";
 import { inSequence } from "@repo/contract/in-sequence";
 import postgres from "postgres";
 
-import { toDirectConnectionUrl } from "./connection-url";
+import { toDirectConnectionUrl } from "./connection-url.ts";
 
 const SQL_DIR = path.join(import.meta.dirname, "..", "sql");
 

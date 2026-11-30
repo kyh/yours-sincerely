@@ -5,7 +5,7 @@ import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk";
 
 /** Every payload a push can carry, so a client parses a tapped notification
     back into one of @repo/contract's shapes rather than a loose dictionary. */
-export type PushData = NewCommentNotificationData;
+type PushData = NewCommentNotificationData;
 
 export interface PushMessage {
   userId: string;
@@ -24,9 +24,8 @@ export interface PushDependencies {
   logError: (message: string) => void;
 }
 
-export interface PushOutcome {
+interface PushOutcome {
   sent: number;
-  /** Tokens Expo reported as `DeviceNotRegistered`, now deleted. */
   pruned: string[];
   failed: number;
 }

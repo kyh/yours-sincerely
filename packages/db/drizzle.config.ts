@@ -1,6 +1,6 @@
 import type { Config } from "drizzle-kit";
 
-import { toDirectConnectionUrl, withLockTimeout } from "./src/connection-url";
+import { toDirectConnectionUrl, withLockTimeout } from "./src/connection-url.ts";
 
 const postgresUrl = process.env.POSTGRES_URL;
 

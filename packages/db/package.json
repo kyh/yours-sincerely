@@ -11,22 +11,25 @@
   "scripts": {
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test --test-reporter=spec 'src/**/*.test.ts'",
+    "test": "node --test --test-reporter=spec 'src/**/*.test.ts'",
     "supabase": "pnpm with-env supabase",
     "drizzle:kit": "pnpm with-env drizzle-kit",
-    "seed": "pnpm with-env tsx src/seed/initial.ts",
-    "start": "supabase start --runtime native && supabase status --env --output-format text --override-name DB_URL=POSTGRES_URL > ../../.env.database",
+    "seed": "pnpm with-env node src/seed/initial.ts",
+    "start": "supabase start --runtime native && supabase status --env --output-format text --override-name DB_URL=POSTGRES_URL > ../../.env.database && dotenv -e ../../.env.database -- node src/test-url.ts >> ../../.env.database",
     "stop": "supabase stop",
     "reset": "pnpm start && supabase db reset && pnpm push && pnpm seed",
     "status": "supabase status",
-    "push": "pnpm with-env sh -c 'drizzle-kit push --force && tsx src/apply-sql.ts'",
-    "push:remote": "dotenv -e ../../.env.production.local -- sh -c 'drizzle-kit push --explain && printf \"Apply the plan above to PRODUCTION? Type yes: \" && read answer && [ \"$answer\" = yes ] && drizzle-kit push && tsx src/apply-sql.ts'",
-    "apply-sql": "pnpm with-env tsx src/apply-sql.ts",
+    "push": "pnpm with-env pnpm push:apply && pnpm push:test",
+    "push:apply": "drizzle-kit push --force && node src/apply-sql.ts",
+    "push:test": "pnpm with-env node src/push-test.ts",
+    "push:check": "pnpm with-env node src/check-push.ts",
+    "push:remote": "dotenv -e ../../.env.production.local -- sh -c 'drizzle-kit push --explain && printf \"Apply the plan above to PRODUCTION? Type yes: \" && read answer && [ \"$answer\" = yes ] && drizzle-kit push && node src/apply-sql.ts'",
+    "apply-sql": "pnpm with-env node src/apply-sql.ts",
     "studio": "pnpm with-env drizzle-kit studio",
     "with-env": "dotenv -e ../../.env.database -e ../../.env --"
   },
   "dependencies": {
-    "@repo/contract": "workspace:^",
+    "@repo/contract": "workspace:*",
     "drizzle-orm": "catalog:",
     "postgres": "^3.4.9"
   },
@@ -36,7 +39,7 @@
     "dotenv-cli": "catalog:",
     "drizzle-kit": "1.0.0-rc.4",
     "supabase": "^2.122.1",
-    "tsx": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   }
 }

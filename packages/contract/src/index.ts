@@ -32,7 +32,7 @@ export type Contract = typeof contract;
 
 export type ContractClient = RouterContractClient<Contract>;
 
-export type RouterInputs = InferContractRouterInputs<Contract>;
+type RouterInputs = InferContractRouterInputs<Contract>;
 
 export type RouterOutputs = InferContractRouterOutputs<Contract>;
 

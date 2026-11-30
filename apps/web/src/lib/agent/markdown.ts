@@ -127,7 +127,7 @@ const quote = (text: string) =>
 
 const letterDate = (createdAt: string) => createdAt.slice(0, 10);
 
-export const renderLetter = (letter: MarkdownLetter) =>
+const renderLetter = (letter: MarkdownLetter) =>
   [
     `### ${letter.createdBy}, ${letterDate(letter.createdAt)}`,
     "",

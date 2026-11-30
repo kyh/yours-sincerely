@@ -12,7 +12,7 @@ interface Like {
 
 /** The server's own count after the write, so a client can patch its cache
     instead of refetching. Undefined when the letter is gone. */
-export interface LikeState {
+interface LikeState {
   id: string;
   isLiked: boolean;
   likeCount: number;

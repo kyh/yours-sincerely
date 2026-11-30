@@ -5,7 +5,7 @@ import {
   resolveRuntimeConnectionUrl,
   toDirectConnectionUrl,
   withLockTimeout,
-} from "./connection-url";
+} from "./connection-url.ts";
 
 test("rewrites a Supabase pooler URL to the direct port", () => {
   assert.equal(

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PUSH_PLATFORMS = ["ios", "android"] as const;
+const PUSH_PLATFORMS = ["ios", "android"] as const;
 
 export type PushPlatform = (typeof PUSH_PLATFORMS)[number];
 
@@ -21,13 +21,9 @@ export const registerPushTokenInput = z.object({
   token: expoPushToken,
 });
 
-export type RegisterPushTokenInput = z.infer<typeof registerPushTokenInput>;
-
 /** Signed-out devices unregister with the capability minted while they were
     signed in; see packages/service/src/auth/push-cleanup-capability.ts. */
 export const unregisterPushTokenInput = z.object({
   capability: z.string().min(1),
   token: expoPushToken,
 });
-
-export type UnregisterPushTokenInput = z.infer<typeof unregisterPushTokenInput>;

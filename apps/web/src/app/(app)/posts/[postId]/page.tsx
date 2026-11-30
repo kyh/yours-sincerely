@@ -10,23 +10,17 @@ import { siteConfig } from "@/lib/site-config";
 import { fetchOrNotFound, HydrateClient, orpc } from "@/orpc/server";
 import { PostPage } from "./post-page";
 
-interface Props {
-  params: Promise<{
-    postId: string;
-  }>;
-}
-
 const loadLetter = async (postId: string) =>
   await fetchOrNotFound(orpc.post.getPost.queryOptions({ input: { postId } }));
 
-export const generateMetadata = async (props: Props) => {
+export const generateMetadata = async (props: PageProps<"/posts/[postId]">) => {
   const { postId } = await props.params;
   const { post } = await loadLetter(postId);
 
   return letterMetadata(post) satisfies Metadata;
 };
 
-const Page = async (props: Props) => {
+const Page = async (props: PageProps<"/posts/[postId]">) => {
   const params = await props.params;
 
   const { post } = await loadLetter(params.postId);

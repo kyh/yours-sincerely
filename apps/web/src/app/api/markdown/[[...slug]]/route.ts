@@ -13,10 +13,6 @@ import { resolveMarkdownRoute } from "@/lib/agent/markdown-routes";
 import { contactPage, privacyPage, termsPage } from "@/lib/agent/site-pages";
 import { caller } from "@/orpc/server";
 
-interface MarkdownParams {
-  params: Promise<{ slug?: string[] }>;
-}
-
 interface MarkdownResult {
   body: string;
   status: 200 | 404;
@@ -90,7 +86,10 @@ const buildMarkdown = async (pathname: string) => {
  * The Markdown half of content negotiation. `src/proxy.ts` rewrites here when a
  * client prefers `text/markdown`; nothing links to `/api/markdown/*` directly.
  */
-export const GET = async (_request: Request, { params }: MarkdownParams) => {
+export const GET = async (
+  _request: Request,
+  { params }: RouteContext<"/api/markdown/[[...slug]]">,
+) => {
   const { slug = [] } = await params;
   const { body, status } = await buildMarkdown(`/${slug.join("/")}`);
 

@@ -1,8 +1,8 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { resolveRuntimeConnectionUrl } from "./connection-url";
-import { relations } from "./drizzle-relations";
+import { resolveRuntimeConnectionUrl } from "./connection-url.ts";
+import { relations } from "./drizzle-relations.ts";
 
 const client = postgres(
   resolveRuntimeConnectionUrl({

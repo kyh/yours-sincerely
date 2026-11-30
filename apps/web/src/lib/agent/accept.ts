@@ -1,3 +1,5 @@
+const PRODUCED_MEDIA_TYPES = ["text/html", "text/markdown"] as const;
+
 /**
  * RFC 9110 §12.5.1 Accept negotiation, narrowed to the two representations this
  * site produces. Implements the acceptmarkdown.com contract:
@@ -6,12 +8,8 @@
  * Pure and framework-free on purpose — `src/proxy.ts` is the only caller, and
  * proxy code cannot be exercised in a unit test.
  */
-
-export const PRODUCED_MEDIA_TYPES = ["text/html", "text/markdown"] as const;
-
 export type ProducedMediaType = (typeof PRODUCED_MEDIA_TYPES)[number];
 
-export const HTML_CONTENT_TYPE = "text/html; charset=utf-8";
 export const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
 
 interface AcceptEntry {
@@ -53,7 +51,7 @@ const specificityOf = (range: string) => {
   return 2;
 };
 
-export const parseAcceptHeader = (header: string) =>
+const parseAcceptHeader = (header: string) =>
   header
     .split(",")
     .map((raw, position) => {

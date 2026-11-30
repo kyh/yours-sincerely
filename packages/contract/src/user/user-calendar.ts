@@ -21,7 +21,7 @@ export interface CalendarDay {
   level: CalendarLevel;
 }
 
-export type CalendarWeek = (CalendarDay | undefined)[];
+type CalendarWeek = (CalendarDay | undefined)[];
 
 export type CalendarWeeks = CalendarWeek[];
 

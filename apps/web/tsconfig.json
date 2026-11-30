@@ -2,6 +2,7 @@
   "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
     "jsx": "preserve",
+    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"]
     },
@@ -11,6 +12,6 @@
     // which runs on plain `node --test`, can load it without a loader.
     "allowImportingTsExtensions": true
   },
-  "include": [".", ".next/types/**/*.ts"],
+  "include": [".", "src/app/.well-known/**/*", ".next/types/**/*.ts"],
   "exclude": ["node_modules"]
 }

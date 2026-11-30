@@ -4,6 +4,9 @@ packages:
 
 catalog:
   "@base-ui/react": ^1.9.0
+  "@capacitor/app": ^8.1.2
+  "@capacitor/core": ^8.6.2
+  "@capacitor/splash-screen": ^8.0.2
   "@kyh/tsconfig": ^1.4.0
   "@orpc/client": 2.0.0-beta.45
   "@orpc/contract": 2.0.0-beta.45

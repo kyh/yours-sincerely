@@ -13,13 +13,7 @@ export const metadata: Metadata = {
   title: "Profile",
 };
 
-interface Props {
-  params: Promise<{
-    userId: string;
-  }>;
-}
-
-const Page = async (props: Props) => {
+const Page = async (props: PageProps<"/profile/[userId]">) => {
   const params = await props.params;
 
   const { user } = await fetchOrNotFound(

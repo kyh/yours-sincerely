@@ -12,11 +12,7 @@ export const metadata: Metadata = {
   title: "Sign Up",
 };
 
-interface Props {
-  searchParams: Promise<{ next?: string | string[] }>;
-}
-
-const Page = async ({ searchParams }: Props) => {
+const Page = async ({ searchParams }: PageProps<"/auth/sign-up">) => {
   const { next } = await searchParams;
 
   return (

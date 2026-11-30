@@ -8,7 +8,7 @@ import { HydrateClient, prefetch, orpc } from "@/orpc/server";
 
 export const dynamic = "force-dynamic";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+const Layout = ({ children }: LayoutProps<"/">) => {
   prefetch(orpc.auth.workspace.queryOptions());
 
   return (
