@@ -38,7 +38,7 @@ packages
 
 ### Install dependencies
 
-- [Node.js](https://nodejs.org/en) - LTS version recommended (24.x)
+- [Node.js](https://nodejs.org/en) - LTS version recommended (26.x)
 - macOS on Apple silicon, or Linux - the local database is the Supabase CLI (installed by
   `pnpm install`) running Postgres natively
 
