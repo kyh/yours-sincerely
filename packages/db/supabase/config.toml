@@ -3,7 +3,7 @@
 project_id = "zmdrwswxugswzmcokvff"
 
 # Postgres is the only service this app runs on. Sessions are hand-rolled, not Supabase
-# Auth; the Data API is OFF in production (CLAUDE.md); nothing uses Storage, Realtime or
+# Auth; the Data API is OFF in production (AGENTS.md); nothing uses Storage, Realtime or
 # Edge Functions. So the local stack is Postgres alone: nothing downloaded or running that
 # the app never calls, and no local Data API that production does not have.
 [api]

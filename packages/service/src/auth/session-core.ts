@@ -71,7 +71,7 @@ export const resolveCookieSecret = (env: SecretEnv) => {
 export const sessionCookieOptions = (isLocal: boolean) =>
   ({
     httpOnly: true,
-    // WARNING: the browser's ceiling, not a session lifetime: sessions never expire (CLAUDE.md).
+    // WARNING: the browser's ceiling, not a session lifetime: sessions never expire (AGENTS.md).
     maxAge: BROWSER_COOKIE_MAX_AGE_SECONDS,
     path: "/",
     sameSite: "lax",
