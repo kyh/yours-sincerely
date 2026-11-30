@@ -64,7 +64,7 @@ const startPostgres = () => {
     throw error;
   }
 
-  console.log("  ✓ Postgres ready, its URL in .env.local");
+  console.log("  ✓ Postgres ready, its URL in .env.database");
 };
 
 const pushSchema = () => {
