@@ -44,6 +44,8 @@ catalogs:
     # Expo SDK 57 blesses TS 6; the rest of the repo is on 7.
     typescript: ~6.0.3
 
+catalogPrune: true
+
 # package.json says `warn` so npm and npx keep working on another Node; pnpm downloads the pinned one.
 runtimeOnFail: download
 
@@ -71,6 +73,11 @@ overrides:
   lightningcss: "1.30.1"
   lucide-react: "catalog:"
 
+# Stated although 1440 is pnpm's default: only an explicit value is strict. The
+# built-in one falls back to a version inside the cooldown when no older one
+# satisfies the range, which a pinned or freshly bumped range always hits.
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@orpc/client@2.0.0-beta.45"
   - "@orpc/contract@2.0.0-beta.45"
@@ -79,4 +86,3 @@ minimumReleaseAgeExclude:
   - "@orpc/server@2.0.0-beta.45"
   - "@orpc/shared@2.0.0-beta.45"
   - "@orpc/tanstack-query@2.0.0-beta.45"
-  - expo-notifications@57.0.24
