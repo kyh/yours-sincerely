@@ -1,0 +1,21 @@
+---
+name: practices-orpc
+description: How this repo does oRPC and the public docs each convention follows (the contract, its implementation, the handler, clients and retries). Use before changing the API contract, a router, the RPC route or an oRPC client, so the change follows the current upstream guide.
+---
+
+# oRPC practices
+
+How this repo does it, and the public guide each choice follows. Each row is a convention, where it lives, and the upstream page that documents it.
+
+- **Read the linked page before you build.** The link is the source of truth, not the row. If upstream has moved on, follow upstream and update the row.
+- **Change the row with the code.** Adopting, dropping or changing a convention changes its row in the same commit.
+- **No row without a link.** Where upstream is silent, the row says what the choice rests on instead.
+
+| Practice                                                                                                                                                                                                                                                         | Where                                                                 | Upstream                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Contract-first: `@repo/contract` defines each procedure's input in zod and its output as `type<T>()`; `@repo/service` implements it.                                                                                                                             | `packages/contract`, `packages/service`                               | [Define contract](https://orpc.dev/docs/contract-first/define-contract)                            |
+| The contract is its own package with no dependency on the database or the server, so the web app and the Expo app both import it.                                                                                                                                | `packages/contract/package.json`                                      | [Monorepo setup](https://orpc.dev/docs/best-practices/monorepo-setup)                              |
+| One `os = implement(contract)` implements it. `requireUser` goes on the implementer (`os.<router>.use`), never on the procedure, and routers stay plain objects that only `root-router.ts` passes to `os.router()`: middleware applied at two levels runs twice. | `packages/service/src/orpc.ts`, `packages/service/src/root-router.ts` | [Implement contract](https://orpc.dev/docs/contract-first/implement-contract)                      |
+| The RPC route exports `POST` alone, narrower than the adapter guide's six methods. `RPCLink` sends POST by default and the handler leaves GET unmatched.                                                                                                         | `apps/web/src/app/api/orpc/[[...rest]]/route.ts`                      | [RPC handler](https://orpc.dev/docs/rpc-handler), [RPCLink](https://orpc.dev/docs/client/rpc-link) |
+| The browser link throws when used on the server. Server rendering reads through the in-process client and prefetches.                                                                                                                                            | `apps/web/src/orpc/react.tsx`, `apps/web/src/orpc/server.tsx`         | [Next.js adapter](https://orpc.dev/docs/adapters/next)                                             |
+| Queries retry by error code: never for an answer the server would repeat (`UNAUTHORIZED`, `NOT_FOUND`, …), otherwise TanStack's default three.                                                                                                                   | `packages/contract/src/client/query-retry.ts`                         | [Query retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)       |
