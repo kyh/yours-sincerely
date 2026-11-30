@@ -1,9 +1,16 @@
 import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
-const DRY_RUN = process.argv.includes("--dry-run");
+
+const { values: flags } = parseArgs({
+  options: { "dry-run": { default: false, type: "boolean" }, yes: { type: "boolean" } },
+});
+
+const DRY_RUN = flags["dry-run"];
 
 const DIM = "\u001B[2m";
 const CYAN = "\u001B[36m";
@@ -40,13 +47,16 @@ const createEnv = () => {
   }
 
   if (DRY_RUN) {
-    console.log("  [dry-run] copy .env.example to .env");
+    console.log("  [dry-run] write .env from .env.example, with a fresh COOKIE_SECRET");
 
     return;
   }
 
-  fs.copyFileSync(envFile(".env.example"), envFile(".env"));
-  console.log("  ✓ .env created from .env.example");
+  const secret = `COOKIE_SECRET="${randomBytes(32).toString("base64")}"`;
+  const example = fs.readFileSync(envFile(".env.example"), "utf-8");
+
+  fs.writeFileSync(envFile(".env"), example.replace(/^COOKIE_SECRET=.*$/mu, secret));
+  console.log("  ✓ .env created from .env.example, with a fresh COOKIE_SECRET");
 };
 
 const startPostgres = () => {
@@ -115,7 +125,9 @@ const main = () => {
 
   console.log(`\n  ${GREEN}Setup complete!${RESET}\n`);
   console.log(`  Start:  ${CYAN}pnpm dev:web${RESET}   (→ http://localhost:3000)`);
-  console.log(`  Verify: ${CYAN}pnpm verify${RESET}    (typecheck · lint · format · test · build)`);
+  console.log(
+    `  Verify: ${CYAN}pnpm verify${RESET}    (typecheck · lint · format · knip · test · build)`,
+  );
   console.log(`  Login:  none seeded; sign up at ${CYAN}/auth/sign-up${RESET} (see AGENTS.md)`);
   console.log(`  Agents: read ${CYAN}AGENTS.md${RESET}\n`);
 };

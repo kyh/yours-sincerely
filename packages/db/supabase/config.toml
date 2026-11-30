@@ -1,6 +1,6 @@
-# Local Supabase, as `pnpm db:start` runs it. It shapes the local stack only; production
-# is the hosted project named here.
-project_id = "zmdrwswxugswzmcokvff"
+# Local Supabase, as `pnpm db:start` runs it. It shapes the local stack only and names no
+# hosted project: nothing here links the CLI to production.
+project_id = "yours-sincerely"
 
 # Postgres is the only service this app runs on. Sessions are hand-rolled, not Supabase
 # Auth; the Data API is OFF in production (AGENTS.md); nothing uses Storage, Realtime or
