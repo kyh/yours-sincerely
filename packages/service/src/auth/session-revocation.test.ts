@@ -6,7 +6,7 @@ import { eq, inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { token as tokenTable, user } from "@repo/db/drizzle-schema";
 
-import { createCaller, runWithoutCookieScope } from "../test-utils";
+import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
 import { hashResetToken } from "./password-reset-core";
 import { authenticateSessionValue } from "./session";
 import {
@@ -17,8 +17,7 @@ import {
   signSession,
 } from "./session-core";
 import { findSessionUser } from "./session-user";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -83,7 +82,7 @@ const createResetToken = async (userId: string) => {
 
 test(
   "THE MASS-LOGOUT GUARD: a cookie with no `epoch` field still authenticates",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
 
@@ -110,7 +109,7 @@ test(
   },
 );
 
-test("a password reset revokes sessions captured beforehand", { skip }, async () => {
+test("a password reset revokes sessions captured beforehand", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -144,7 +143,7 @@ test("a password reset revokes sessions captured beforehand", { skip }, async ()
   }
 });
 
-test("the person who reset the password stays signed in", { skip }, async () => {
+test("the person who reset the password stays signed in", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -168,7 +167,7 @@ test("the person who reset the password stays signed in", { skip }, async () => 
   }
 });
 
-test("sliding renewal cannot resurrect a revoked session", { skip }, async () => {
+test("sliding renewal cannot resurrect a revoked session", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -195,28 +194,32 @@ test("sliding renewal cannot resurrect a revoked session", { skip }, async () =>
   }
 });
 
-test("signOutEverywhere invalidates a cookie captured beforehand", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "signOutEverywhere invalidates a cookie captured beforehand",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const captured = mintSessionCookie(fixture.userId, 0);
-    assert.equal(await authenticates(captured), true);
+    try {
+      const captured = mintSessionCookie(fixture.userId, 0);
+      assert.equal(await authenticates(captured), true);
 
-    await runWithoutCookieScope(async () => await fixture.caller.auth.signOutEverywhere());
+      await runWithoutCookieScope(async () => await fixture.caller.auth.signOutEverywhere());
 
-    assert.equal(await authenticates(captured), false);
-    assert.equal(
-      await authenticates(
-        mintSessionCookie(fixture.userId, await readSessionEpoch(fixture.userId)),
-      ),
-      true,
-    );
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(await authenticates(captured), false);
+      assert.equal(
+        await authenticates(
+          mintSessionCookie(fixture.userId, await readSessionEpoch(fixture.userId)),
+        ),
+        true,
+      );
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("issuing a new reset link burns the outstanding ones", { skip }, async () => {
+test("issuing a new reset link burns the outstanding ones", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {

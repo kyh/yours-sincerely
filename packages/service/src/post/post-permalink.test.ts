@@ -7,10 +7,9 @@ import { db } from "@repo/db/drizzle-client";
 import { block, like, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { callerFor, createCaller } from "../test-utils";
+import { callerFor, createCaller } from "../test-support/router-caller.test-utils";
 import { FLAG_HIDE_THRESHOLD } from "./post-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -67,74 +66,86 @@ const createFixture = async () => {
   };
 };
 
-test("comments are served oldest first, and a like does not reorder them", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "comments are served oldest first, and a like does not reorder them",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const [firstReplyId] = fixture.replyIds;
-    assert.ok(firstReplyId !== undefined);
-    await fixture.reader.like.createLike({ postId: firstReplyId });
+    try {
+      const [firstReplyId] = fixture.replyIds;
+      assert.ok(firstReplyId !== undefined);
+      await fixture.reader.like.createLike({ postId: firstReplyId });
 
-    const { post: served } = await fixture.reader.post.getPost({ postId: fixture.letterId });
+      const { post: served } = await fixture.reader.post.getPost({ postId: fixture.letterId });
 
-    assert.deepEqual(
-      served.comments?.map((comment) => comment.id),
-      fixture.replyIds,
-    );
-    assert.equal(served.comments?.[0]?.isLiked, true);
-    assert.equal(served.comments?.[0]?.likeCount, 1);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.deepEqual(
+        served.comments?.map((comment) => comment.id),
+        fixture.replyIds,
+      );
+      assert.equal(served.comments?.[0]?.isLiked, true);
+      assert.equal(served.comments?.[0]?.likeCount, 1);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("a blocked commenter's reply is neither served nor counted", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "a blocked commenter's reply is neither served nor counted",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const [, blockedId] = fixture.commenterIds;
-    assert.ok(blockedId !== undefined);
-    await fixture.reader.block.createBlock({ blockingId: blockedId });
+    try {
+      const [, blockedId] = fixture.commenterIds;
+      assert.ok(blockedId !== undefined);
+      await fixture.reader.block.createBlock({ blockingId: blockedId });
 
-    const { post: forReader } = await fixture.reader.post.getPost({ postId: fixture.letterId });
-    assert.deepEqual(
-      forReader.comments?.map((comment) => comment.id),
-      [fixture.replyIds[0], fixture.replyIds[2]],
-    );
-    assert.equal(forReader.commentCount, 2);
+      const { post: forReader } = await fixture.reader.post.getPost({ postId: fixture.letterId });
+      assert.deepEqual(
+        forReader.comments?.map((comment) => comment.id),
+        [fixture.replyIds[0], fixture.replyIds[2]],
+      );
+      assert.equal(forReader.commentCount, 2);
 
-    const { post: forAnyone } = await fixture.anonymous.post.getPost({
-      postId: fixture.letterId,
-    });
+      const { post: forAnyone } = await fixture.anonymous.post.getPost({
+        postId: fixture.letterId,
+      });
 
-    assert.equal(forAnyone.commentCount, 3);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(forAnyone.commentCount, 3);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("a letter by an author the viewer blocked is NOT_FOUND to them alone", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "a letter by an author the viewer blocked is NOT_FOUND to them alone",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    await fixture.reader.block.createBlock({ blockingId: fixture.authorId });
+    try {
+      await fixture.reader.block.createBlock({ blockingId: fixture.authorId });
 
-    await assert.rejects(
-      fixture.reader.post.getPost({ postId: fixture.letterId }),
-      (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
-    );
+      await assert.rejects(
+        fixture.reader.post.getPost({ postId: fixture.letterId }),
+        (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
+      );
 
-    const { post: forAnyone } = await fixture.anonymous.post.getPost({
-      postId: fixture.letterId,
-    });
+      const { post: forAnyone } = await fixture.anonymous.post.getPost({
+        postId: fixture.letterId,
+      });
 
-    assert.equal(forAnyone.id, fixture.letterId);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(forAnyone.id, fixture.letterId);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("a reply flagged into hiding leaves the permalink", { skip }, async () => {
+test("a reply flagged into hiding leaves the permalink", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {

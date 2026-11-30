@@ -7,7 +7,11 @@ import { db } from "@repo/db/drizzle-client";
 import { token as tokenTable, user } from "@repo/db/drizzle-schema";
 import { hash } from "bcryptjs";
 
-import { callerFor, createCaller, runWithoutCookieScope } from "../test-utils";
+import {
+  callerFor,
+  createCaller,
+  runWithoutCookieScope,
+} from "../test-support/router-caller.test-utils";
 import { sendPasswordReset } from "./password-reset";
 import type { ResetEmail } from "./password-reset-core";
 import { authenticateSessionValue } from "./session";
@@ -19,8 +23,7 @@ import {
   signSession,
 } from "./session-core";
 import { findSessionUser } from "./session-user";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -113,7 +116,7 @@ const resetLinkOwners = async (userIds: string[]) => {
 
 test(
   "a sign-up keeps its casing, so a rolled-back exact lookup still finds it",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const typed = addressFor("MiXeD");
 
@@ -143,7 +146,7 @@ test(
 
 test(
   "a legacy mixed-case account signs in with its own casing and any other",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const legacy = addressFor("Legacy");
     const fixture = await seedAccounts([{ email: legacy }]);
@@ -163,103 +166,123 @@ test(
   },
 );
 
-test("accounts differing only in case each keep their own sign-in", { skip }, async () => {
-  const upper = addressFor("Kai");
-  const lower = upper.toLowerCase();
+test(
+  "accounts differing only in case each keep their own sign-in",
+  { skip: dbSuiteSkip },
+  async () => {
+    const upper = addressFor("Kai");
+    const lower = upper.toLowerCase();
 
-  const fixture = await seedAccounts([
-    { email: upper, password: PASSWORD },
-    { email: lower, password: OTHER_PASSWORD },
-  ]);
+    const fixture = await seedAccounts([
+      { email: upper, password: PASSWORD },
+      { email: lower, password: OTHER_PASSWORD },
+    ]);
 
-  try {
-    assert.equal(await signIn(upper, PASSWORD), "reached-cookie-write");
-    assert.equal(await signIn(lower, OTHER_PASSWORD), "reached-cookie-write");
+    try {
+      assert.equal(await signIn(upper, PASSWORD), "reached-cookie-write");
+      assert.equal(await signIn(lower, OTHER_PASSWORD), "reached-cookie-write");
 
-    await assert.rejects(signIn(upper, OTHER_PASSWORD), INVALID_CREDENTIALS);
-    await assert.rejects(signIn(lower, PASSWORD), INVALID_CREDENTIALS);
+      await assert.rejects(signIn(upper, OTHER_PASSWORD), INVALID_CREDENTIALS);
+      await assert.rejects(signIn(lower, PASSWORD), INVALID_CREDENTIALS);
 
-    await assert.rejects(signIn(upper.toUpperCase(), PASSWORD), INVALID_CREDENTIALS);
-    await assert.rejects(signIn(upper.toUpperCase(), OTHER_PASSWORD), INVALID_CREDENTIALS);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      await assert.rejects(signIn(upper.toUpperCase(), PASSWORD), INVALID_CREDENTIALS);
+      await assert.rejects(signIn(upper.toUpperCase(), OTHER_PASSWORD), INVALID_CREDENTIALS);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("a reset in any casing reaches the one account, at its stored address", { skip }, async () => {
-  const legacy = addressFor("Resetter");
-  const fixture = await seedAccounts([{ email: legacy }]);
+test(
+  "a reset in any casing reaches the one account, at its stored address",
+  { skip: dbSuiteSkip },
+  async () => {
+    const legacy = addressFor("Resetter");
+    const fixture = await seedAccounts([{ email: legacy }]);
 
-  try {
-    assert.deepEqual(await requestReset(legacy.toLowerCase()), [legacy]);
-    assert.deepEqual(await requestReset(legacy), [legacy]);
-    assert.deepEqual(await resetLinkOwners(fixture.ids), [fixture.ids[0], fixture.ids[0]]);
+    try {
+      assert.deepEqual(await requestReset(legacy.toLowerCase()), [legacy]);
+      assert.deepEqual(await requestReset(legacy), [legacy]);
+      assert.deepEqual(await resetLinkOwners(fixture.ids), [fixture.ids[0], fixture.ids[0]]);
 
-    assert.deepEqual(await requestReset(addressFor("Nobody")), []);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.deepEqual(await requestReset(addressFor("Nobody")), []);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("a reset for one of two case-twins targets that account only", { skip }, async () => {
-  const upper = addressFor("Twin");
-  const lower = upper.toLowerCase();
-  const fixture = await seedAccounts([{ email: upper }, { email: lower }]);
-  const [upperId, lowerId] = fixture.ids;
-  assert.ok(upperId !== undefined);
-  assert.ok(lowerId !== undefined);
+test(
+  "a reset for one of two case-twins targets that account only",
+  { skip: dbSuiteSkip },
+  async () => {
+    const upper = addressFor("Twin");
+    const lower = upper.toLowerCase();
+    const fixture = await seedAccounts([{ email: upper }, { email: lower }]);
+    const [upperId, lowerId] = fixture.ids;
+    assert.ok(upperId !== undefined);
+    assert.ok(lowerId !== undefined);
 
-  try {
-    assert.deepEqual(await requestReset(upper), [upper]);
-    assert.deepEqual(await resetLinkOwners(fixture.ids), [upperId]);
+    try {
+      assert.deepEqual(await requestReset(upper), [upper]);
+      assert.deepEqual(await resetLinkOwners(fixture.ids), [upperId]);
 
-    assert.deepEqual(await requestReset(lower), [lower]);
-    const bothOwners = await resetLinkOwners(fixture.ids);
-    assert.deepEqual(bothOwners.toSorted(), [upperId, lowerId].toSorted());
+      assert.deepEqual(await requestReset(lower), [lower]);
+      const bothOwners = await resetLinkOwners(fixture.ids);
+      assert.deepEqual(bothOwners.toSorted(), [upperId, lowerId].toSorted());
 
-    assert.deepEqual(await requestReset(upper.toUpperCase()), [], "ambiguous: send nothing");
-    assert.deepEqual(await resetLinkOwners(fixture.ids), bothOwners);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.deepEqual(await requestReset(upper.toUpperCase()), [], "ambiguous: send nothing");
+      assert.deepEqual(await resetLinkOwners(fixture.ids), bothOwners);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("sign-up cannot create an account that differs from one only in case", { skip }, async () => {
-  const legacy = addressFor("Taken");
-  const fixture = await seedAccounts([{ email: legacy }]);
+test(
+  "sign-up cannot create an account that differs from one only in case",
+  { skip: dbSuiteSkip },
+  async () => {
+    const legacy = addressFor("Taken");
+    const fixture = await seedAccounts([{ email: legacy }]);
 
-  try {
-    await assert.rejects(
-      createCaller(null).auth.signUp({ email: legacy.toUpperCase(), password: PASSWORD }),
-      CONFLICT,
-    );
-    assert.deepEqual(await idsHoldingAddress(legacy), fixture.ids);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+    try {
+      await assert.rejects(
+        createCaller(null).auth.signUp({ email: legacy.toUpperCase(), password: PASSWORD }),
+        CONFLICT,
+      );
+      assert.deepEqual(await idsHoldingAddress(legacy), fixture.ids);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("updateUser keeps the casing typed and refuses another's address", { skip }, async () => {
-  const mine = addressFor("Mine");
-  const theirs = addressFor("Theirs");
-  const fixture = await seedAccounts([{ email: mine }, { email: theirs }]);
-  const [myId] = fixture.ids;
-  assert.ok(myId !== undefined);
+test(
+  "updateUser keeps the casing typed and refuses another's address",
+  { skip: dbSuiteSkip },
+  async () => {
+    const mine = addressFor("Mine");
+    const theirs = addressFor("Theirs");
+    const fixture = await seedAccounts([{ email: mine }, { email: theirs }]);
+    const [myId] = fixture.ids;
+    assert.ok(myId !== undefined);
 
-  try {
-    const me = await callerFor(myId);
+    try {
+      const me = await callerFor(myId);
 
-    await assert.rejects(me.user.updateUser({ email: theirs.toLowerCase() }), CONFLICT);
-    assert.equal(await storedEmail(myId), mine);
+      await assert.rejects(me.user.updateUser({ email: theirs.toLowerCase() }), CONFLICT);
+      assert.equal(await storedEmail(myId), mine);
 
-    const recased = mine.toUpperCase();
-    const { user: updated } = await me.user.updateUser({ email: ` ${recased} ` });
-    assert.equal(updated?.email, recased, "re-casing your own address is allowed");
-    assert.deepEqual(await idsAnExactLookupFinds(recased), [myId]);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      const recased = mine.toUpperCase();
+      const { user: updated } = await me.user.updateUser({ email: ` ${recased} ` });
+      assert.equal(updated?.email, recased, "re-casing your own address is allowed");
+      assert.deepEqual(await idsAnExactLookupFinds(recased), [myId]);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
 const SESSION_KEY = deriveKey(resolveCookieSecret(process.env), SESSION_PURPOSE);
 const NOW_SECONDS = Math.floor(Date.now() / 1000);
@@ -282,7 +305,7 @@ const workspaceOf = async (userId: string) => {
 
 test(
   "case-insensitive sign-in and reset leave every existing session alone",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const legacy = addressFor("Signed-In");
     const fixture = await seedAccounts([{ email: legacy }]);

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { db } from "@repo/db/drizzle-client";
 import { createRouterClient } from "@orpc/server";
 
-import type { ORPCContext } from "./orpc";
-import { findSessionUser } from "./auth/session-user";
-import { appRouter } from "./root-router";
+import type { ORPCContext } from "../orpc";
+import { findSessionUser } from "../auth/session-user";
+import { appRouter } from "../root-router";
 
 /**
  * Calls the router in-process against the real database, running the real
@@ -12,7 +12,7 @@ import { appRouter } from "./root-router";
  * unauthenticated feed request actually gets.
  *
  * One builder so the context literal exists once: a field added to
- * `createORPCContext` is added here, not in every integration suite.
+ * `createORPCContext` is added here, not in every database suite.
  */
 export const createCaller = (user: ORPCContext["user"]) =>
   createRouterClient(appRouter, { context: { db, user } });

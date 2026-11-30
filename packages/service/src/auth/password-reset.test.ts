@@ -7,12 +7,11 @@ import { db } from "@repo/db/drizzle-client";
 import { token as tokenTable, user } from "@repo/db/drizzle-schema";
 import { compare } from "bcryptjs";
 
-import { createCaller, runWithoutCookieScope } from "../test-utils";
+import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
 import { issuePasswordReset } from "./password-reset";
 import type { ResetEmail } from "./password-reset-core";
 import { hashResetToken } from "./password-reset-core";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -114,65 +113,77 @@ const capturingSender = () => {
   return { delivered, send, tokenFromLink };
 };
 
-test("a delivered link is stored only as its digest and redeems once", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "a delivered link is stored only as its digest and redeems once",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const sender = capturingSender();
-    await issuePasswordReset(db, {
-      appUrl: APP_URL,
-      email: fixture.email,
-      send: sender.send,
-      userId: fixture.userId,
-    });
-
-    assert.equal(sender.delivered[0]?.to, fixture.email);
-    const resetToken = sender.tokenFromLink();
-    const [stored] = await tokenRows(fixture.userId);
-    assert.ok(stored);
-    assert.notEqual(stored.token, resetToken, "a read of the Token table must not yield a link");
-    assert.equal(stored.token, hashResetToken(resetToken));
-
-    assert.equal(await redeem(resetToken), "reached-cookie-write");
-    const reset = await readUser(fixture.userId);
-    assert.ok(reset.passwordHash !== null && reset.passwordHash !== "");
-    assert.ok(await compare(NEW_PASSWORD, reset.passwordHash));
-    assert.equal(reset.sessionEpoch, 1);
-
-    await assert.rejects(redeem(resetToken), /Invalid or expired reset token/u);
-  } finally {
-    await fixture.cleanup();
-  }
-});
-
-test("a failed send leaves no new link and the old ones working", { skip }, async () => {
-  const fixture = await createFixture();
-
-  try {
-    const outstanding = await seedResetToken(fixture.userId);
-
-    await assert.rejects(
-      issuePasswordReset(db, {
+    try {
+      const sender = capturingSender();
+      await issuePasswordReset(db, {
         appUrl: APP_URL,
         email: fixture.email,
-        send: async () => {
-          await Promise.reject(new Error("Resend daily_quota_exceeded: quota reached"));
-        },
+        send: sender.send,
         userId: fixture.userId,
-      }),
-      /Resend daily_quota_exceeded/u,
-    );
+      });
 
-    const rows = await tokenRows(fixture.userId);
-    assert.equal(rows.length, 1, "the undelivered link must not stay redeemable");
-    assert.equal(await usedAtOf(fixture.userId, outstanding), null, "the old link was not burned");
-    assert.equal(await redeem(outstanding), "reached-cookie-write");
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(sender.delivered[0]?.to, fixture.email);
+      const resetToken = sender.tokenFromLink();
+      const [stored] = await tokenRows(fixture.userId);
+      assert.ok(stored);
+      assert.notEqual(stored.token, resetToken, "a read of the Token table must not yield a link");
+      assert.equal(stored.token, hashResetToken(resetToken));
 
-test("a delivered link burns older links, but not a newer one", { skip }, async () => {
+      assert.equal(await redeem(resetToken), "reached-cookie-write");
+      const reset = await readUser(fixture.userId);
+      assert.ok(reset.passwordHash !== null && reset.passwordHash !== "");
+      assert.ok(await compare(NEW_PASSWORD, reset.passwordHash));
+      assert.equal(reset.sessionEpoch, 1);
+
+      await assert.rejects(redeem(resetToken), /Invalid or expired reset token/u);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
+  "a failed send leaves no new link and the old ones working",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+
+    try {
+      const outstanding = await seedResetToken(fixture.userId);
+
+      await assert.rejects(
+        issuePasswordReset(db, {
+          appUrl: APP_URL,
+          email: fixture.email,
+          send: async () => {
+            await Promise.reject(new Error("Resend daily_quota_exceeded: quota reached"));
+          },
+          userId: fixture.userId,
+        }),
+        /Resend daily_quota_exceeded/u,
+      );
+
+      const rows = await tokenRows(fixture.userId);
+      assert.equal(rows.length, 1, "the undelivered link must not stay redeemable");
+      assert.equal(
+        await usedAtOf(fixture.userId, outstanding),
+        null,
+        "the old link was not burned",
+      );
+      assert.equal(await redeem(outstanding), "reached-cookie-write");
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test("a delivered link burns older links, but not a newer one", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -200,26 +211,30 @@ test("a delivered link burns older links, but not a newer one", { skip }, async 
   }
 });
 
-test("two concurrent redemptions of one link: exactly one wins", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "two concurrent redemptions of one link: exactly one wins",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const resetToken = await seedResetToken(fixture.userId);
+    try {
+      const resetToken = await seedResetToken(fixture.userId);
 
-    const outcomes = await Promise.allSettled([redeem(resetToken), redeem(resetToken)]);
+      const outcomes = await Promise.allSettled([redeem(resetToken), redeem(resetToken)]);
 
-    assert.equal(outcomes.filter((outcome) => outcome.status === "fulfilled").length, 1);
-    const rejected = outcomes.find((outcome) => outcome.status === "rejected");
-    assert.ok(rejected);
-    assert.match(String(rejected.reason), /Invalid or expired reset token/u);
-    const { sessionEpoch } = await readUser(fixture.userId);
-    assert.equal(sessionEpoch, 1, "revoked exactly once");
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(outcomes.filter((outcome) => outcome.status === "fulfilled").length, 1);
+      const rejected = outcomes.find((outcome) => outcome.status === "rejected");
+      assert.ok(rejected);
+      assert.match(String(rejected.reason), /Invalid or expired reset token/u);
+      const { sessionEpoch } = await readUser(fixture.userId);
+      assert.equal(sessionEpoch, 1, "revoked exactly once");
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("an expired link changes nothing", { skip }, async () => {
+test("an expired link changes nothing", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -238,7 +253,7 @@ test("an expired link changes nothing", { skip }, async () => {
   }
 });
 
-test("a link stored in plaintext does not redeem", { skip }, async () => {
+test("a link stored in plaintext does not redeem", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {

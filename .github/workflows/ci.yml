@@ -9,6 +9,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# No step writes to the repo, so a wider default token set on the repo or org stops here.
 permissions:
   contents: read
 
@@ -24,12 +25,27 @@ jobs:
       # Same fail-closed rule for the database client. Unreachable on purpose:
       # postgres.js connects lazily, so `next build` never dials it.
       POSTGRES_URL: postgresql://ci:ci@127.0.0.1:1/ci
+      # The database suites run here; unset, they throw in CI instead of skipping.
+      TEST_POSTGRES_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    services:
+      # Same major as local Supabase (packages/db/supabase/config.toml).
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+        ports:
+          - 5432:5432
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/setup@v2
+      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
           runtime: node@26
           cache: true
@@ -48,8 +64,80 @@ jobs:
       - name: Format
         run: pnpm format
 
+      - name: Knip
+        run: pnpm knip
+
+      # drizzle-kit push, then every file in packages/db/sql, against the service container.
+      - name: Push test schema
+        run: pnpm -F @repo/db push:test
+
+      # A pushed schema has no migration history to diff, so prove a second push is a no-op.
+      - name: Check push is idempotent
+        run: pnpm -F @repo/db push:check
+        env:
+          POSTGRES_URL: ${{ env.TEST_POSTGRES_URL }}
+
       - name: Test
         run: pnpm test
 
       - name: Build
         run: pnpm build
+
+  # The runtime gate. `ci` proves the code compiles and the suites pass; this
+  # proves the built app boots, that an anonymous write mints a session and
+  # reaches the database, and that the RPC route refuses a cross-origin POST.
+  # Runs in parallel with `ci`, at the cost of building web a second time.
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      PORT: 3000
+    services:
+      # Same major as local Supabase (packages/db/supabase/config.toml).
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+        with:
+          runtime: node@26
+          cache: true
+
+      # Not `pnpm bootstrap`: the service container above already provides Postgres.
+      - name: Write environment
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+          COOKIE_SECRET="yours-sincerely-ci-only-cookie-secret-not-a-real-signer"
+          EOF
+
+      - name: Push schema
+        run: pnpm db:push
+
+      - name: Build web
+        run: pnpm -F @repo/web build
+
+      - name: Start web
+        run: pnpm -F @repo/web start > /tmp/web.log 2>&1 &
+
+      # Polls /api/health until the server answers, then drives the anonymous
+      # write, sign-up and the protected procedures through oRPC.
+      - name: Smoke test
+        run: pnpm smoke
+
+      # The server's own output makes a failure readable without a rerun.
+      - name: Server logs
+        if: failure()
+        run: cat /tmp/web.log || true

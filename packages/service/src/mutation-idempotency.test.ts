@@ -7,9 +7,8 @@ import { db } from "@repo/db/drizzle-client";
 import { block, flag, like, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { callerFor } from "./test-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { callerFor } from "./test-support/router-caller.test-utils";
+import { dbSuiteSkip } from "./test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -46,7 +45,7 @@ const createFixture = async () => {
   return { actorId, authorId, caller, cleanup, postId };
 };
 
-test("liking the same post twice is a no-op, not a 500", { skip }, async () => {
+test("liking the same post twice is a no-op, not a 500", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -69,7 +68,7 @@ test("liking the same post twice is a no-op, not a 500", { skip }, async () => {
   }
 });
 
-test("flagging the same post twice is a no-op, not a 500", { skip }, async () => {
+test("flagging the same post twice is a no-op, not a 500", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -91,7 +90,7 @@ test("flagging the same post twice is a no-op, not a 500", { skip }, async () =>
   }
 });
 
-test("blocking the same author twice is a no-op, not a 500", { skip }, async () => {
+test("blocking the same author twice is a no-op, not a 500", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -113,32 +112,36 @@ test("blocking the same author twice is a no-op, not a 500", { skip }, async () 
   }
 });
 
-test("flagging or replying to a deleted letter is NOT_FOUND, not a 500", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "flagging or replying to a deleted letter is NOT_FOUND, not a 500",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    await db.delete(post).where(eq(post.id, fixture.postId));
+    try {
+      await db.delete(post).where(eq(post.id, fixture.postId));
 
-    await assert.rejects(
-      fixture.caller.flag.createFlag({ postId: fixture.postId }),
-      (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
-    );
-    await assert.rejects(
-      fixture.caller.post.createPost({
-        content: "A reply to a letter that is gone",
-        parentId: fixture.postId,
-      }),
-      (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
-    );
+      await assert.rejects(
+        fixture.caller.flag.createFlag({ postId: fixture.postId }),
+        (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
+      );
+      await assert.rejects(
+        fixture.caller.post.createPost({
+          content: "A reply to a letter that is gone",
+          parentId: fixture.postId,
+        }),
+        (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
+      );
 
-    const orphans = await db.select().from(post).where(eq(post.userId, fixture.actorId));
-    assert.equal(orphans.length, 0);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      const orphans = await db.select().from(post).where(eq(post.userId, fixture.actorId));
+      assert.equal(orphans.length, 0);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("blocking an account that does not exist is NOT_FOUND", { skip }, async () => {
+test("blocking an account that does not exist is NOT_FOUND", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -151,7 +154,7 @@ test("blocking an account that does not exist is NOT_FOUND", { skip }, async () 
   }
 });
 
-test("mutations hand back only the keys they mean to", { skip }, async () => {
+test("mutations hand back only the keys they mean to", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -175,7 +178,7 @@ test("mutations hand back only the keys they mean to", { skip }, async () => {
   }
 });
 
-test("blocking yourself is rejected", { skip }, async () => {
+test("blocking yourself is rejected", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {

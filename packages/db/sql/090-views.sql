@@ -8,7 +8,7 @@
 --
 -- `drizzle-schema.ts` declares `feed` with `.existing()` so push keeps its hands
 -- off. The column list there and the SELECT here must agree; nothing enforces that
--- but `post-feed.integration.ts`.
+-- but `post-feed.test.ts`.
 --
 -- DROP then CREATE, rather than CREATE OR REPLACE: replace cannot change a
 -- column's type or order, and this view's counts went from bigint aggregates to
@@ -64,7 +64,7 @@ DROP VIEW IF EXISTS "public"."Feed";
 -- `createdAt` is a zone-less UTC wall time, so `now()` is converted to one, which
 -- also frees the result from the session TimeZone. The bare column against a
 -- STABLE expression stays an index range on `Post_feed_idx`.
--- `feed-expiry.integration.ts` pins this literal to the constant.
+-- `feed-expiry.test.ts` pins this literal to the constant.
 --
 -- `security_invoker` so the view executes as its caller and not as its owner.
 CREATE VIEW "public"."Feed" WITH (security_invoker = true) AS

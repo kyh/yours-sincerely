@@ -6,10 +6,9 @@ import { and, eq, inArray, or, sql } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { block, flag, like, notification, post, token, user } from "@repo/db/drizzle-schema";
 
-import { callerFor, runWithoutCookieScope } from "../test-utils";
+import { callerFor, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
 import { inSequence } from "@repo/contract/in-sequence";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -92,7 +91,7 @@ const createFixture = async () => {
   return { cleanup, flaggerCaller, flaggerId, ownerCaller, ownerId, rootId };
 };
 
-test("counters survive like, unlike, flag and comment", { skip }, async () => {
+test("counters survive like, unlike, flag and comment", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -125,7 +124,7 @@ test("counters survive like, unlike, flag and comment", { skip }, async () => {
   }
 });
 
-test("a flag from a fresh identity moves no counter", { skip }, async () => {
+test("a flag from a fresh identity moves no counter", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
   const freshId = randomUUID();
 
@@ -151,7 +150,7 @@ test("a flag from a fresh identity moves no counter", { skip }, async () => {
   }
 });
 
-test("counters survive the deletePost bulk cascade", { skip }, async () => {
+test("counters survive the deletePost bulk cascade", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -182,7 +181,7 @@ test("counters survive the deletePost bulk cascade", { skip }, async () => {
   }
 });
 
-test("counters survive the deleteUser bulk cascade", { skip }, async () => {
+test("counters survive the deleteUser bulk cascade", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
   const survivorId = randomUUID();
   const survivorPostId = randomUUID();
@@ -295,54 +294,58 @@ const createReader = async () => {
   return { cleanup, readerCaller: await callerFor(readerId), readerId, readerPostId };
 };
 
-test("deletePost takes a 3-deep reply thread and every row under it", { skip }, async () => {
-  const fixture = await createFixture();
-  const reader = await createReader();
+test(
+  "deletePost takes a 3-deep reply thread and every row under it",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const reader = await createReader();
 
-  try {
-    await fixture.flaggerCaller.like.createLike({ postId: reader.readerPostId });
-    await fixture.flaggerCaller.flag.createFlag({ postId: reader.readerPostId });
-    await fixture.ownerCaller.post.createPost({
-      content: "A reply outside the thread",
-      parentId: reader.readerPostId,
-    });
-    const bystanderBefore = await counters(reader.readerPostId);
-    const bystanderRowsBefore = await rowsOn([reader.readerPostId]);
+    try {
+      await fixture.flaggerCaller.like.createLike({ postId: reader.readerPostId });
+      await fixture.flaggerCaller.flag.createFlag({ postId: reader.readerPostId });
+      await fixture.ownerCaller.post.createPost({
+        content: "A reply outside the thread",
+        parentId: reader.readerPostId,
+      });
+      const bystanderBefore = await counters(reader.readerPostId);
+      const bystanderRowsBefore = await rowsOn([reader.readerPostId]);
 
-    const threadIds = [
-      fixture.rootId,
-      ...(await replyChain(fixture.rootId, [
-        fixture.flaggerCaller,
-        reader.readerCaller,
-        fixture.ownerCaller,
-      ])),
-    ];
+      const threadIds = [
+        fixture.rootId,
+        ...(await replyChain(fixture.rootId, [
+          fixture.flaggerCaller,
+          reader.readerCaller,
+          fixture.ownerCaller,
+        ])),
+      ];
 
-    await inSequence(threadIds, async (postId) => {
-      await fixture.flaggerCaller.like.createLike({ postId });
-      await reader.readerCaller.like.createLike({ postId });
-      await fixture.flaggerCaller.flag.createFlag({ postId });
-      await reader.readerCaller.flag.createFlag({ postId });
-    });
+      await inSequence(threadIds, async (postId) => {
+        await fixture.flaggerCaller.like.createLike({ postId });
+        await reader.readerCaller.like.createLike({ postId });
+        await fixture.flaggerCaller.flag.createFlag({ postId });
+        await reader.readerCaller.flag.createFlag({ postId });
+      });
 
-    assert.deepEqual(await rowsOn(threadIds), { flags: 8, likes: 8, notifications: 3, posts: 4 });
-    await assertNoDrift("before thread delete");
+      assert.deepEqual(await rowsOn(threadIds), { flags: 8, likes: 8, notifications: 3, posts: 4 });
+      await assertNoDrift("before thread delete");
 
-    assert.deepEqual(await fixture.ownerCaller.post.deletePost({ postId: fixture.rootId }), {
-      post: { id: fixture.rootId },
-    });
+      assert.deepEqual(await fixture.ownerCaller.post.deletePost({ postId: fixture.rootId }), {
+        post: { id: fixture.rootId },
+      });
 
-    assert.deepEqual(await rowsOn(threadIds), { flags: 0, likes: 0, notifications: 0, posts: 0 });
-    assert.deepEqual(await counters(reader.readerPostId), bystanderBefore);
-    assert.deepEqual(await rowsOn([reader.readerPostId]), bystanderRowsBefore);
-    await assertNoDrift("thread delete");
-  } finally {
-    await reader.cleanup();
-    await fixture.cleanup();
-  }
-});
+      assert.deepEqual(await rowsOn(threadIds), { flags: 0, likes: 0, notifications: 0, posts: 0 });
+      assert.deepEqual(await counters(reader.readerPostId), bystanderBefore);
+      assert.deepEqual(await rowsOn([reader.readerPostId]), bystanderRowsBefore);
+      await assertNoDrift("thread delete");
+    } finally {
+      await reader.cleanup();
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("deleting a reply takes only its subtree", { skip }, async () => {
+test("deleting a reply takes only its subtree", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -379,81 +382,85 @@ test("deleting a reply takes only its subtree", { skip }, async () => {
   }
 });
 
-test("deleteUser takes their threads, blocks and tokens, and no one else's", { skip }, async () => {
-  const fixture = await createFixture();
-  const reader = await createReader();
-  const leaverId = fixture.flaggerId;
-  const leaver = fixture.flaggerCaller;
+test(
+  "deleteUser takes their threads, blocks and tokens, and no one else's",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const reader = await createReader();
+    const leaverId = fixture.flaggerId;
+    const leaver = fixture.flaggerCaller;
 
-  try {
-    const { post: letter } = await leaver.post.createPost({ content: "A letter that leaves" });
-    assert.ok(letter);
+    try {
+      const { post: letter } = await leaver.post.createPost({ content: "A letter that leaves" });
+      assert.ok(letter);
 
-    const letterThread = [
-      letter.id,
-      ...(await replyChain(letter.id, [fixture.ownerCaller, leaver, reader.readerCaller])),
-    ];
+      const letterThread = [
+        letter.id,
+        ...(await replyChain(letter.id, [fixture.ownerCaller, leaver, reader.readerCaller])),
+      ];
 
-    const commentThread = await replyChain(fixture.rootId, [leaver, reader.readerCaller]);
-    const leavingIds = [...letterThread, ...commentThread];
+      const commentThread = await replyChain(fixture.rootId, [leaver, reader.readerCaller]);
+      const leavingIds = [...letterThread, ...commentThread];
 
-    await inSequence(leavingIds, async (postId) => {
-      await fixture.ownerCaller.like.createLike({ postId });
-      await reader.readerCaller.flag.createFlag({ postId });
-    });
+      await inSequence(leavingIds, async (postId) => {
+        await fixture.ownerCaller.like.createLike({ postId });
+        await reader.readerCaller.flag.createFlag({ postId });
+      });
 
-    await leaver.like.createLike({ postId: fixture.rootId });
-    await leaver.flag.createFlag({ postId: fixture.rootId });
-    await leaver.like.createLike({ postId: reader.readerPostId });
-    await leaver.block.createBlock({ blockingId: reader.readerId });
-    await fixture.ownerCaller.block.createBlock({ blockingId: leaverId });
-    await db
-      .insert(token)
-      .values({ token: randomUUID(), type: "RESET_PASSWORD", userId: leaverId });
+      await leaver.like.createLike({ postId: fixture.rootId });
+      await leaver.flag.createFlag({ postId: fixture.rootId });
+      await leaver.like.createLike({ postId: reader.readerPostId });
+      await leaver.block.createBlock({ blockingId: reader.readerId });
+      await fixture.ownerCaller.block.createBlock({ blockingId: leaverId });
+      await db
+        .insert(token)
+        .values({ token: randomUUID(), type: "RESET_PASSWORD", userId: leaverId });
 
-    await runWithoutCookieScope(async () => await leaver.user.deleteUser());
+      await runWithoutCookieScope(async () => await leaver.user.deleteUser());
 
-    const [leaverRows, blocks, tokens, survivors] = await Promise.all([
-      db.select({ id: user.id }).from(user).where(eq(user.id, leaverId)),
-      db
-        .select()
-        .from(block)
-        .where(or(eq(block.blockerId, leaverId), eq(block.blockingId, leaverId))),
-      db.select({ id: token.id }).from(token).where(eq(token.userId, leaverId)),
-      db
-        .select({ id: user.id })
-        .from(user)
-        .where(inArray(user.id, [fixture.ownerId, reader.readerId])),
-    ]);
+      const [leaverRows, blocks, tokens, survivors] = await Promise.all([
+        db.select({ id: user.id }).from(user).where(eq(user.id, leaverId)),
+        db
+          .select()
+          .from(block)
+          .where(or(eq(block.blockerId, leaverId), eq(block.blockingId, leaverId))),
+        db.select({ id: token.id }).from(token).where(eq(token.userId, leaverId)),
+        db
+          .select({ id: user.id })
+          .from(user)
+          .where(inArray(user.id, [fixture.ownerId, reader.readerId])),
+      ]);
 
-    assert.deepEqual(
-      {
-        blocks: blocks.length,
-        leaver: leaverRows.length,
-        survivors: survivors.length,
-        tokens: tokens.length,
-      },
-      { blocks: 0, leaver: 0, survivors: 2, tokens: 0 },
-    );
-    assert.deepEqual(await rowsOn(leavingIds), {
-      flags: 0,
-      likes: 0,
-      notifications: 0,
-      posts: 0,
-    });
-    assert.deepEqual(await counters(fixture.rootId), {
-      commentCount: 0,
-      flagCount: 0,
-      likeCount: 0,
-    });
-    assert.deepEqual(await counters(reader.readerPostId), {
-      commentCount: 0,
-      flagCount: 0,
-      likeCount: 0,
-    });
-    await assertNoDrift("deleteUser thread cascade");
-  } finally {
-    await reader.cleanup();
-    await fixture.cleanup();
-  }
-});
+      assert.deepEqual(
+        {
+          blocks: blocks.length,
+          leaver: leaverRows.length,
+          survivors: survivors.length,
+          tokens: tokens.length,
+        },
+        { blocks: 0, leaver: 0, survivors: 2, tokens: 0 },
+      );
+      assert.deepEqual(await rowsOn(leavingIds), {
+        flags: 0,
+        likes: 0,
+        notifications: 0,
+        posts: 0,
+      });
+      assert.deepEqual(await counters(fixture.rootId), {
+        commentCount: 0,
+        flagCount: 0,
+        likeCount: 0,
+      });
+      assert.deepEqual(await counters(reader.readerPostId), {
+        commentCount: 0,
+        flagCount: 0,
+        likeCount: 0,
+      });
+      await assertNoDrift("deleteUser thread cascade");
+    } finally {
+      await reader.cleanup();
+      await fixture.cleanup();
+    }
+  },
+);

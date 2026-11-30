@@ -7,9 +7,8 @@ import { inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { post, user } from "@repo/db/drizzle-schema";
 
-import { createCaller } from "../test-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { createCaller } from "../test-support/router-caller.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -18,7 +17,7 @@ after(async () => {
 const HOUR_MS = 60 * 60 * 1000;
 const EXPIRY_MS = POST_EXPIRY_DAYS * 24 * HOUR_MS;
 
-test("the feed drops a letter exactly when its timer expires", { skip }, async () => {
+test("the feed drops a letter exactly when its timer expires", { skip: dbSuiteSkip }, async () => {
   const authorId = randomUUID();
   const now = Date.now();
   const updatedAt = new Date(now).toISOString();

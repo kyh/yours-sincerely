@@ -6,10 +6,9 @@ import { inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { flag, like, post, user } from "@repo/db/drizzle-schema";
 
-import { createCaller } from "../test-utils";
+import { createCaller } from "../test-support/router-caller.test-utils";
 import { POST_HISTORY_WINDOW_DAYS } from "./post-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -67,7 +66,7 @@ const createFixture = async () => {
   return { ancientId, authorId, caller, cleanup, expiredId, recentId };
 };
 
-test("getPostsByUser hands out dates, never post ids", { skip }, async () => {
+test("getPostsByUser hands out dates, never post ids", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -84,7 +83,7 @@ test("getPostsByUser hands out dates, never post ids", { skip }, async () => {
   }
 });
 
-test("getPostsByUser is bounded by the profile history window", { skip }, async () => {
+test("getPostsByUser is bounded by the profile history window", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -101,15 +100,19 @@ test("getPostsByUser is bounded by the profile history window", { skip }, async 
   }
 });
 
-test("getPost still serves a letter past the 21-day feed window", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "getPost still serves a letter past the 21-day feed window",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const { post: expired } = await fixture.caller.post.getPost({ postId: fixture.expiredId });
+    try {
+      const { post: expired } = await fixture.caller.post.getPost({ postId: fixture.expiredId });
 
-    assert.equal(expired.id, fixture.expiredId);
-    assert.equal(expired.content, "A letter past the 21-day window");
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(expired.id, fixture.expiredId);
+      assert.equal(expired.content, "A letter past the 21-day window");
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);

@@ -7,10 +7,13 @@ import { db } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema";
 import { compare } from "bcryptjs";
 
-import { callerFor, createCaller, runWithoutCookieScope } from "../test-utils";
+import {
+  callerFor,
+  createCaller,
+  runWithoutCookieScope,
+} from "../test-support/router-caller.test-utils";
 import { createUserIfNotExists } from "./auth-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -37,7 +40,7 @@ const mintAnonymousUser = async () => {
 
 const INVALID_CREDENTIALS = { code: "UNAUTHORIZED", message: "Invalid email or password" };
 
-test("an anonymous user is minted without a password hash", { skip }, async () => {
+test("an anonymous user is minted without a password hash", { skip: dbSuiteSkip }, async () => {
   const anonymous = await mintAnonymousUser();
 
   try {
@@ -50,7 +53,7 @@ test("an anonymous user is minted without a password hash", { skip }, async () =
 
 test(
   "an anonymous user with an email but no password fails sign-in like an unknown email",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const anonymous = await mintAnonymousUser();
 
@@ -76,50 +79,58 @@ test(
   },
 );
 
-test("an anonymous user can still claim the account through signUp", { skip }, async () => {
-  const anonymous = await mintAnonymousUser();
+test(
+  "an anonymous user can still claim the account through signUp",
+  { skip: dbSuiteSkip },
+  async () => {
+    const anonymous = await mintAnonymousUser();
 
-  try {
-    const email = `${anonymous.id}@example.com`;
-    const caller = await callerFor(anonymous.id);
+    try {
+      const email = `${anonymous.id}@example.com`;
+      const caller = await callerFor(anonymous.id);
 
-    assert.equal(
-      await runWithoutCookieScope(
-        async () => await caller.auth.signUp({ email, password: "a-real-password-123" }),
-      ),
-      "reached-cookie-write",
-    );
+      assert.equal(
+        await runWithoutCookieScope(
+          async () => await caller.auth.signUp({ email, password: "a-real-password-123" }),
+        ),
+        "reached-cookie-write",
+      );
 
-    const claimed = await db.query.user.findFirst({
-      columns: { email: true, passwordHash: true },
-      where: { id: anonymous.id },
-    });
+      const claimed = await db.query.user.findFirst({
+        columns: { email: true, passwordHash: true },
+        where: { id: anonymous.id },
+      });
 
-    assert.equal(claimed?.email, email);
-    assert.ok(claimed.passwordHash !== null && claimed.passwordHash !== "");
-    assert.ok(await compare("a-real-password-123", claimed.passwordHash));
-  } finally {
-    await anonymous.cleanup();
-  }
-});
+      assert.equal(claimed?.email, email);
+      assert.ok(claimed.passwordHash !== null && claimed.passwordHash !== "");
+      assert.ok(await compare("a-real-password-123", claimed.passwordHash));
+    } finally {
+      await anonymous.cleanup();
+    }
+  },
+);
 
-test("auth.workspace hands the client its viewer fields and nothing else", { skip }, async () => {
-  const anonymous = await mintAnonymousUser();
+test(
+  "auth.workspace hands the client its viewer fields and nothing else",
+  { skip: dbSuiteSkip },
+  async () => {
+    const anonymous = await mintAnonymousUser();
 
-  try {
-    const caller = await callerFor(anonymous.id);
-    const { user: viewer } = await caller.auth.workspace();
+    try {
+      const caller = await callerFor(anonymous.id);
+      const { user: viewer } = await caller.auth.workspace();
 
-    assert.ok(viewer);
-    assert.deepEqual(Object.keys(viewer).toSorted(), [
-      "disabled",
-      "displayImage",
-      "displayName",
-      "email",
-      "id",
-    ]);
-    assert.equal(viewer.id, anonymous.id);
-  } finally {
-    await anonymous.cleanup();
-  }
-});
+      assert.ok(viewer);
+      assert.deepEqual(Object.keys(viewer).toSorted(), [
+        "disabled",
+        "displayImage",
+        "displayName",
+        "email",
+        "id",
+      ]);
+      assert.equal(viewer.id, anonymous.id);
+    } finally {
+      await anonymous.cleanup();
+    }
+  },
+);

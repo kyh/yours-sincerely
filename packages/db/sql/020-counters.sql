@@ -9,7 +9,7 @@
 -- Any new write path touching Like / Flag / child-Post must go through these
 -- triggers, or the numbers drift. Drift is the failure mode of denormalization and
 -- nobody notices it for weeks — which is why `080-reconcile.sql` recomputes them
--- from ground truth on every push, and why `post-counters.integration.ts` asserts
+-- from ground truth on every push, and why `post-counters.test.ts` asserts
 -- zero drift after each mutation.
 --
 -- Row-level, not statement-level, so bulk deletes (deletePost / deleteUser remove

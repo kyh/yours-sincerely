@@ -6,10 +6,9 @@ import { eq, inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { flag, like, post, user } from "@repo/db/drizzle-schema";
 
-import { callerFor, createCaller } from "../test-utils";
+import { callerFor, createCaller } from "../test-support/router-caller.test-utils";
 import { inSequence } from "@repo/contract/in-sequence";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -91,28 +90,32 @@ const isInFeed = async (fixture: Awaited<ReturnType<typeof createFixture>>) => {
   return page.posts.some((row) => row.id === fixture.postId);
 };
 
-test("a flag storm from fresh anonymous identities does NOT hide a post", { skip }, async () => {
-  const fixture = await createFixture(["fresh", "fresh", "fresh", "fresh"]);
+test(
+  "a flag storm from fresh anonymous identities does NOT hide a post",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture(["fresh", "fresh", "fresh", "fresh"]);
 
-  try {
-    await flagWith(fixture);
+    try {
+      await flagWith(fixture);
 
-    const rows = await db.select().from(flag).where(eq(flag.postId, fixture.postId));
-    assert.equal(rows.length, 4);
-    assert.equal(
-      rows.every((row) => row.countsTowardHide === false),
-      true,
-    );
+      const rows = await db.select().from(flag).where(eq(flag.postId, fixture.postId));
+      assert.equal(rows.length, 4);
+      assert.equal(
+        rows.every((row) => row.countsTowardHide === false),
+        true,
+      );
 
-    assert.equal(await isInFeed(fixture), true);
-    const { post: served } = await fixture.reader.post.getPost({ postId: fixture.postId });
-    assert.equal(served.id, fixture.postId);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(await isInFeed(fixture), true);
+      const { post: served } = await fixture.reader.post.getPost({ postId: fixture.postId });
+      assert.equal(served.id, fixture.postId);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("four flags from established identities DO hide a post", { skip }, async () => {
+test("four flags from established identities DO hide a post", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture(["registered", "registered", "aged", "aged"]);
 
   try {
@@ -135,30 +138,34 @@ test("four flags from established identities DO hide a post", { skip }, async ()
   }
 });
 
-test("the threshold counts only established flags, never the noise", { skip }, async () => {
-  const fixture = await createFixture([
-    "registered",
-    "aged",
-    "registered",
-    "fresh",
-    "fresh",
-    "fresh",
-    "fresh",
-    "fresh",
-  ]);
+test(
+  "the threshold counts only established flags, never the noise",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture([
+      "registered",
+      "aged",
+      "registered",
+      "fresh",
+      "fresh",
+      "fresh",
+      "fresh",
+      "fresh",
+    ]);
 
-  try {
-    await flagWith(fixture);
+    try {
+      await flagWith(fixture);
 
-    assert.equal(await isInFeed(fixture), true);
-    const { post: served } = await fixture.reader.post.getPost({ postId: fixture.postId });
-    assert.equal(served.id, fixture.postId);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      assert.equal(await isInFeed(fixture), true);
+      const { post: served } = await fixture.reader.post.getPost({ postId: fixture.postId });
+      assert.equal(served.id, fixture.postId);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("the feed and the permalink agree on what is hidden", { skip }, async () => {
+test("the feed and the permalink agree on what is hidden", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture(["registered", "registered", "registered", "registered"]);
 
   try {
@@ -178,7 +185,7 @@ test("the feed and the permalink agree on what is hidden", { skip }, async () =>
   }
 });
 
-test("a flag's reason is persisted to Flag.comment", { skip }, async () => {
+test("a flag's reason is persisted to Flag.comment", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture(["registered"]);
 
   try {

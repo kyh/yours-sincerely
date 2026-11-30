@@ -51,7 +51,7 @@ export const verifyPushCleanupCapability = (capability: string) =>
  * Verify a session cookie value and resolve it to a user, rejecting revoked
  * sessions. `findUser` is the lookup the request context already performs, so
  * the epoch check costs no extra query. `authenticateRequestSession` wraps it
- * for each request; `session-revocation.integration.ts` calls it with the real
+ * for each request; `session-revocation.test.ts` calls it with the real
  * database, so the tested path and the shipped path cannot diverge.
  */
 export const authenticateSessionValue = async <TUser extends { sessionEpoch: number }>(

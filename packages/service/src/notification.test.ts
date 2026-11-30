@@ -15,9 +15,8 @@ import { ORPCError } from "@orpc/server";
 import { signPushCleanupCapability } from "./auth/push-cleanup-capability";
 import { FLAG_HIDE_THRESHOLD } from "./post/post-utils";
 import { findLivePushTokens } from "./push/expo-push";
-import { callerFor, runWithoutCookieScope } from "./test-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { callerFor, runWithoutCookieScope } from "./test-support/router-caller.test-utils";
+import { dbSuiteSkip } from "./test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -93,7 +92,7 @@ const seedNotifications = async (
   return rows;
 };
 
-test("a reply notifies the letter's author with a preview", { skip }, async () => {
+test("a reply notifies the letter's author with a preview", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -126,7 +125,7 @@ test("a reply notifies the letter's author with a preview", { skip }, async () =
   }
 });
 
-test("replying to your own letter creates no notification", { skip }, async () => {
+test("replying to your own letter creates no notification", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -143,7 +142,7 @@ test("replying to your own letter creates no notification", { skip }, async () =
   }
 });
 
-test("a reply from someone the author blocked is never stored", { skip }, async () => {
+test("a reply from someone the author blocked is never stored", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -173,7 +172,7 @@ test("a reply from someone the author blocked is never stored", { skip }, async 
 
 test(
   "blocking the commenter afterwards hides the reply from list and badge",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
 
@@ -199,7 +198,7 @@ test(
   },
 );
 
-test("a reply flagged into hiding leaves list and badge", { skip }, async () => {
+test("a reply flagged into hiding leaves list and badge", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -226,7 +225,7 @@ test("a reply flagged into hiding leaves list and badge", { skip }, async () => 
 
 test(
   "a letter flagged into hiding takes its notifications off list and badge",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
 
@@ -255,7 +254,7 @@ test(
   },
 );
 
-test("the unread badge stops counting at the cap", { skip }, async () => {
+test("the unread badge stops counting at the cap", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -269,7 +268,7 @@ test("the unread badge stops counting at the cap", { skip }, async () => {
   }
 });
 
-test("list is newest first and the cursor pages without gaps", { skip }, async () => {
+test("list is newest first and the cursor pages without gaps", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -308,41 +307,45 @@ test("list is newest first and the cursor pages without gaps", { skip }, async (
   }
 });
 
-test("rows sharing a timestamp page by id, without gaps or repeats", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "rows sharing a timestamp page by id, without gaps or repeats",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const seeded = await seedNotifications(fixture, 3);
-    const sharedAt = new Date().toISOString();
-    await db
-      .update(notification)
-      .set({ createdAt: sharedAt })
-      .where(eq(notification.userId, fixture.authorId));
+    try {
+      const seeded = await seedNotifications(fixture, 3);
+      const sharedAt = new Date().toISOString();
+      await db
+        .update(notification)
+        .set({ createdAt: sharedAt })
+        .where(eq(notification.userId, fixture.authorId));
 
-    type Cursor = Awaited<ReturnType<typeof fixture.author.notification.list>>["nextCursor"];
+      type Cursor = Awaited<ReturnType<typeof fixture.author.notification.list>>["nextCursor"];
 
-    const listFrom: (cursor: Cursor) => Promise<string[]> = async (cursor) => {
-      const page = await fixture.author.notification.list({ cursor, limit: 1 });
+      const listFrom: (cursor: Cursor) => Promise<string[]> = async (cursor) => {
+        const page = await fixture.author.notification.list({ cursor, limit: 1 });
 
-      const ids = page.notifications.map((row) => row.id);
+        const ids = page.notifications.map((row) => row.id);
 
-      return page.nextCursor === undefined ? ids : [...ids, ...(await listFrom(page.nextCursor))];
-    };
+        return page.nextCursor === undefined ? ids : [...ids, ...(await listFrom(page.nextCursor))];
+      };
 
-    const seen = await listFrom(undefined);
+      const seen = await listFrom(undefined);
 
-    const whole = await fixture.author.notification.list({});
-    assert.deepEqual(
-      seen,
-      whole.notifications.map((row) => row.id),
-    );
-    assert.equal(new Set(seen).size, seeded.length);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      const whole = await fixture.author.notification.list({});
+      assert.deepEqual(
+        seen,
+        whole.notifications.map((row) => row.id),
+      );
+      assert.equal(new Set(seen).size, seeded.length);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("markRead by ids touches only those rows, and only mine", { skip }, async () => {
+test("markRead by ids touches only those rows, and only mine", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -376,7 +379,7 @@ test("markRead by ids touches only those rows, and only mine", { skip }, async (
   }
 });
 
-test("markRead all clears the unread count", { skip }, async () => {
+test("markRead all clears the unread count", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -399,7 +402,7 @@ test("markRead all clears the unread count", { skip }, async () => {
   }
 });
 
-test("deleting the comment takes its notification with it", { skip }, async () => {
+test("deleting the comment takes its notification with it", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -421,42 +424,46 @@ test("deleting the comment takes its notification with it", { skip }, async () =
   }
 });
 
-test("push.register upserts, and a token follows its latest user", { skip }, async () => {
-  const fixture = await createFixture();
-  const token = `ExponentPushToken[${randomUUID()}]`;
+test(
+  "push.register upserts, and a token follows its latest user",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const token = `ExponentPushToken[${randomUUID()}]`;
 
-  try {
-    await fixture.author.push.register({ platform: "ios", token });
-    const [first] = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.ok(first);
-    assert.equal(first.userId, fixture.authorId);
-    assert.equal(first.platform, "ios");
+    try {
+      await fixture.author.push.register({ platform: "ios", token });
+      const [first] = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.ok(first);
+      assert.equal(first.userId, fixture.authorId);
+      assert.equal(first.platform, "ios");
 
-    await fixture.author.push.register({ platform: "android", token });
-    const rows = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0]?.platform, "android");
-    assert.ok((rows[0]?.lastSeenAt ?? "") >= first.lastSeenAt);
+      await fixture.author.push.register({ platform: "android", token });
+      const rows = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0]?.platform, "android");
+      assert.ok((rows[0]?.lastSeenAt ?? "") >= first.lastSeenAt);
 
-    await fixture.commenter.push.register({ platform: "android", token });
-    const [moved] = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.equal(moved?.userId, fixture.commenterId);
+      await fixture.commenter.push.register({ platform: "android", token });
+      const [moved] = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(moved?.userId, fixture.commenterId);
 
-    const authorTokens = await db
-      .select()
-      .from(pushToken)
-      .where(eq(pushToken.userId, fixture.authorId));
+      const authorTokens = await db
+        .select()
+        .from(pushToken)
+        .where(eq(pushToken.userId, fixture.authorId));
 
-    assert.equal(authorTokens.length, 0);
-  } finally {
-    await db.delete(pushToken).where(eq(pushToken.token, token));
-    await fixture.cleanup();
-  }
-});
+      assert.equal(authorTokens.length, 0);
+    } finally {
+      await db.delete(pushToken).where(eq(pushToken.token, token));
+      await fixture.cleanup();
+    }
+  },
+);
 
 test(
   "a token idle past the cut-off is dropped until the device registers again",
-  { skip },
+  { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
     const token = `ExponentPushToken[${randomUUID()}]`;
@@ -483,56 +490,64 @@ test(
   },
 );
 
-test("push.unregister honours only a genuine capability for my own token", { skip }, async () => {
-  const fixture = await createFixture();
-  const token = `ExponentPushToken[${randomUUID()}]`;
+test(
+  "push.unregister honours only a genuine capability for my own token",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const token = `ExponentPushToken[${randomUUID()}]`;
 
-  try {
-    await fixture.author.push.register({ platform: "ios", token });
-    const { pushCleanupCapability } = await fixture.author.auth.workspace();
-    assert.ok(pushCleanupCapability !== null && pushCleanupCapability !== "");
+    try {
+      await fixture.author.push.register({ platform: "ios", token });
+      const { pushCleanupCapability } = await fixture.author.auth.workspace();
+      assert.ok(pushCleanupCapability !== null && pushCleanupCapability !== "");
 
-    const forged = signPushCleanupCapability(fixture.authorId, "not-the-server-secret");
-    await assert.rejects(
-      fixture.commenter.push.unregister({ capability: forged, token }),
-      (error) => error instanceof ORPCError && error.code === "UNAUTHORIZED",
-    );
+      const forged = signPushCleanupCapability(fixture.authorId, "not-the-server-secret");
+      await assert.rejects(
+        fixture.commenter.push.unregister({ capability: forged, token }),
+        (error) => error instanceof ORPCError && error.code === "UNAUTHORIZED",
+      );
 
-    const { pushCleanupCapability: otherCapability } = await fixture.commenter.auth.workspace();
-    assert.ok(otherCapability !== null && otherCapability !== "");
-    await fixture.commenter.push.unregister({ capability: otherCapability, token });
-    const afterForeign = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.equal(afterForeign.length, 1);
+      const { pushCleanupCapability: otherCapability } = await fixture.commenter.auth.workspace();
+      assert.ok(otherCapability !== null && otherCapability !== "");
+      await fixture.commenter.push.unregister({ capability: otherCapability, token });
+      const afterForeign = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(afterForeign.length, 1);
 
-    await fixture.commenter.push.unregister({ capability: pushCleanupCapability, token });
-    const afterOwn = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.equal(afterOwn.length, 0);
-  } finally {
-    await db.delete(pushToken).where(eq(pushToken.token, token));
-    await fixture.cleanup();
-  }
-});
+      await fixture.commenter.push.unregister({ capability: pushCleanupCapability, token });
+      const afterOwn = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(afterOwn.length, 0);
+    } finally {
+      await db.delete(pushToken).where(eq(pushToken.token, token));
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("deleting the account cascades its notifications and tokens", { skip }, async () => {
-  const fixture = await createFixture();
-  const token = `ExponentPushToken[${randomUUID()}]`;
+test(
+  "deleting the account cascades its notifications and tokens",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const token = `ExponentPushToken[${randomUUID()}]`;
 
-  try {
-    await seedNotifications(fixture, 2);
-    await fixture.author.push.register({ platform: "ios", token });
+    try {
+      await seedNotifications(fixture, 2);
+      await fixture.author.push.register({ platform: "ios", token });
 
-    await runWithoutCookieScope(async () => await fixture.author.user.deleteUser());
+      await runWithoutCookieScope(async () => await fixture.author.user.deleteUser());
 
-    const remainingNotifications = await db
-      .select({ id: notification.id })
-      .from(notification)
-      .where(eq(notification.userId, fixture.authorId));
+      const remainingNotifications = await db
+        .select({ id: notification.id })
+        .from(notification)
+        .where(eq(notification.userId, fixture.authorId));
 
-    assert.equal(remainingNotifications.length, 0);
-    const remainingTokens = await db.select().from(pushToken).where(eq(pushToken.token, token));
-    assert.equal(remainingTokens.length, 0);
-  } finally {
-    await db.delete(pushToken).where(eq(pushToken.token, token));
-    await fixture.cleanup();
-  }
-});
+      assert.equal(remainingNotifications.length, 0);
+      const remainingTokens = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(remainingTokens.length, 0);
+    } finally {
+      await db.delete(pushToken).where(eq(pushToken.token, token));
+      await fixture.cleanup();
+    }
+  },
+);

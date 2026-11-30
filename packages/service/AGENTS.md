@@ -1,0 +1,46 @@
+# packages/service
+
+The oRPC implementation of `@repo/contract`, the hand-rolled sessions, push and notifications. Root `AGENTS.md` holds everything shared; this file is what only matters here. The `practices-orpc` and `practices-testing` skills link the upstream page behind each convention.
+
+## Implementing the contract
+
+One `os = implement(contract)` in `src/orpc.ts`. Public procedures are `os.<router>.<proc>.handler(...)`; protected ones take `requireUser` on the implementer (`const authed = os.<router>.use(requireUser)`, then `authed.<proc>.handler(...)`), never on the procedure: there it runs after input validation and an anonymous malformed call answers 400, not 401 (`src/auth/orpc-middleware.test.ts` checks every protected procedure). Routers stay plain objects, because `os.<router>.router()` re-applies implementer middleware, so it would run twice; only `root-router.ts` calls `os.router()`, which fails to compile if a procedure is missing or mistyped.
+
+This package still runs its tests through `tsx`: `auth/session.ts` and `after-response.ts` import `next/headers` and `next/server`, which plain Node cannot resolve (Next ships no `exports` map, and Node adds no extension to a subpath).
+
+## Tests
+
+`pnpm -F @repo/service test` runs every `src/**/*.test.ts`, one file at a time. A test that needs the database carries `{ skip: dbSuiteSkip }` (`src/test-support/db-suite.test-utils.ts`) and calls the router in-process through `createCaller` / `callerFor` (`src/test-support/router-caller.test-utils.ts`), which runs the real middleware chain. Those tests run against the `test` database (`TEST_POSTGRES_URL`, written by `pnpm db:start`, schema pushed by `pnpm db:push`), report skipped without it, and throw in CI. Each inserts its rows under fresh ids and deletes them in `finally`: nothing truncates, and `post-counters` asserts whole-table drift, which is why files never run in parallel.
+
+The routers write the session cookie through `next/headers`, which throws outside a request scope; `runWithoutCookieScope` absorbs that one error after every database effect has run. Pure logic (`session-core.ts`, `password-reset-core.ts`, `expo-push-core.ts`) is dependency-injected and tested with in-memory fakes: read `session-core.ts` before writing a new one.
+
+## Sessions are hand-rolled, not Supabase Auth
+
+Sessions are a signed cookie: `base64({user, iat})` signed with `COOKIE_SECRET` via `cookie-signature`. Implementation: `src/auth/session.ts`.
+
+**Why:**
+
+1. **Anonymous-first identity.** Writing a letter requires no account. The server mints a credential-less `User` row on first write (`src/auth/auth-utils.ts`, `createUserIfNotExists`) and hands back a session. A stock auth provider has no model for "a user with no credentials, created as a side effect of a POST" — and this is the product's core act, not an edge case.
+2. **Sessions NEVER expire.** This is deliberate and load-bearing — not an oversight, and not a security gap to close. **Do not add a timeout, an idle expiry, or a shorter max age.** A user who wrote letters anonymously years ago must still own them, and the legacy cookies carried forward by the native app have no expiry semantics at all. The 400-day cookie `maxAge` is the browser's hard ceiling, refreshed by sliding renewal (`renewSessionIfStale`) — a workaround for a browser limit, **not** a session lifetime.
+3. **Revocation is a different thing, and it exists.** `sessionEpoch` on the user row lets us invalidate a user's outstanding sessions on demand ("sign out everywhere"). That is desirable and orthogonal to (2) — revocation is deliberate; expiry is not.
+4. **Signer rotation must not log anyone out.** `COOKIE_SECRET_LEGACY` is a comma-separated list of secrets accepted for verification only. This is what makes the live Capacitor→Expo identity migration survivable — the native app carries the legacy cookie forward verbatim.
+
+**Consequences:** we own the security of this code. Any change to the cookie payload shape must stay backward-compatible with cookies already in the wild, or it is a mass logout.
+
+**Rejected:** Supabase Auth — no anonymous-user model that fits (1); migrating would orphan every existing anonymous author from their letters.
+
+**Sign-up upgrades the anonymous user in place.** When a session exists, `auth.signUp` sets email and password on the current user rather than minting one, so pre-sign-up letters and likes stay theirs.
+
+## Stored emails keep their casing; lookup is exact first
+
+`findUserByEmail` (`src/auth/email-identity.ts`) backs sign-in and password reset: exact match first, then `lower(email)` only when that names ONE account. Accounts that differ only in case exist, and only an exact match reaches either.
+
+**Nothing rewrites a stored address's case** — no backfill, no lowercase on write (`emailAddress` in `packages/contract/src/auth/auth-schema.ts` only trims). Every earlier deploy looks up by exact match, so the moment a stored casing changes, a rollback locks its owner out of the casing they have always used. Lowercasing stored rows and a unique index on `lower(email)` wait until the exact-first lookup is past any rollback horizon and a person has merged the case-twins. Until then `isEmailTaken` refuses new case-duplicates and `User_email_lower_idx` stays non-unique.
+
+## Env
+
+`src/env.ts` parses the optional keys; `auth/session.ts` reads the cookie secrets and `packages/db` reads `POSTGRES_URL`, each at module level, so every one of them is in `build.env` in `turbo.json` (root `AGENTS.md`, "Tracked constraints").
+
+Without `RESEND_API_KEY`, `auth.requestPasswordReset` writes the reset link to the server's log instead of sending it when `NODE_ENV` is not `production` (so a local reset can be followed headlessly; set `RESET_LINK_ORIGIN` to the local origin to click it), and in production sends and logs nothing, since a logged link is a live login: it returns `PRECONDITION_FAILED` up front, and the server warns once at boot that it sends no email (`resetEmailModeOf` in `src/auth/password-reset-core.ts`, `apps/web/src/instrumentation.ts`). `RESET_LINK_ORIGIN` is the exception to "empty disables": empty (or malformed) means the production origin, so emailed links from a local or preview deploy open production unless it is set.
+
+Notifications need no key at all — the feed is the `Notification` table (`src/notification`) and push goes through Expo's service unauthenticated (`src/push`).

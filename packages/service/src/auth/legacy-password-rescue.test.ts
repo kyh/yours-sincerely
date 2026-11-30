@@ -2,19 +2,30 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { after, test } from "node:test";
+import { after, before, test } from "node:test";
 
 import { eq, sql } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema";
 import { compare, hash } from "bcryptjs";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 const RESCUE_SQL = path.join(import.meta.dirname, "../../../db/sql/070-legacy-password-rescue.sql");
 
 const ORIGINAL_PASSWORD = "the password they chose in 2025";
 const RESET_PASSWORD = "the password they chose after resetting";
+
+// WARNING: `auth.users` is Supabase's table; the test database has none, so the suite makes the three columns 070 reads.
+before(async () => {
+  if (dbSuiteSkip !== false) {
+    return;
+  }
+
+  await db.execute(sql`CREATE SCHEMA IF NOT EXISTS auth`);
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text, encrypted_password text)`,
+  );
+});
 
 after(async () => {
   await db.$client.end();
@@ -58,26 +69,30 @@ const cleanup = async (id: string) => {
   await db.execute(sql`DELETE FROM auth.users WHERE id::text = ${id}`);
 };
 
-test("a stranded account can sign in with its original password again", { skip }, async () => {
-  const id = await createStrandedAccount();
+test(
+  "a stranded account can sign in with its original password again",
+  { skip: dbSuiteSkip },
+  async () => {
+    const id = await createStrandedAccount();
 
-  try {
-    assert.equal(await passwordHashOf(id), null, "precondition: locked out");
+    try {
+      assert.equal(await passwordHashOf(id), null, "precondition: locked out");
 
-    await runRescue();
+      await runRescue();
 
-    const rescued = await passwordHashOf(id);
-    assert.ok(rescued !== null && rescued !== "", "rescue must give the account a passwordHash");
-    assert.ok(
-      await compare(ORIGINAL_PASSWORD, rescued),
-      "the account must authenticate with the password it originally chose",
-    );
-  } finally {
-    await cleanup(id);
-  }
-});
+      const rescued = await passwordHashOf(id);
+      assert.ok(rescued !== null && rescued !== "", "rescue must give the account a passwordHash");
+      assert.ok(
+        await compare(ORIGINAL_PASSWORD, rescued),
+        "the account must authenticate with the password it originally chose",
+      );
+    } finally {
+      await cleanup(id);
+    }
+  },
+);
 
-test("a password set since the cutover is never reverted", { skip }, async () => {
+test("a password set since the cutover is never reverted", { skip: dbSuiteSkip }, async () => {
   const id = await createStrandedAccount();
 
   try {
@@ -100,7 +115,7 @@ test("a password set since the cutover is never reverted", { skip }, async () =>
   }
 });
 
-test("the rescue is idempotent — a second run changes nothing", { skip }, async () => {
+test("the rescue is idempotent — a second run changes nothing", { skip: dbSuiteSkip }, async () => {
   const id = await createStrandedAccount();
 
   try {
@@ -113,25 +128,29 @@ test("the rescue is idempotent — a second run changes nothing", { skip }, asyn
   }
 });
 
-test("an identity with no real password is left alone, not half-rescued", { skip }, async () => {
-  const id = randomUUID();
+test(
+  "an identity with no real password is left alone, not half-rescued",
+  { skip: dbSuiteSkip },
+  async () => {
+    const id = randomUUID();
 
-  try {
-    await db.execute(
-      sql`INSERT INTO auth.users (id, email, encrypted_password)
+    try {
+      await db.execute(
+        sql`INSERT INTO auth.users (id, email, encrypted_password)
           VALUES (${id}::uuid, ${`${id}@example.com`}, '')`,
-    );
-    await db.insert(user).values({ displayName: "No password", id, passwordHash: null });
+      );
+      await db.insert(user).values({ displayName: "No password", id, passwordHash: null });
 
-    await runRescue();
+      await runRescue();
 
-    assert.equal(await passwordHashOf(id), null, "must stay NULL so a later rescue can act");
-  } finally {
-    await cleanup(id);
-  }
-});
+      assert.equal(await passwordHashOf(id), null, "must stay NULL so a later rescue can act");
+    } finally {
+      await cleanup(id);
+    }
+  },
+);
 
-test("anonymous authors are untouched", { skip }, async () => {
+test("anonymous authors are untouched", { skip: dbSuiteSkip }, async () => {
   const anonymousId = randomUUID();
   const strandedId = await createStrandedAccount();
 

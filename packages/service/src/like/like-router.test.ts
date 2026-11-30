@@ -8,9 +8,8 @@ import { like, post, user } from "@repo/db/drizzle-schema";
 
 import { ORPCError } from "@orpc/server";
 
-import { callerFor } from "../test-utils";
-
-const skip = process.env.RUN_DB_TESTS === "1" ? false : "RUN_DB_TESTS is unset";
+import { callerFor } from "../test-support/router-caller.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 
 after(async () => {
   await db.$client.end();
@@ -57,35 +56,39 @@ const createFixture = async () => {
 
 const isNotFound = (error: Error) => error instanceof ORPCError && error.code === "NOT_FOUND";
 
-test("createLike returns the post's new like state, counted like the feed", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "createLike returns the post's new like state, counted like the feed",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    const first = await fixture.caller.like.createLike({ postId: fixture.postId });
-    assert.deepEqual(first.post, {
-      id: fixture.postId,
-      isLiked: true,
-      likeCount: BASE_LIKE_COUNT + 2,
-    });
-    assert.ok(first.like);
+    try {
+      const first = await fixture.caller.like.createLike({ postId: fixture.postId });
+      assert.deepEqual(first.post, {
+        id: fixture.postId,
+        isLiked: true,
+        likeCount: BASE_LIKE_COUNT + 2,
+      });
+      assert.ok(first.like);
 
-    const repeat = await fixture.caller.like.createLike({ postId: fixture.postId });
-    assert.deepEqual(repeat.post, first.post);
+      const repeat = await fixture.caller.like.createLike({ postId: fixture.postId });
+      assert.deepEqual(repeat.post, first.post);
 
-    const feed = await fixture.caller.post.getFeed({ userId: fixture.authorId });
-    const inFeed = feed.posts.find((entry) => entry.id === fixture.postId);
-    assert.ok(inFeed);
-    assert.equal(inFeed.likeCount, first.post.likeCount);
-    assert.equal(inFeed.isLiked, true);
+      const feed = await fixture.caller.post.getFeed({ userId: fixture.authorId });
+      const inFeed = feed.posts.find((entry) => entry.id === fixture.postId);
+      assert.ok(inFeed);
+      assert.equal(inFeed.likeCount, first.post.likeCount);
+      assert.equal(inFeed.isLiked, true);
 
-    const detail = await fixture.caller.post.getPost({ postId: fixture.postId });
-    assert.equal(detail.post.likeCount, first.post.likeCount);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      const detail = await fixture.caller.post.getPost({ postId: fixture.postId });
+      assert.equal(detail.post.likeCount, first.post.likeCount);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
 
-test("deleteLike returns the post's new like state", { skip }, async () => {
+test("deleteLike returns the post's new like state", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -107,21 +110,25 @@ test("deleteLike returns the post's new like state", { skip }, async () => {
   }
 });
 
-test("liking a deleted letter is NOT_FOUND; unliking it still succeeds", { skip }, async () => {
-  const fixture = await createFixture();
+test(
+  "liking a deleted letter is NOT_FOUND; unliking it still succeeds",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
 
-  try {
-    await db.delete(like).where(eq(like.postId, fixture.postId));
-    await db.delete(post).where(eq(post.id, fixture.postId));
+    try {
+      await db.delete(like).where(eq(like.postId, fixture.postId));
+      await db.delete(post).where(eq(post.id, fixture.postId));
 
-    await assert.rejects(fixture.caller.like.createLike({ postId: fixture.postId }), isNotFound);
-    const unliked = await fixture.caller.like.deleteLike({ postId: fixture.postId });
-    assert.equal(unliked.like, undefined);
-    assert.equal(unliked.post, undefined);
+      await assert.rejects(fixture.caller.like.createLike({ postId: fixture.postId }), isNotFound);
+      const unliked = await fixture.caller.like.deleteLike({ postId: fixture.postId });
+      assert.equal(unliked.like, undefined);
+      assert.equal(unliked.post, undefined);
 
-    const rows = await db.select().from(like).where(eq(like.postId, fixture.postId));
-    assert.equal(rows.length, 0);
-  } finally {
-    await fixture.cleanup();
-  }
-});
+      const rows = await db.select().from(like).where(eq(like.postId, fixture.postId));
+      assert.equal(rows.length, 0);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
