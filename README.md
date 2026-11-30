@@ -55,7 +55,7 @@ cp .env.example .env
 # Installing dependencies
 pnpm install
 
-# To start the database (local Supabase; it writes POSTGRES_URL into .env.local)
+# To start the database (local Supabase; it writes POSTGRES_URL into .env.database)
 pnpm db:start
 
 # To create the schema — a new local database is EMPTY (every git branch gets its

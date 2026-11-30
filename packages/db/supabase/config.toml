@@ -12,7 +12,7 @@ enabled = false
 [db]
 # No `port` here, or under any service: the CLI gives every checkout and git branch its
 # own stack on its own ports, and a pinned port makes a second branch's stack fail to
-# bind. `pnpm db:start` writes the URL the CLI picked into .env.local.
+# bind. `pnpm db:start` writes the URL the CLI picked into .env.database.
 #
 # The database major version to use. This has to be the same as your remote database's. Run `SHOW
 # server_version;` on the remote database to check.
