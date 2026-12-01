@@ -54,5 +54,8 @@
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

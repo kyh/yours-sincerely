@@ -71,6 +71,7 @@ export const metadata: Metadata = {
   },
 };
 
+// WARNING: zoom stays off: the shipped Capacitor app is a native frame around this site, and pinch-zoom breaks its app feel.
 export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,

@@ -19,7 +19,11 @@ The suites run on plain `node --test`, so `@repo/contract`'s relative imports en
 - **Update sweeps are only half-guarded.** `update.ignoreDeps` in `pnpm-workspace.yaml` makes `pnpm up --latest -r` skip the Expo-only names (`expo`, `expo-*`, `@expo/*`, `react-native`, `react-native-*`, `@react-native/*`, async-storage, lottie, nativewind). It matches by name, so the `expo:` catalog rows cannot be listed without freezing web: a sweep WILL bump them. Revert those rows by hand, then run the check above.
 - **NativeWind is on `5.0.0-preview.3`** (exact pin) with `react-native-css@3.0.7`. Do not bump either without bumping both and running a real device build. Exit criterion: NativeWind 5.0.0 stable.
 - **`react-native-svg` is an exact pin** — the Expo SDK 57-blessed patch; move it with the Expo SDK.
-- **`eas.json` `build.base.pnpm` must match the root `packageManager`.** EAS does not read `packageManager`, and `corepack: true` without the pin installs the image's default pnpm and dies on the Corepack shim (verified on a real build). Bump both together; `src/release-pins.test.ts` fails when they drift. `build.base.node` is pinned the same way and changes only with a real EAS build.
+- **`eas.json` `build.base.pnpm` must match the root `packageManager`.** EAS does not read `packageManager`, and `corepack: true` without the pin installs the image's default pnpm and dies on the Corepack shim (verified on a real build). Bump both together; `src/release-pins.test.ts` fails when they drift. `build.base.node` is an exact Node `26.13.1` (EAS images default to an older Node; [infrastructure](https://docs.expo.dev/build-reference/infrastructure/)), held inside the root `devEngines` major by the same test, so pnpm and EAS's own steps run one Node. Run a `preview` build per platform after changing it.
+
+## Releasing
+
+Native releases run from the owner's machine only; no workflow builds, signs or submits an app, and none should. Check the inputs with `pnpm release:mobile:check:eas`, then from `apps/expo` run `eas build --profile production --platform all` (the EAS CLI is global, not a dependency). `docs/mobile-release-inputs.md` has the credentials, the store-facing checks and the manual device gates. It builds only: `eas submit` needs separate store-submission sign-off.
 
 ## Identity
 
