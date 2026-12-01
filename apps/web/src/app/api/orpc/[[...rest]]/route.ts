@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { appRouter, createORPCContext } from "@repo/service";
 import { COMMON_ERROR_STATUS_MAP, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
+import { ipAddress } from "@vercel/functions";
 
 // WARNING: never add CORS headers: with Allow-Credentials they hand a cross-origin page an authenticated path in.
 const handler = new RPCHandler(appRouter, {
@@ -33,7 +34,7 @@ const handleRequest = async (req: NextRequest) => {
   }
 
   try {
-    const context = await createORPCContext({ headers: req.headers });
+    const context = await createORPCContext({ clientIp: ipAddress(req), headers: req.headers });
     const { response } = await handler.handle(req, { context, prefix: "/api/orpc" });
 
     return response ?? new Response("Not found", { status: 404 });

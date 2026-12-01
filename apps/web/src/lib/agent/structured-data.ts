@@ -8,7 +8,7 @@ import type { SeoLetter } from "@/lib/seo";
 
 import { absoluteUrl, siteSummary } from "./markdown";
 
-export type JsonLdValue =
+type JsonLdValue =
   | string
   | number
   | boolean
@@ -57,7 +57,7 @@ export const buildOrganization: () => JsonLdNode = () => ({
   url: siteConfig.url,
 });
 
-export const buildWebSite: () => JsonLdNode = () => ({
+const buildWebSite: () => JsonLdNode = () => ({
   "@id": WEBSITE_ID,
   "@type": "WebSite",
   description: siteConfig.description,
@@ -67,7 +67,7 @@ export const buildWebSite: () => JsonLdNode = () => ({
   url: siteConfig.url,
 });
 
-export const buildWebApplication: () => JsonLdNode = () => ({
+const buildWebApplication: () => JsonLdNode = () => ({
   "@id": APPLICATION_ID,
   "@type": "WebApplication",
   applicationCategory: "SocialNetworkingApplication",

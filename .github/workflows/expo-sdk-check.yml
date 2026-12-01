@@ -22,11 +22,12 @@ jobs:
     env:
       TURBO_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: pnpm/setup@v2
+      - uses: actions/checkout@v6.1.0
         with:
-          runtime: node@24
+          persist-credentials: false
+
+      - uses: pnpm/setup@v2.1.0
+        with:
           cache: true
 
       - name: Expo SDK versions

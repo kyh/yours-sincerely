@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
@@ -11,6 +13,7 @@ import {
   DEV_SIGNING_SECRET,
   deriveKey,
   encodeSessionPayload,
+  ENV_EXAMPLE_COOKIE_SECRET,
   isLocalEnv,
   parseLegacySecrets,
   parseSessionPayload,
@@ -66,6 +69,31 @@ describe("resolveCookieSecret", () => {
         }),
       /at least 32 characters/u,
     );
+  });
+
+  it("accepts the .env.example placeholder only in development and test", () => {
+    for (const NODE_ENV of ["development", "test"]) {
+      assert.equal(
+        resolveCookieSecret({ COOKIE_SECRET: ENV_EXAMPLE_COOKIE_SECRET, NODE_ENV }),
+        ENV_EXAMPLE_COOKIE_SECRET,
+      );
+    }
+
+    for (const NODE_ENV of [undefined, "production", "preview"]) {
+      assert.throws(
+        () => resolveCookieSecret({ COOKIE_SECRET: ENV_EXAMPLE_COOKIE_SECRET, NODE_ENV }),
+        /\.env\.example placeholder/u,
+      );
+    }
+  });
+
+  it("knows the placeholder .env.example actually ships", () => {
+    const example = readFileSync(
+      path.join(import.meta.dirname, "../../../../.env.example"),
+      "utf-8",
+    );
+
+    assert.match(example, new RegExp(`^COOKIE_SECRET="${ENV_EXAMPLE_COOKIE_SECRET}"$`, "mu"));
   });
 
   it("accepts a configured secret of sufficient length in any environment", () => {

@@ -1,9 +1,9 @@
 {
-  "$schema": "https://turborepo.org/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env", "$TURBO_ROOT$/.env.local"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env", "$TURBO_ROOT$/.env.database"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "next-env.d.ts"]
     },
     "dev": {
@@ -11,6 +11,7 @@
         "$TURBO_EXTENDS$",
         "COOKIE_SECRET",
         "COOKIE_SECRET_LEGACY",
+        "EXPO_ACCESS_TOKEN",
         "POSTGRES_URL",
         "RESEND_API_KEY",
         "RESET_LINK_ORIGIN"

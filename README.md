@@ -38,7 +38,7 @@ packages
 
 ### Install dependencies
 
-- [Node.js](https://nodejs.org/en) - LTS version recommended (24.x)
+- [Node.js](https://nodejs.org/en) - LTS version recommended (26.x)
 - macOS on Apple silicon, or Linux - the local database is the Supabase CLI (installed by
   `pnpm install`) running Postgres natively
 
@@ -55,7 +55,7 @@ cp .env.example .env
 # Installing dependencies
 pnpm install
 
-# To start the database (local Supabase; it writes POSTGRES_URL into .env.local)
+# To start the database (local Supabase; it writes POSTGRES_URL and TEST_POSTGRES_URL into .env.database)
 pnpm db:start
 
 # To create the schema — a new local database is EMPTY (every git branch gets its
@@ -74,14 +74,17 @@ You'll be able to view the website at `http://localhost:3000`
 ### Checks
 
 ```sh
-pnpm verify      # typecheck + lint + format + test + build — what CI runs
+pnpm verify      # typecheck + lint + format + knip + test + build — what CI runs
 
 # …or individually
 pnpm typecheck
 pnpm lint        # oxlint (ultracite presets)
 pnpm format      # oxfmt --check
-pnpm test        # node:test
+pnpm knip        # unused files, exports and dependencies
+pnpm test        # node:test; the database suites use the local `test` database
 pnpm build
+
+pnpm smoke       # drives a running app end-to-end (CI runs it against a production build)
 ```
 
 Coding agents should start from [AGENTS.md](./AGENTS.md).

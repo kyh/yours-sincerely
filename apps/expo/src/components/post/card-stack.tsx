@@ -33,7 +33,7 @@ export const CardStackProvider = ({ children }: { children: ReactNode }) => {
   return <CardStackContext.Provider value={value}>{children}</CardStackContext.Provider>;
 };
 
-export const useCardStack = () => {
+const useCardStack = () => {
   const context = useContext(CardStackContext);
 
   if (context === undefined) {

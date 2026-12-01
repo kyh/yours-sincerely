@@ -4,10 +4,6 @@ import { isLetterIndexable, letterExcerpt } from "@/lib/seo";
 import { renderShareCard } from "@/app/api/og/share-card";
 import { caller } from "@/orpc/server";
 
-interface Params {
-  params: Promise<{ postId: string }>;
-}
-
 const FADED_TEXT = "The disappearing ink on this letter has faded.";
 const MAX_CHARACTERS = 300;
 const ONE_HOUR = 3600;
@@ -31,7 +27,10 @@ const loadLetterText = async (postId: string) => {
 
 /** The share card for one letter: its words in the app's letter card, signed the
     way the page signs it. Nothing about the writer beyond that pen name. */
-export const GET = async (_request: Request, { params }: Params) => {
+export const GET = async (
+  _request: Request,
+  { params }: RouteContext<"/api/og/letter/[postId]">,
+) => {
   const { postId } = await params;
   const letter = await loadLetterText(postId);
 

@@ -1,8 +1,8 @@
 {
-  "extends": "@kyh/tsconfig/base.json",
+  "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
-    "lib": ["ES2023", "dom", "dom.iterable"],
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "types": []
   },
   "include": ["src"],
   "exclude": ["node_modules"]

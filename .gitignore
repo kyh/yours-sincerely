@@ -2,8 +2,6 @@
 
 # dependencies
 node_modules
-.pnp
-.pnp.js
 
 # testing
 coverage
@@ -12,10 +10,6 @@ coverage
 .next/
 out/
 next-env.d.ts
-
-# nitro
-.nitro/
-.output/
 
 # expo
 .expo/
@@ -38,6 +32,7 @@ yarn-error.log*
 # local env files
 .env
 .env*.local
+.env.database
 
 # vercel
 .vercel
@@ -52,7 +47,6 @@ yarn-error.log*
 # Supabase
 .branches
 .temp
-tooling/prettier/index.js
 .superset
 
 # claude
@@ -73,5 +67,5 @@ credentials.json
 !docs/certificates/android-upload.pem
 !docs/certificates/fcm-push.pem
 
-# next dev writes these for coding agents; agent docs live at the root
-apps/*/AGENTS.md
+# next dev writes this for coding agents; the tracked agent docs are the root AGENTS.md and the nested ones
+apps/web/AGENTS.md

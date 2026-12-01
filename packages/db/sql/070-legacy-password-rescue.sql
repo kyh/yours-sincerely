@@ -10,7 +10,7 @@
 --     if (!existingUser?.passwordHash) -> reject
 --
 -- So 485 real accounts could not sign in at all. It went unnoticed for four months
--- because sessions never expire (see CLAUDE.md) — their cookie kept working, so
+-- because sessions never expire (see AGENTS.md) — their cookie kept working, so
 -- nobody hit the wall until they cleared cookies or changed device. 106 of them
 -- own 984 letters.
 --

@@ -18,7 +18,7 @@ export const notificationTargetData = newCommentNotificationData.pick({ parentPo
 
 export type NotificationTargetData = z.infer<typeof notificationTargetData>;
 
-export const NOTIFICATION_KINDS = ["COMMENT"] as const;
+const NOTIFICATION_KINDS = ["COMMENT"] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -40,14 +40,10 @@ export const listNotificationsInput = z.object({
   limit: z.number().int().min(1).max(50).optional(),
 });
 
-export type ListNotificationsInput = z.infer<typeof listNotificationsInput>;
-
 export const markNotificationsReadInput = z.discriminatedUnion("scope", [
   z.object({ scope: z.literal("all") }),
   z.object({ ids: z.array(z.string().min(1)).min(1).max(100), scope: z.literal("ids") }),
 ]);
-
-export type MarkNotificationsReadInput = z.infer<typeof markNotificationsReadInput>;
 
 /** How many characters of the comment a notification row shows. */
 export const NOTIFICATION_PREVIEW_MAX_CHARS = 140;

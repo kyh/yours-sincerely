@@ -1,9 +1,9 @@
-# Local Supabase, as `pnpm db:start` runs it. It shapes the local stack only; production
-# is the hosted project named here.
-project_id = "zmdrwswxugswzmcokvff"
+# Local Supabase, as `pnpm db:start` runs it. It shapes the local stack only and names no
+# hosted project: nothing here links the CLI to production.
+project_id = "yours-sincerely"
 
 # Postgres is the only service this app runs on. Sessions are hand-rolled, not Supabase
-# Auth; the Data API is OFF in production (CLAUDE.md); nothing uses Storage, Realtime or
+# Auth; the Data API is OFF in production (AGENTS.md); nothing uses Storage, Realtime or
 # Edge Functions. So the local stack is Postgres alone: nothing downloaded or running that
 # the app never calls, and no local Data API that production does not have.
 [api]
@@ -12,11 +12,11 @@ enabled = false
 [db]
 # No `port` here, or under any service: the CLI gives every checkout and git branch its
 # own stack on its own ports, and a pinned port makes a second branch's stack fail to
-# bind. `pnpm db:start` writes the URL the CLI picked into .env.local.
+# bind. `pnpm db:start` writes the URL the CLI picked into .env.database.
 #
 # The database major version to use. This has to be the same as your remote database's. Run `SHOW
 # server_version;` on the remote database to check.
-major_version = 15
+major_version = 17
 
 [db.pooler]
 enabled = false

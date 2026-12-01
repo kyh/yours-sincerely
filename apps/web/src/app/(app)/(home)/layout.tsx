@@ -12,7 +12,7 @@ const introLinks = [
  * this copy in the initial HTML without changing what sighted visitors see.
  * Links stay out of the tab order so keyboard navigation is unchanged too.
  */
-const HomeLayout = ({ children }: { children: React.ReactNode }) => (
+const HomeLayout = ({ children }: LayoutProps<"/">) => (
   <>
     <section className="sr-only">
       <h1>{siteConfig.name}</h1>

@@ -22,15 +22,10 @@ export const nextCounterState = (state: CounterState, value: number, reduceMotio
   return state;
 };
 
-export interface OdometerColumn {
-  /** Place value (ones = 0): a column keeps its identity as leading digits come and go. */
-  position: number;
-  digit: number;
-  /** The digit this place showed before the change, or null for a place the
-      previous value did not have — that column fades in on its own digit. */
-  from: number | null;
-}
-
+/** One column per digit of `value`. `position` is the place value (ones = 0), so a
+    column keeps its identity as leading digits come and go. `from` is the digit that
+    place showed before the change, or null for a place the previous value did not
+    have: that column fades in on its own digit. */
 export const odometerColumns = (value: number, from: number) => {
   const digits = Array.from(String(value), Number);
   const fromDigits = Array.from(String(from), Number);

@@ -15,15 +15,13 @@ const noDirectDatabase = {
 export default defineConfig({
   extends: [core, react, antiSlop, landmines],
   jsPlugins: landmines.jsPlugins,
-  options: { typeAware: true },
+  options: { denyWarnings: true, reportUnusedDisableDirectives: "error", typeAware: true },
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    "dist-electron",
     ".expo",
-    ".wxt",
     ".claude",
     ".codex",
-    ".superset",
+    ".agents",
     ".vercel",
     "apps/expo/android",
     "apps/expo/ios",
@@ -55,8 +53,16 @@ export default defineConfig({
       files: ["apps/web/**", "packages/contract/**", "packages/ui/**"],
       rules: { "no-restricted-imports": ["error", { patterns: [noDirectDatabase] }] },
     },
+    {
+      files: ["scripts/**", "packages/{contract,db}/**"],
+      rules: {
+        "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
+      },
+    },
   ],
   rules: {
+    "anti-slop/require-safety-comment-for-type-assertion": "off",
+    "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",
       {
@@ -64,6 +70,10 @@ export default defineConfig({
           { from: "package", package: "node:test", name: ["describe", "it", "suite", "test"] },
         ],
       },
+    ],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { considerDefaultExhaustiveForUnions: true },
     ],
   },
 });

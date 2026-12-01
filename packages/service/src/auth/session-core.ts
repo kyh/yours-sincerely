@@ -7,17 +7,19 @@ import { z } from "zod";
  * `iat` is absent on pre-sliding-renewal cookies; `epoch` is absent on every
  * cookie minted before session revocation existed. Both are in the wild.
  */
-export interface SessionPayload {
+interface SessionPayload {
   user: string;
   iat: number | null;
   epoch: number;
 }
 
-/** Cookies minted before the `sessionEpoch` column existed carry no epoch. */
-export const LEGACY_SESSION_EPOCH = 0;
+const LEGACY_SESSION_EPOCH = 0;
 
 export const DEV_SIGNING_SECRET = "dev-insecure-signing-secret";
-export const MIN_SECRET_LENGTH = 32;
+
+/** The dummy `.env.example` ships for a hand copy: as public as the dev constant. */
+export const ENV_EXAMPLE_COOKIE_SECRET = "local-only-cookie-secret-0000000000000000";
+const MIN_SECRET_LENGTH = 32;
 
 export interface SecretEnv {
   COOKIE_SECRET?: string | undefined;
@@ -52,6 +54,12 @@ export const resolveCookieSecret = (env: SecretEnv) => {
     throw new Error(`COOKIE_SECRET must be at least ${MIN_SECRET_LENGTH} characters`);
   }
 
+  if (configured === ENV_EXAMPLE_COOKIE_SECRET && !isLocalEnv(env.NODE_ENV)) {
+    throw new Error(
+      "COOKIE_SECRET is the public .env.example placeholder: generate one with `openssl rand -base64 32`",
+    );
+  }
+
   return configured;
 };
 
@@ -71,7 +79,7 @@ export const resolveCookieSecret = (env: SecretEnv) => {
 export const sessionCookieOptions = (isLocal: boolean) =>
   ({
     httpOnly: true,
-    // WARNING: the browser's ceiling, not a session lifetime: sessions never expire (CLAUDE.md).
+    // WARNING: the browser's ceiling, not a session lifetime: sessions never expire (AGENTS.md).
     maxAge: BROWSER_COOKIE_MAX_AGE_SECONDS,
     path: "/",
     sameSite: "lax",
@@ -166,7 +174,7 @@ export const parseLegacySecrets = (raw: string | undefined) =>
  * "sign out everywhere").
  *
  * This is the ONE gate. `session.ts` binds it to the cookie store for
- * production; `session-revocation.integration.ts` binds it to the real database
+ * production; `session-revocation.test.ts` binds it to the real database
  * directly. Neither can drift from the other.
  *
  * Costs zero extra queries: `findUser` is the lookup the request context
@@ -206,7 +214,7 @@ export const resolveSessionUser = async <TUser extends { sessionEpoch: number }>
   return payload.epoch === user.sessionEpoch ? user : null;
 };
 
-export type RenewalDecision = "no-session" | "invalid" | "fresh" | "renew";
+type RenewalDecision = "no-session" | "invalid" | "fresh" | "renew";
 
 export interface RenewalOutcome {
   decision: RenewalDecision;

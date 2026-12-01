@@ -22,5 +22,3 @@ export const appRouter = os.router({
   push: pushRouter,
   user: userRouter,
 });
-
-export type AppRouter = typeof appRouter;

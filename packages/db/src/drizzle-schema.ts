@@ -339,6 +339,23 @@ export const pushToken = pgTable(
   ],
 );
 
+/** One fixed-window counter per rate-limit bucket (`packages/service/src/rate-limit`).
+    `bucket` is the rule name plus a hash of what it is keyed on, never a raw email or IP. */
+export const rateLimit = pgTable(
+  "RateLimit",
+  {
+    bucket: text().primaryKey().notNull(),
+    count: integer().notNull(),
+    windowStart: timestamp({ mode: "string", precision: 3 }).notNull(),
+  },
+  (table) => [
+    index("RateLimit_windowStart_idx").using(
+      "btree",
+      table.windowStart.asc().nullsLast().op("timestamp_ops"),
+    ),
+  ],
+);
+
 /** The row shape of the `Feed` view, for the query builder ONLY.
  *
  *  `.existing()` is load-bearing, not a style choice: it tells drizzle-kit this

@@ -18,7 +18,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@repo/ui/components/drawer";
-import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/lib/utils";
+import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/hooks/use-media-query";
 
 const ResponsiveDialogContext = React.createContext<{ isDesktop: boolean } | null>(null);
 

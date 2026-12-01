@@ -3,10 +3,11 @@ import { db } from "@repo/db/drizzle-client";
 import { pushToken } from "@repo/db/drizzle-schema";
 import { Expo } from "expo-server-sdk";
 
+import { env } from "../env";
 import { getPushTokenIdleCutoff, sendPushToUserCore } from "./expo-push-core";
 import type { PushMessage } from "./expo-push-core";
 
-const expo = new Expo();
+const expo = new Expo({ accessToken: env.EXPO_ACCESS_TOKEN });
 
 /** The user's tokens still worth sending to. Rows idle past the cut-off are
     deleted on the way, so a dead device stops costing a send the first time it

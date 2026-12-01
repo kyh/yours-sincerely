@@ -1,10 +1,6 @@
 # AGENTS.md
 
-**Yours Sincerely** is an anonymous love-letter app — letters written in disappearing ink.
-One typed stack (oRPC · Drizzle · Postgres) behind a Next.js web app (`apps/web`) and an
-Expo native app (`apps/expo`). This is the tool-agnostic guide for coding agents: it is
-meant to be **run**, not just read. Claude also reads `CLAUDE.md` — that file holds the
-architecture decisions you must not reverse; this one holds the workflow.
+**Yours Sincerely** is an anonymous love-letter app — letters written in disappearing ink. One typed stack (oRPC · Drizzle · Postgres) behind a Next.js web app (`apps/web`) and an Expo native app (`apps/expo`). This is the one instruction file for every coding agent, meant to be **run**, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the workspace directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
 
 ## Quickstart (headless)
 
@@ -13,172 +9,79 @@ pnpm install && pnpm bootstrap --yes
 pnpm dev:web           # → http://localhost:3000
 ```
 
-`pnpm bootstrap` (`scripts/bootstrap.ts`) is the whole provisioning story, and it is safe to
-re-run: it never prompts, and each step skips or no-ops what is already done. It copies
-`.env.example` to `.env` if there is no `.env`, then runs `pnpm db:start` (local Supabase;
-writes POSTGRES_URL into `.env.local`), `pnpm db:push` and `pnpm db:seed`. It never touches
-production: no `db:push-remote`, no `.env.production*`.
+`pnpm bootstrap` (`scripts/bootstrap.ts`) is the whole provisioning story, and it is safe to re-run: it never prompts (`--yes` is accepted and changes nothing), and each step skips or no-ops what is already done. It writes `.env` if there is none (a copy of `.env.example` with a fresh `COOKIE_SECRET`), then runs `pnpm db:start`, `pnpm db:push` and `pnpm db:seed`. It never touches production: no `db:push-remote`, no `.env.production*`.
 
-`pnpm db:push` is not optional when you provision by hand. There is no
-`packages/db/supabase/migrations` directory — the schema is declared, not migrated — so a
-fresh clone (or a new branch: see below) that skips it gets a database with no tables and a
-500 on first page load. `db:push` runs
-`drizzle-kit push --force` (forced so it cannot hang on a TTY confirmation) and then
-applies every file in `packages/db/sql/`.
+`pnpm db:push` is not optional when you provision by hand. The schema is declared, not migrated, so a fresh clone or a new branch that skips it gets a database with no tables and a 500 on first page load.
 
-Liveness: there is **no** `/api/health` route. Use the home page.
-
-```sh
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/   # 200 when up
-```
+Liveness: `curl -s localhost:3000/api/health` → `{"status":"ok"}`. It answers without touching the database; the home page is the check that also needs data.
 
 ### Local Supabase
 
-`pnpm db:start` runs the Supabase CLI's native runtime: Postgres as a plain process, on
-macOS 14+ (Apple silicon) and Linux (glibc 2.35+). The local stack is Postgres
-alone — `packages/db/supabase/config.toml` turns off every service the app does not use,
-the Data API included. The CLI keeps one stack per checkout AND git branch, each with its
-own data and its own port, so `db:start` then has the CLI write this branch's URL into
-`.env.local` (`supabase status --env`, `DB_URL` renamed to `POSTGRES_URL`). The `with-env`
-scripts load `.env.local` before `.env`, so it wins; delete it to use `.env`'s instead.
+`pnpm db:start` runs the Supabase CLI's native runtime: Postgres as a plain process, on macOS 14+ (Apple silicon) and Linux (glibc 2.35+). The local stack is Postgres alone — `packages/db/supabase/config.toml` turns off every service the app does not use, the Data API included. The CLI keeps one stack per checkout AND git branch, each with its own data and its own port, so `db:start` then has the CLI write this branch's URL into `.env.database` (`supabase status --env`, `DB_URL` renamed to `POSTGRES_URL`). The `with-env` scripts load `.env.database` before `.env`, so it wins; delete it to use `.env`'s instead.
 
-- **A new branch or worktree starts with an empty database**: `pnpm bootstrap --yes`
-  there. The previous branch keeps its own, and `pnpm db:start` after switching back
-  points `.env.local` at it. Worktrees and parallel agents never share a database or a port.
-- The first start downloads Postgres (~400 MB from GitHub releases, cached in
-  `~/.supabase/cache`); after that a start takes seconds. `pnpm db:stop` keeps the data;
-  `pnpm db:reset` wipes it, then re-pushes and re-seeds. After editing `config.toml`,
-  `pnpm db:stop && pnpm db:start` applies it.
-- Postgres refuses to run as root, which is how cloud sessions run. A SessionStart hook in
-  `.claude/settings.json` creates a `supabase-postgres` system user there and exports
-  `SUPABASE_NATIVE_POSTGRES_USER` for the session; anywhere else that runs as root, do
-  the same (the CLI's error says how).
-- `pnpm -F db supabase stack list` lists every stack on the machine;
-  `pnpm -F db supabase stack stop --all` stops them all.
+The same start appends `TEST_POSTGRES_URL`: a second database, `test`, on that Postgres, which only the test suites use. `pnpm db:push` creates it when missing and pushes the schema to both, so after a bootstrap a plain `pnpm test` runs the database suites and the dev database keeps its rows.
+
+- **A new branch or worktree starts with an empty database**: `pnpm bootstrap --yes` there. The previous branch keeps its own, and `pnpm db:start` after switching back points `.env.database` at it. Worktrees and parallel agents never share a database or a port. Never pin a port in `config.toml`: a second branch's stack then fails to bind.
+- The first start downloads Postgres (~400 MB from GitHub releases, cached in `~/.supabase/cache`); after that a start takes seconds. `pnpm db:stop` keeps the data and `.env.database`, so with the stack stopped the database suites fail to connect rather than skip. `pnpm db:reset` wipes the dev database, then re-pushes and re-seeds. After editing `config.toml`, `pnpm db:stop && pnpm db:start` applies it.
+- Postgres refuses to run as root, which is how cloud sessions run. A SessionStart hook in `.claude/settings.json` creates a `supabase-postgres` system user there and exports `SUPABASE_NATIVE_POSTGRES_USER` for the session; anywhere else that runs as root, do the same (the CLI's error says how).
+- `pnpm -F db supabase stack list` lists every stack on the machine; `pnpm -F db supabase stack stop --all` stops them all.
 
 ## Fresh clone & remote sessions
 
-Everything is committed except `node_modules`, `.env` and `.env.local`. `.codex/environments/environment.toml`
-describes the cloud runner (it runs `pnpm i` on clone and exposes a `dev:web` action) — note
-it is autogenerated, do not hand-edit it. In remote sessions `pnpm db:start` runs as it
-does on a laptop, so they can push the schema, run the integration suites and drive the
-app. `pnpm verify` and `pnpm build` need no database at all, only `COOKIE_SECRET` and
-`POSTGRES_URL` set.
+Everything is committed except `node_modules`, `.env` and `.env.database`, including the `agent-browser` skill stub (`.claude/skills/`), which loads the CLI's own version-matched guide. `.codex/environments/environment.toml` describes the cloud runner (it runs `pnpm i` on clone and exposes a `dev:web` action); it is autogenerated, do not hand-edit it. In remote sessions `pnpm db:start` runs as it does on a laptop, so they can push the schema, run the database suites and drive the app. `pnpm verify` needs no database, only `COOKIE_SECRET` and `POSTGRES_URL` set; without `TEST_POSTGRES_URL` the database suites report skipped.
 
-`COOKIE_SECRET` signs the session cookie, and the session cookie **is** the user id. Under
-`NODE_ENV=development` or `test` an empty value falls back to a public dev constant, so
-`pnpm dev:web` works without one. Every other environment fails to boot without it — that
-is deliberate (`packages/service/src/auth/session-core.ts`) — and that includes `next build`,
-which runs as production: `pnpm build` and `pnpm verify` fail on an empty secret. `.env.example`
-ships a local-only dummy, so the bootstrap's copy builds; anywhere real, generate one with
-`openssl rand -base64 32` (32-character minimum).
+`COOKIE_SECRET` signs the session cookie, and the session cookie **is** the user id. Under `NODE_ENV=development` or `test` an empty value falls back to a public dev constant, so `pnpm dev:web` works without one. Every other environment fails to boot without it (`packages/service/src/auth/session-core.ts`), and that includes `next build`, which runs as production: `pnpm build` and `pnpm verify` fail on an empty secret. Bootstrap generates one; `.env.example` carries a local-only dummy for a hand copy, which only `development` and `test` accept: `pnpm build` refuses it like an empty one. Anywhere real, generate one with `openssl rand -base64 32` (32-character minimum).
 
-`POSTGRES_URL` fails closed the same way. Only tests fall back, to a URL nothing listens on;
-anything else without it throws `Missing POSTGRES_URL`, development included, because local
-Supabase has no fixed port to guess (`pnpm db:start` writes the real one into `.env.local`).
-So `pnpm build` and `pnpm verify` need it set, but any URL passes the build — postgres.js
-connects lazily, and CI sets an unreachable one. The bootstrap's copy of `.env.example`
-carries a placeholder.
+`POSTGRES_URL` fails closed the same way. Only tests fall back, to a URL nothing listens on; anything else without it throws `Missing POSTGRES_URL`, development included, because local Supabase has no fixed port to guess. Any URL passes the build — postgres.js connects lazily, and CI's build uses an unreachable one.
 
-Every other key in `.env.example` may stay empty. A missing one disables its feature rather
-than crashing boot. Without `RESEND_API_KEY`, `auth.requestPasswordReset` writes the reset
-link to the server's log instead of sending it when `NODE_ENV` is not `production` (so a local
-reset can be followed headlessly; set `RESET_LINK_ORIGIN` to the local origin to click it), and
-in production sends and logs nothing, since a logged link is a live login: it returns
-`PRECONDITION_FAILED` up front, and the server warns once at boot that it sends no email
-(`resetEmailModeOf` in `packages/service/src/auth/password-reset-core.ts`,
-`apps/web/src/instrumentation.ts`). `RESET_LINK_ORIGIN` is the exception: empty (or
-malformed) means the production origin, so emailed links from a local or preview deploy open
-production unless it is set. Notifications need no key at all — the feed
-is the `Notification` table and push goes through Expo's service unauthenticated.
+Every other key in `.env.example` may stay empty: a missing one disables its feature rather than crashing boot. `packages/service/AGENTS.md` says what each does when empty (reset mail, `RESET_LINK_ORIGIN`).
 
 ## Login
 
-**There is no seeded login.** `pnpm db:seed` runs `packages/db/src/seed/initial.ts`, which is a
-_performance_ fixture — 200 users, ~8k letters, 40k likes, shaped to make `EXPLAIN` honest. It
-sets no password hash, so none of those accounts can sign in. It runs once per database: a
-second run sees the fixture and skips, and `pnpm db:reset` wipes and re-seeds it. Reach for it
-when profiling, not when you need an account.
+**There is no seeded login.** `pnpm db:seed` runs `packages/db/src/seed/initial.ts`, a _performance_ fixture — 200 users, ~8k letters, 40k likes, shaped to make `EXPLAIN` honest. It sets no password hash, so none of those accounts can sign in. It runs once per database: a second run sees the fixture and skips. Reach for it when profiling, not when you need an account.
 
-You usually do not need one. Identity here is **anonymous-first**: writing a letter requires no
-account — the server mints a credential-less user on first write. Only Settings, Profile and
-the blocked-writers list need a real account, and you make one in three steps:
+You usually do not need one. Identity here is **anonymous-first**: writing a letter requires no account — the server mints a credential-less user on first write. Only Settings, Profile and the blocked-writers list need a real account, and you make one in three steps:
 
 ```sh
 agent-browser open http://localhost:3000/auth/sign-up
 agent-browser fill '[data-test="email-input"]' dev@yourssincerely.local
 agent-browser fill '[data-test="password-input"]' password
-agent-browser find role button click --name 'Sign Up'   # not `find text`: it resolves to a hidden match
+agent-browser find role button click --name 'Sign Up'
 ```
 
-Each session gets its own browser: the SessionStart hook sets `AGENT_BROWSER_SESSION` to the session's id, and the SessionEnd hook closes every browser named after it. The SubagentStart hook tells each subagent a `--session` of its own, named after the session's, so SessionEnd closes those too. Locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate label. A background tab gets no animation frames, so menus won't open: `agent-browser tab keep live` fixes it.
+The session comes back as a signed `Set-Cookie` and the browser keeps it. `/auth/sign-in` takes an optional `?next=<same-origin path>` to land somewhere other than `/`.
 
-The session comes back as a signed `Set-Cookie` and the browser keeps it. `/auth/sign-in`
-takes an optional `?next=<same-origin path>` to land somewhere other than `/`.
-
-The HTTP API is oRPC at `/api/orpc/<router>/<procedure>` (e.g. `auth/signInWithPassword`),
-POST-only — a GET gets a 405 — and the body is the RPC envelope `{"json":{…}}`, not a bare
-payload. An `Origin` header naming anything but the server's own origin gets a 403; `curl`
-and React Native send none, so neither is affected. There is no REST `/api/auth/*` endpoint,
-and a `curl` carries no session cookie, so anything behind a login answers `UNAUTHORIZED`.
-Drive the UI instead.
+The HTTP API is oRPC at `/api/orpc/<router>/<procedure>` (e.g. `auth/signInWithPassword`), POST-only — a GET gets a 405 — and the body is the RPC envelope `{"json":{…}}`, not a bare payload. An `Origin` header naming anything but the server's own origin gets a 403; `curl` and React Native send none, so neither is affected. There is no REST `/api/auth/*` endpoint, and a `curl` carries no session cookie, so anything behind a login answers `UNAUTHORIZED`. Drive the UI instead.
 
 ## Verify a change end-to-end
 
-Static gate — run before every commit. It is what `.github/workflows/ci.yml` runs, in the
-same order, plus `git diff --exit-code` right after typecheck (typecheck runs `expo customize`
-and `next typegen`, which must not rewrite tracked files). The networked
-`pnpm -F @repo/expo exec expo install --check` is its own workflow: it runs on PRs that touch
-`apps/expo/package.json` or `pnpm-workspace.yaml`, weekly, and on demand.
+Static gate — run before every commit. It is what the `ci` job in `.github/workflows/ci.yml` runs, in the same order, plus `git diff --exit-code` right after typecheck (typecheck runs `expo customize` and `next typegen`, which must not rewrite tracked files) and, before the tests, a schema push to CI's Postgres with a check that a second push would change nothing.
 
 ```sh
-pnpm verify   # typecheck · lint · format · test · build
+pnpm verify   # typecheck · lint · format · knip · test · build
 ```
 
-`pnpm test` is `turbo run test`: the `*.test.ts` unit suites in `@repo/service`, `@repo/contract`,
-`@repo/db`, `@repo/web` and `@repo/expo`. The `*.integration.ts` suites need a live local
-Supabase and are deliberately outside CI — run them yourself with `pnpm -F @repo/service test:db`
-when you touch a router, a query or the schema.
-
-**Lint is a clean gate.** `oxlint.config.ts` extends the ultracite presets (`ultracite/oxlint/core`,
-`react`, `anti-slop`, `landmines`, with `next` scoped to `apps/web` and `packages/service`); every
-rule is an error and `lint` fails on the first one, and no preset rule is turned off. Lint is
-type-aware (`options.typeAware`, run by the `oxlint-tsgolint` devDependency), so files outside
-every tsconfig read as untyped: the root `tsconfig.json` covers `scripts/` (`pnpm
-typecheck:scripts`). Awaits that must run in order go through `inSequence`
-(`@repo/contract/in-sequence`) or a recursive call, never an `await` inside a loop. landmines bans
-prose comments (keep functional directives, TSDoc on an exported API, and single-line
-`// WARNING:` lines for a dangerous, recurring footgun; the reasoning goes in the commit or the
-PR) and annotated return types on functions with a body (pin a contract with `satisfies` or a
-typed variable, e.g. `const f: (x: X) => Href = (x) => …`), plus its test rules: no module
-mocks or stubbed globals (the expo suites' `context.mock.module` calls predate the rule, which
-does not detect them; don't add more), no fixed sleeps or retries, tests beside their subject named
-`*.test.ts`, and explicit package `exports` (no `./*` wildcard). `no-restricted-imports` draws the package boundaries:
-`@repo/db` is off limits in `apps/web`, `apps/expo`, `packages/contract` and `packages/ui` (only
-`packages/service` talks to Postgres), and `apps/expo` may not import `@repo/service` at all
-(wire types come from `@repo/contract`). Prefer fixing code over `oxlint-disable` comments; when
-a rule is genuinely wrong for a line, disable that line with a `-- reason`.
-
-Runtime — drive the real web UI with [agent-browser](https://github.com/vercel-labs/agent-browser).
-The core flow needs no login:
+Smoke gate (the `smoke` CI job) — drives a **running** server: health, the security headers, an anonymous letter that must mint a session and come back through the feed, sign-up, a protected procedure, and the cross-origin refusal. It fails naming the step that broke, and deletes the account it made.
 
 ```sh
-pnpm dev:web &
+pnpm dev:web &        # or a production build: pnpm -F @repo/web build && pnpm -F @repo/web start
+pnpm smoke            # PORT or SMOKE_URL picks the server; it writes, so never aim it at production
+```
+
+Runtime — drive the real web UI with [agent-browser](https://github.com/vercel-labs/agent-browser). The core flow needs no login:
+
+```sh
 agent-browser open http://localhost:3000
 agent-browser snapshot                       # accessibility tree with @eN refs
 agent-browser fill '#post-input' 'A letter from an agent'
-agent-browser find text 'Publish' click
+agent-browser find role button click --name 'Publish'
 agent-browser get text                       # assert the letter is in the feed
 agent-browser screenshot /tmp/after.png
 ```
 
-Stable hooks that already exist, so you do not have to add any: `#post-input` (the letter
-textarea), `[data-test="email-input"]` and `[data-test="password-input"]` (the auth form).
-The recipe is for agent-browser's default desktop viewport (1280px), where the inline compose
-box is on screen and there is no "New Post" button to click. Below the `md` breakpoint (or with
-the feed in its stack layout) the inline box is hidden and composing opens from the floating
-"New Post" button instead. The hidden box stays in the DOM, so `#post-input` and `'Publish'`
-then match it first: open the dialog, take refs from the snapshot and use them.
+Agents working in parallel each pass their own `--session <name>` to `agent-browser`, or they share one browser. Locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate label. A background tab gets no animation frames, so menus won't open: `agent-browser tab keep live` fixes it.
+
+Stable hooks that already exist: `#post-input` (the letter textarea), `[data-test="email-input"]` and `[data-test="password-input"]` (the auth form). The recipe is for agent-browser's default desktop viewport (1280px), where the inline compose box is on screen. Below the `md` breakpoint (or with the feed in its stack layout) the inline box is hidden and composing opens from the floating "New Post" button instead. The hidden box stays in the DOM, so `#post-input` and a "Publish" button then match it first: open the dialog, take refs from the snapshot and use them.
 
 ```sh
 agent-browser set viewport 390 844
@@ -198,43 +101,115 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 | Native (Expo)            | `pnpm dev:expo`       | With a local simulator/emulator only |
 | Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own     |
 
-`apps/mobile` is `android/`, `ios/` and a Capacitor config; it has no `src/`, no typecheck and
-no tests, so `pnpm verify` structurally cannot cover it. It is **not** dead code — see
-`CLAUDE.md` → "Architecture decisions". For Expo, `pnpm typecheck` plus `pnpm -F @repo/expo test`
-is the static gate; a runtime check needs Xcode simulators or an Android emulator on the
-machine. `docs/phone-testing.md` §3 is the recipe that works headlessly (direct `xcodebuild`
-with `CODE_SIGN_IDENTITY=-`, `simctl` deep links, `adb` on the emulator) and doubles as the
-Capacitor→Expo session-migration fixture.
+`apps/mobile` is `android/`, `ios/` and a Capacitor config; it has no `src/`, no typecheck and no tests, so `pnpm verify` structurally cannot cover it. It is **not** dead code — see "Architecture decisions" below. For Expo, see `apps/expo/AGENTS.md`.
 
 ## Rules that matter
 
-- **Every mutation calls an invalidation policy.** There is no global `MutationCache` and no
-  default `mutations.onSuccess` — TanStack merges mutation options by spread, so a default
-  would be silently replaced by any per-mutation handler. Add a `useMutation`, add its policy:
-  `@/lib/query-policies` (both web and expo). Mutations go through oRPC,
-  never a Next Server Action.
-- **Shared domain logic lives in `packages/contract`**, used by both web and expo — not
-  duplicated per platform.
-- **No `any`, no non-null `!`, no `as` casts.** Kebab-case filenames. Make illegal states
-  unrepresentable. No prose comments and no annotated return types (see the lint gate above):
-  a `// WARNING:` line is for a footgun that has already bitten, not for narration.
-- **The schema is declared, not migrated.** `pnpm db:push` is the whole deploy. `drizzle-kit`
-  does not diff a view's body, so every view is `.existing()` in `drizzle-schema.ts` and its
-  DDL lives in `packages/db/sql/090-views.sql`. `pnpm db:push-remote` writes **production** —
-  never run it to check something.
-- **Read `CLAUDE.md` → "Architecture decisions — do not reverse" before touching sessions,
-  RLS/the Supabase Data API, or `apps/mobile`.** Each one has a silent, severe failure mode.
+- **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: tooling, drizzle, orpc, nextjs, ui, testing, expo) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
+- **Every mutation calls an invalidation policy.** There is no global `MutationCache` and no default `mutations.onSuccess` — TanStack merges mutation options by spread, so a default would be silently replaced by any per-mutation handler. Add a `useMutation`, add its policy: `@/lib/query-policies` (both web and expo). Mutations go through oRPC, never a Next Server Action.
+- **Shared domain logic lives in `packages/contract`**, used by both web and expo — not duplicated per platform.
+- **No `any`, no non-null `!`, no `as`.** Lint bans type assertions outright (`as const` and `satisfies` remain). Kebab-case filenames. Make illegal states unrepresentable.
+- **Lint is a clean gate.** `oxlint.config.ts` extends the ultracite presets (core, react, anti-slop, landmines; next for `apps/web` and `packages/service`), every rule is an error and no preset rule is turned off except the one the assertion ban makes redundant. Lint is type-aware, so a file no tsconfig includes lints with `error` types: every TypeScript file belongs to one (the root `tsconfig.json` covers `scripts/`; dot folders such as `.well-known` need an explicit include). Fix the code, not the config; a `// oxlint-disable-next-line rule -- why` needs its reason, and an unused one fails. Landmines bans prose comments (allowed: lint and TypeScript directives, a single-line `// WARNING:` for a dangerous footgun that has already bitten, TSDoc on exported API), so the reasoning goes in the commit, the PR or these docs. It also bans annotated return types on functions with a body: pin a contract with `satisfies` or a typed variable (`const f: (x: X) => Href = (x) => …`). Awaits that must run in order go through `inSequence` (`@repo/contract/in-sequence`) or a recursive call, never an `await` inside a loop. Package `exports` are explicit, no `./*` wildcard.
+- **Package walls are lint-enforced.** Only `packages/service` talks to Postgres: `@repo/db` is off limits in `apps/web`, `apps/expo`, `packages/contract` and `packages/ui`. `apps/expo` may not import `@repo/service` at all; wire types come from `@repo/contract`.
+- **The schema is declared, not migrated.** `pnpm db:push` is the whole deploy: `drizzle-kit push`, then every file in `packages/db/sql/`. `pnpm db:push-remote` writes **production** — never run it to check something, and agents are denied it. Push silently ignores a changed view body and an index redefined under its old name: read `packages/db/AGENTS.md` before touching the schema.
+- **Tests use real implementations.** Node's runner, `*.test.ts` beside the subject, no module mocks, stubbed globals, fixed sleeps or retries. A test that touches the database is gated with `{ skip: dbSuiteSkip }` and runs against the pushed `test` database (`packages/service/AGENTS.md`); anything else with I/O gets a dependency-injected `*-core.ts` tested with in-memory fakes. Test globs in package.json scripts stay single-quoted (`'src/**/*.test.ts'`) so `/bin/sh` cannot expand them and silently narrow the run.
+- **Node runs the TypeScript.** Root scripts, `packages/contract` and `packages/db` run on plain `node`, which strips types and resolves nothing for you: a relative import there carries its `.ts` extension (lint and `tsc` both enforce it) and syntax must be erasable (no enums, no parameter properties). `tsx` remains in `apps/web` (the `@/` alias, JSX) and `packages/service` (its `next/headers` and `next/server` imports).
+- **knip is a gate.** `pnpm knip` fails on an unused file, export or dependency, entry-file exports included; `knip.json` names only what knip cannot see. Un-export or delete rather than add to it.
+- **New releases wait a day.** pnpm refuses a version published under 24 hours ago (`minimumReleaseAge`). To take one sooner, list its exact version under `minimumReleaseAgeExclude`; the entry prunes itself.
+- **Read "Architecture decisions — do not reverse" below before touching sessions, RLS/the Supabase Data API, or `apps/mobile`.** Each one has a silent, severe failure mode.
+
+## Architecture decisions — do not reverse
+
+These look like anti-patterns from the outside. They are deliberate, and each one has a failure mode that is silent and severe.
+
+### Sessions are hand-rolled and never expire
+
+Sessions are a signed cookie, not Supabase Auth: Supabase is the Postgres host and local CLI only. **Do not add a timeout, an idle expiry, or a shorter max age**, and keep the cookie payload backward-compatible with cookies already in the wild, or it is a mass logout. Revocation (`sessionEpoch`) exists and is a different thing. `packages/service/AGENTS.md` has the reasons and the rules; read it before changing anything under `packages/service/src/auth`.
+
+### The Supabase Data API is OFF — that is why there are no RLS policies
+
+There is not a single RLS policy in this repo, and that is correct: nothing can reach the tables except `packages/service`, which holds the Postgres connection directly.
+
+**If anyone re-enables the Data API (PostgREST), every table in `public` becomes directly readable and writable with the anon key, bypassing all of `packages/service`** — every authorization check and input cap in the oRPC layer becomes optional. Turning it on without first writing RLS policies for every table is a full data breach, not a config change.
+
+### Legacy Capacitor runtime in `apps/web` is load-bearing
+
+`apps/web` still depends on `@capacitor/app`, `@capacitor/core`, `@capacitor/splash-screen` and mounts `apps/web/src/components/providers/capacitor-bridge.tsx` in the root layout. **Do not remove them.** The legacy Capacitor app is a _remote WebView_ pointed at production web — it runs `apps/web`'s JavaScript live on users' phones today. The bridge hides its splash screen (`launchAutoHide: false` makes `SplashScreen.hide()` mandatory) and wires the Android back button. Removing it strands every remaining legacy install on a permanent splash screen. Gated on store-rollout data; tracked as GitHub issue #72. Do not add features to the legacy shell either.
+
+`apps/expo/src/lib/legacy-session-migration*.ts` is the identity-upgrade path off that app. It must survive.
+
+### `apps/mobile` cannot be deleted yet either — the Android id still matches
+
+It is tempting to delete `apps/mobile` on the grounds that its `appId` (`com.kyh.yourssincerely`) does not match the live iOS bundle (`com.tehkaiyu.yourssincerely`). That reasoning is **only true for iOS**.
+
+On Android it is the opposite: `apps/mobile/android/app/build.gradle` declares `applicationId "com.kyh.yourssincerely"`, which is **exactly** `MOBILE_ANDROID_PACKAGE` in `packages/contract/src/site/mobile-identity.ts` — the live Play Store package. So `apps/mobile` is the only source in the repo that can rebuild the shipped legacy **Android** app, and the release gate (GitHub issue #125) still has its store-delivered Capacitor → Expo identity check open on physical phones (the emulator journey passed; the Play-delivered phone upgrade is pending). Delete it only once that gate is closed (or once it is agreed the store build alone is enough — `docs/phone-testing.md` says the upgrade test installs the public store build, which would make deletion safe). Tracked as GitHub issue #78.
+
+### Web and native UI stay separate
+
+`apps/web` and `apps/expo` each own their presentation code; they share domain logic only through `packages/contract` — zod schemas and pure domain rules. The goal is better native quality without sharing presentation code; a DOM/native component layer is not.
+
+- **External legal pages are acceptable.** Native About, Privacy and Terms open the website.
+- **Preserve the avatar mapping.** `getLegacyAvatarIndex` (`packages/contract/src/user/user-display.ts`) hashes the display name modulo `LEGACY_AVATAR_COUNT`. Changing the hash or the modulus — adding an avatar counts — reshuffles every existing user's avatar.
+
+**Out of scope:** shared React components across DOM and native; a visual rewrite disconnected from the current brand; a database schema rewrite.
+
+## Tracked constraints — do not "fix" these
+
+- **TypeScript is split across two catalogs.** The default catalog is on v7; Expo sits on `catalog:expo` (`~6.0.3`), the version Expo SDK 57 blesses. Next shells out to the local `tsc` CLI, so `next build` still type-checks on TS 7. The other Expo pins are in `apps/expo/AGENTS.md`.
+- **`lightningcss` is pinned** via `overrides` in `pnpm-workspace.yaml` (pnpm 12 reads overrides there, not from `package.json`).
+- **Every env var `next build` reads must be in `build.env` in `turbo.json`.** Turbo's strict env mode strips undeclared system variables, and Vercel supplies env as system variables; `.env` (loaded inside the task by `dotenv`) hides the gap locally. A missing `COOKIE_SECRET` or `POSTGRES_URL` fails the Vercel build; a missing optional var builds silently without it, outside the cache key. The build loads `packages/service` at module level: `COOKIE_SECRET`, `COOKIE_SECRET_LEGACY` (`auth/session.ts`), `POSTGRES_URL` (`db/src/drizzle-client.ts`), `EXPO_ACCESS_TOKEN`, `RESEND_API_KEY`, `RESET_LINK_ORIGIN` (`env.ts`). Do not move them back to `globalEnv`: there they bust every typecheck and test cache.
+- **The RPC wire can change freely until the Expo app is in the stores.** Until then, every client ships with the server: the web app, and the legacy Capacitor app that loads it live. A store build keeps the `@orpc/client` it was built with. After release, an oRPC bump that changes the wire (as beta.34 did, by dropping `inferable` from error bodies) must keep answering old builds. From that bump on, clients send a version header, and the server serves the old shape to any call without one.
+
+## Stack and structure
+
+pnpm + Turborepo · Next.js (App Router, Turbopack), Tailwind v4, shadcn · Expo / React Native · oRPC (contract-first) · Drizzle ORM on Postgres (Supabase as the host) · hand-rolled signed-cookie sessions · in-house notifications (the `Notification` table) plus Expo push, no third-party service · Vercel.
+
+```
+apps/
+  web/         # Next.js web app
+  expo/        # iOS/Android native app (Expo) — the one that ships; has its own AGENTS.md
+  mobile/      # Legacy Capacitor shell — superseded, pending removal (see above)
+packages/
+  contract/    # SHARED domain: the oRPC contract, zod schemas and pure rules used by BOTH clients
+  db/          # Drizzle schema, sql/, Postgres client, local Supabase config — has its own AGENTS.md
+  service/     # oRPC implementation of the contract + sessions, push, notifications — has its own AGENTS.md
+  ui/          # shadcn-ui components (web only)
+.agents/skills/ # practices-* skills: which upstream practice each convention follows, with the link
+```
+
+**Contract-first API.** `@repo/contract` is the single source of truth for the wire: each router has `src/<router>/<router>-contract.ts`, built on `publicBase` / `protectedBase` from `base.ts` (both plain `oc`: they name the kind of procedure and declare no errors), and `src/index.ts` assembles them into `contract`. A new procedure starts in its contract. Its zod inputs, with the constants and rules that travel with them, live beside it in `src/<router>/<router>-schema.ts`, exported as `@repo/contract/<router>/<router>-schema` so a form validates with the schema the server does. Pure rules both clients share, not wire, sit in the folder of the domain they belong to (`post/post-content.ts`, `user/user-calendar.ts`, `like/like-cache.ts`, …); rules with no router go in `site/` or `client/`. Only `index.ts`, `base.ts`, `server-date.ts` and `in-sequence.ts` stay at the root, and each module is its own subpath export. Outputs are `type<T>()` over wire interfaces written in the contract: compile-time only, no runtime validation, and never a `@repo/db` type, because Expo compiles the contract. Clients type against `ContractClient` / `RouterOutputs` (plus `FeedPost`, `FeedFilters`) from `@repo/contract`; only the web route handler and RSC caller import `@repo/service`. How the service implements it is in `packages/service/AGENTS.md`.
+
+## Commands
+
+```bash
+pnpm bootstrap --yes  # Provision: .env with a fresh COOKIE_SECRET, db:start, db:push, db:seed; re-runnable
+pnpm dev              # All packages (turbo run)
+pnpm dev:web          # Web only (dev:expo likewise)
+pnpm verify           # typecheck · lint · format · knip · test · build (static CI gate)
+pnpm smoke            # Drive a running app end-to-end (runtime CI gate)
+pnpm typecheck        # tsc per workspace, after next typegen and expo customize
+pnpm lint             # oxlint via the ultracite presets (lint:fix to autofix)
+pnpm format           # oxfmt --check (format:fix to write)
+pnpm knip             # Unused files, exports and dependencies
+pnpm test             # node:test; database suites run on TEST_POSTGRES_URL (.env.database, from
+                      # pnpm db:start) and skip without it; in CI they fail instead
+pnpm build            # Build all
+
+pnpm db:start         # Local Supabase, native; writes POSTGRES_URL and TEST_POSTGRES_URL into .env.database
+pnpm db:stop          # Stop Supabase; keeps the data and .env.database
+pnpm db:push          # Push the schema (drizzle-kit push + sql/) to the local dev and test databases
+pnpm db:reset         # Reset the dev database, push and re-seed
+pnpm db:seed          # Perf fixture — large, skips if already seeded, no signable accounts
+pnpm db:push-remote   # Push schema to PRODUCTION: prints the plan, waits for a typed yes
+pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
+pnpm og:video         # Re-render public/og/og.mp4 and its poster (needs Playwright's Chromium,
+                      # pnpm -F @repo/web exec playwright install chromium, and ffmpeg; not in verify)
+```
 
 ## Map
 
-- `apps/web` (Next.js) · `apps/expo` (React Native) · `apps/mobile` (legacy Capacitor)
-- `packages/contract` — the oRPC contract, shared zod schemas and pure rules ·
-  `packages/service` — the routers implementing it, sessions, `env.ts` · `packages/db` —
-  Drizzle schema + `sql/` · `packages/ui` — shadcn
-- `CLAUDE.md` — architecture decisions and tracked constraints (read before changing anything
-  structural) · `README.md` — human-facing setup · `docs/` — phone testing, release inputs,
-  the legacy-to-Expo upgrade verification · `pnpm og:video` re-renders `public/og/og.mp4` and its
-  poster from `apps/web/scripts/og-video.ts` (needs Playwright's Chromium, `pnpm -F @repo/web exec playwright install chromium`, and ffmpeg; not part of
-  `verify`)
-- `packages/service/src/auth/session.ts` + `session-core.ts` — the hand-rolled auth
-  (**not** Supabase Auth) · `packages/db/src/drizzle-schema.ts` — the tables
+- `apps/web` (Next.js) · `apps/expo` (React Native) · `apps/mobile` (legacy Capacitor) · `packages/{contract,service,db,ui}`
+- `.agents/skills/practices-*` — the upstream practice behind each convention, with its link · `.agents/skills/agent-browser` — the browser CLI stub
+- `apps/expo/AGENTS.md`, `packages/db/AGENTS.md`, `packages/service/AGENTS.md` — what only matters inside that workspace
+- `packages/service/src/auth/session.ts` + `session-core.ts` — the hand-rolled auth · `packages/service/src/env.ts` — server env · `packages/db/src/drizzle-schema.ts` — the tables · `packages/db/sql/README.md` — the SQL half of the schema
+- `README.md` — human-facing setup · `docs/` — phone testing, release inputs, the legacy-to-Expo upgrade verification

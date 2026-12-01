@@ -2,7 +2,7 @@
 
 import { Card } from "@repo/ui/components/card";
 import { isDarkTheme, useTheme } from "@/components/theme";
-import { useMediaQuery } from "@repo/ui/lib/utils";
+import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useWorkspaceUser } from "@/lib/use-workspace-user";

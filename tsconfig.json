@@ -1,8 +1,6 @@
 {
-  "extends": "@kyh/tsconfig/base.json",
+  "extends": "@kyh/tsconfig/node.json",
   "compilerOptions": {
-    "allowImportingTsExtensions": true,
-    "lib": ["ES2024"],
     "types": ["node"]
   },
   "include": ["scripts", "oxlint.config.ts"]

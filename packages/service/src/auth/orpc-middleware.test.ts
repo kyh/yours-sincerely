@@ -35,11 +35,17 @@ const testRouter = os.router({
 
 describe("procedure authorization", () => {
   test("allows public access and passes signed-in callers through", async () => {
-    const caller = createRouterClient(testRouter, { context: { db, user: viewer } });
+    const caller = createRouterClient(testRouter, {
+      context: { clientIp: undefined, db, user: viewer },
+    });
+
     assert.equal(await caller.publicQuery(), true);
     assert.equal(await caller.protectedQuery({ postId: "post-1" }), "user-1");
 
-    const anonymous = createRouterClient(testRouter, { context: { db, user: null } });
+    const anonymous = createRouterClient(testRouter, {
+      context: { clientIp: undefined, db, user: null },
+    });
+
     assert.equal(await anonymous.publicQuery(), false);
     await assert.rejects(anonymous.protectedQuery({ postId: "post-1" }), {
       code: "UNAUTHORIZED",
@@ -47,12 +53,18 @@ describe("procedure authorization", () => {
   });
 
   test("rejects unauthenticated callers before validating input", async () => {
-    const anonymous = createRouterClient(testRouter, { context: { db, user: null } });
+    const anonymous = createRouterClient(testRouter, {
+      context: { clientIp: undefined, db, user: null },
+    });
+
     await assert.rejects(anonymous.protectedQuery({ postId: "" }), { code: "UNAUTHORIZED" });
   });
 
   test("validates a signed-in caller's input", async () => {
-    const caller = createRouterClient(testRouter, { context: { db, user: viewer } });
+    const caller = createRouterClient(testRouter, {
+      context: { clientIp: undefined, db, user: viewer },
+    });
+
     await assert.rejects(caller.protectedQuery({ postId: "" }), { code: "BAD_REQUEST" });
   });
 });
@@ -89,7 +101,7 @@ const callWithMalformedInput = async (path: string, user: ORPCContext["user"]) =
       headers: { "content-type": "application/json" },
       method: "POST",
     }),
-    { context: { db, user }, prefix: "/api/orpc" },
+    { context: { clientIp: undefined, db, user }, prefix: "/api/orpc" },
   );
 
   return response?.status;

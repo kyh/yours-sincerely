@@ -10,10 +10,10 @@ export const metadata: Metadata = {
   title: "Set New Password",
 };
 
-const Page = async ({ searchParams }: { searchParams: Promise<{ token?: string }> }) => {
+const Page = async ({ searchParams }: PageProps<"/auth/password-update">) => {
   const { token } = await searchParams;
 
-  if (token === undefined || token === "") {
+  if (token === undefined || Array.isArray(token) || token === "") {
     redirect("/auth/password-reset");
   }
 

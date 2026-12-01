@@ -14,7 +14,7 @@ import {
   ResponsiveMenuTrigger,
 } from "@repo/ui/components/responsive-menu";
 import { themes, useTheme } from "@/components/theme";
-import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/lib/utils";
+import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import {
   BookCheckIcon,
   GlobeLockIcon,

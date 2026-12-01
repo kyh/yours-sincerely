@@ -1,10 +1,6 @@
 import { PAGE_CARDS, isPageCardKey } from "@/lib/seo";
 import { renderShareCard } from "@/app/api/og/share-card";
 
-interface Params {
-  params: Promise<{ page: string }>;
-}
-
 const ONE_DAY = 86_400;
 
 export const dynamic = "force-static";
@@ -14,7 +10,7 @@ export const generateStaticParams = () => Object.keys(PAGE_CARDS).map((page) => 
 
 /** A standing page's share card: its description in the letter card, signed as
     every letter on the site is. */
-export const GET = async (_request: Request, { params }: Params) => {
+export const GET = async (_request: Request, { params }: RouteContext<"/api/og/page/[page]">) => {
   const { page } = await params;
 
   if (!isPageCardKey(page)) {

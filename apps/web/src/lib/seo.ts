@@ -67,7 +67,7 @@ export type PageCardKey = keyof typeof PAGE_CARDS;
 export const isPageCardKey = (value: string): value is PageCardKey =>
   Object.hasOwn(PAGE_CARDS, value);
 
-export const pageCardPath = (key: PageCardKey) => `/api/og/page/${key}`;
+const pageCardPath = (key: PageCardKey) => `/api/og/page/${key}`;
 
 /** A card drawn by `src/app/api/og/share-card.tsx`: a URL and what it shows. */
 interface ShareCardImage {

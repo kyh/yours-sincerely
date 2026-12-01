@@ -10,6 +10,9 @@ on:
   pull_request_review:
     types: [submitted]
 
+# Nothing is granted by default; the job below states what it needs.
+permissions: {}
+
 jobs:
   claude:
     if: |
@@ -26,13 +29,14 @@ jobs:
       actions: read # Required for Claude to read CI results on PRs
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Run Claude Code
         id: claude
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@v1.0.289
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 

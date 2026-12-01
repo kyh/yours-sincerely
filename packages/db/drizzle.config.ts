@@ -1,14 +1,11 @@
 import type { Config } from "drizzle-kit";
 
-import { toDirectConnectionUrl, withLockTimeout } from "./src/connection-url";
+import { resolveSchemaConnectionUrl, withLockTimeout } from "./src/connection-url.ts";
 
-const postgresUrl = process.env.POSTGRES_URL;
-
-if (postgresUrl === undefined || postgresUrl === "") {
-  throw new Error("Missing POSTGRES_URL");
-}
-
-const nonPoolingUrl = toDirectConnectionUrl(postgresUrl);
+const schemaUrl = resolveSchemaConnectionUrl({
+  POSTGRES_URL: process.env.POSTGRES_URL,
+  POSTGRES_URL_NON_POOLING: process.env.POSTGRES_URL_NON_POOLING,
+});
 
 /** There is no `out`, and no `generate`/`migrate` script, because this schema is
     declared rather than accumulated: `drizzle-kit push` syncs tables, columns and
@@ -32,10 +29,11 @@ export default {
         packet. Verified on a direct connection: a DROP INDEX behind a held reader
         lock fails at the timeout instead of queueing. Supavisor (local 2.9.7,
         session and transaction mode) accepts the option but DROPS it —
-        `SHOW lock_timeout` reads 0 — so through the production pooler this is
-        no protection: run lock-heavy DDL by hand first (e.g. `DROP INDEX
-        CONCURRENTLY`) so push plans none. */
-    url: withLockTimeout(nonPoolingUrl, "5s"),
+        `SHOW lock_timeout` reads 0 — which is why production pushes go over
+        `POSTGRES_URL_NON_POOLING`, the direct connection. Without it this falls
+        back to the pooler and is no protection: run lock-heavy DDL by hand first
+        (e.g. `DROP INDEX CONCURRENTLY`) so push plans none. */
+    url: withLockTimeout(schemaUrl, "5s"),
   },
   dialect: "postgresql",
   schema: "./src/drizzle-schema.ts",
