@@ -16,6 +16,9 @@ interface SessionPayload {
 const LEGACY_SESSION_EPOCH = 0;
 
 export const DEV_SIGNING_SECRET = "dev-insecure-signing-secret";
+
+/** The dummy `.env.example` ships for a hand copy: as public as the dev constant. */
+export const ENV_EXAMPLE_COOKIE_SECRET = "local-only-cookie-secret-0000000000000000";
 const MIN_SECRET_LENGTH = 32;
 
 export interface SecretEnv {
@@ -49,6 +52,12 @@ export const resolveCookieSecret = (env: SecretEnv) => {
 
   if (configured.length < MIN_SECRET_LENGTH) {
     throw new Error(`COOKIE_SECRET must be at least ${MIN_SECRET_LENGTH} characters`);
+  }
+
+  if (configured === ENV_EXAMPLE_COOKIE_SECRET && !isLocalEnv(env.NODE_ENV)) {
+    throw new Error(
+      "COOKIE_SECRET is the public .env.example placeholder: generate one with `openssl rand -base64 32`",
+    );
   }
 
   return configured;

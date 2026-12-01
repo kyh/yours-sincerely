@@ -17,6 +17,14 @@ test("a malformed RESET_LINK_ORIGIN falls back to production instead of failing 
   assert.equal(envSchema.parse({}).RESET_LINK_ORIGIN, WEB_ORIGIN);
 });
 
+test("a blank EXPO_ACCESS_TOKEN sends unauthenticated rather than with an empty token", () => {
+  for (const value of ["", "  ", undefined]) {
+    assert.equal(envSchema.parse({ EXPO_ACCESS_TOKEN: value }).EXPO_ACCESS_TOKEN, undefined);
+  }
+
+  assert.equal(envSchema.parse({ EXPO_ACCESS_TOKEN: "token" }).EXPO_ACCESS_TOKEN, "token");
+});
+
 test("a valid RESET_LINK_ORIGIN is used as given", () => {
   const origin = "https://preview.example.com";
   assert.equal(envSchema.parse({ RESET_LINK_ORIGIN: origin }).RESET_LINK_ORIGIN, origin);

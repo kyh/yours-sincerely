@@ -11,6 +11,7 @@ const optionalSetting = z
   .optional();
 
 export const envSchema = z.object({
+  EXPO_ACCESS_TOKEN: optionalSetting,
   RESEND_API_KEY: optionalSetting,
   RESET_LINK_ORIGIN: optionalSetting
     .transform((value) => value ?? WEB_ORIGIN)
@@ -19,6 +20,7 @@ export const envSchema = z.object({
 });
 
 export const env = envSchema.parse({
+  EXPO_ACCESS_TOKEN: process.env.EXPO_ACCESS_TOKEN,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESET_LINK_ORIGIN: process.env.RESET_LINK_ORIGIN,
 });

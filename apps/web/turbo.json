@@ -11,6 +11,7 @@
         "$TURBO_EXTENDS$",
         "COOKIE_SECRET",
         "COOKIE_SECRET_LEGACY",
+        "EXPO_ACCESS_TOKEN",
         "POSTGRES_URL",
         "RESEND_API_KEY",
         "RESET_LINK_ORIGIN"
