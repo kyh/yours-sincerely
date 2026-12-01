@@ -37,6 +37,10 @@ Sessions are a signed cookie: `base64({user, iat})` signed with `COOKIE_SECRET` 
 
 **Nothing rewrites a stored address's case** — no backfill, no lowercase on write (`emailAddress` in `packages/contract/src/auth/auth-schema.ts` only trims). Every earlier deploy looks up by exact match, so the moment a stored casing changes, a rollback locks its owner out of the casing they have always used. Lowercasing stored rows and a unique index on `lower(email)` wait until the exact-first lookup is past any rollback horizon and a person has merged the case-twins. Until then `isEmailTaken` refuses new case-duplicates and `User_email_lower_idx` stays non-unique.
 
+## Rate limits
+
+`src/rate-limit/rate-limit.ts` keeps fixed-window counters in the `RateLimit` table (one atomic upsert per attempt) and answers `TOO_MANY_REQUESTS` over a limit. Sign-in and password reset count per account (lowercased email) and per client IP; sign-up and minting an anonymous identity (`createUserIfNotExists`, so every anonymous write path) count per IP. Buckets hold a hash, never the raw email or IP. The IP comes from `ipAddress()` in `@vercel/functions` (`x-real-ip`, set by Vercel), read in `apps/web` and passed into `createORPCContext`; when it is absent (local dev, tests) the per-IP rules are skipped. Per-IP limits are loose on purpose: a carrier NAT puts many real people behind one address. Closed windows are pruned after the response. A new public write that mints an identity or sends email gets a rule here.
+
 ## Env
 
 `src/env.ts` parses the optional keys; `auth/session.ts` reads the cookie secrets and `packages/db` reads `POSTGRES_URL`, each at module level, so every one of them is in `build.env` in `turbo.json` (root `AGENTS.md`, "Tracked constraints").

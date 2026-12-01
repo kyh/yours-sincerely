@@ -23,7 +23,7 @@ const mintAnonymousUser = async () => {
   const displayName = `anon-${randomUUID()}`;
   assert.equal(
     await runWithoutCookieScope(
-      async () => await createUserIfNotExists({ db, user: null }, displayName),
+      async () => await createUserIfNotExists({ clientIp: undefined, db, user: null }, displayName),
     ),
     "reached-cookie-write",
   );

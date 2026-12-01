@@ -28,6 +28,7 @@
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/functions": "^3.12.0",
     "cn": "catalog:",
     "date-fns": "catalog:",
     "lottie-web": "^5.13.0",

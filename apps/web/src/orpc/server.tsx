@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { appRouter, createORPCContext } from "@repo/service";
 import { ORPCError, createRouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
+import { ipAddress } from "@vercel/functions";
 import { dehydrate, HydrationBoundary, noop } from "@tanstack/react-query";
 import type {
   DefaultError,
@@ -18,6 +19,7 @@ const createContext = cache(async () => {
   const heads = new Headers(await headers());
 
   return await createORPCContext({
+    clientIp: ipAddress(heads),
     headers: heads,
   });
 });

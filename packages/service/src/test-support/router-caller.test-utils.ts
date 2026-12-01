@@ -9,13 +9,14 @@ import { appRouter } from "../root-router";
 /**
  * Calls the router in-process against the real database, running the real
  * middleware chain. `null` is the anonymous caller — the one a permalink or an
- * unauthenticated feed request actually gets.
+ * unauthenticated feed request actually gets. No `clientIp` (the default) skips the
+ * per-IP rate limits, as off Vercel.
  *
  * One builder so the context literal exists once: a field added to
  * `createORPCContext` is added here, not in every database suite.
  */
-export const createCaller = (user: ORPCContext["user"]) =>
-  createRouterClient(appRouter, { context: { db, user } });
+export const createCaller = (user: ORPCContext["user"], clientIp?: string) =>
+  createRouterClient(appRouter, { context: { clientIp, db, user } });
 
 /**
  * Loads a user and calls as them through the request context's own lookup, so

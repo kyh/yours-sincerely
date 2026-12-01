@@ -8,16 +8,19 @@ import { authenticateRequestSession } from "./auth/session";
 import { findSessionUser } from "./auth/session-user";
 
 /**
- * Builds the per-request context: the database, plus the caller's user when a
- * session cookie resolves to one.
+ * Builds the per-request context: the database, the client IP the rate limits key
+ * on, plus the caller's user when a session cookie resolves to one.
  *
- * Callers supply headers rather than having them read here, so the same code
- * serves the route handler and the in-process RSC router client, which have no
- * shared request object.
+ * Callers supply headers and the IP rather than having them read here, so the same
+ * code serves the route handler and the in-process RSC router client, which have no
+ * shared request object, and this package stays free of the host's IP API.
  *
  * @see https://orpc.dev/docs/context
  */
-export const createORPCContext = async (opts: { headers: Headers }) => {
+export const createORPCContext = async (opts: {
+  clientIp: string | undefined;
+  headers: Headers;
+}) => {
   const sessionValue = getCookie(opts.headers, SESSION_COOKIE_NAME);
 
   const sessionUser = await authenticateRequestSession(
@@ -25,7 +28,7 @@ export const createORPCContext = async (opts: { headers: Headers }) => {
     async (userId) => await findSessionUser(db, userId),
   );
 
-  return { db, user: sessionUser };
+  return { clientIp: opts.clientIp, db, user: sessionUser };
 };
 
 export type ORPCContext = Awaited<ReturnType<typeof createORPCContext>>;
