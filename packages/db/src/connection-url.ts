@@ -10,6 +10,28 @@ const POOLER_PORT_AT_END_OF_AUTHORITY = new RegExp(`:${POOLER_PORT}(?=[/?]|$)`, 
 export const toDirectConnectionUrl = (connectionUrl: string) =>
   connectionUrl.replace(POOLER_PORT_AT_END_OF_AUTHORITY, `:${DIRECT_PORT}`);
 
+/** The URL for DDL (`drizzle-kit push`, `apply-sql.ts`): `POSTGRES_URL_NON_POOLING`, the
+    direct connection Supabase prescribes for migrations, when set. Otherwise
+    `POSTGRES_URL` with the transaction-pooler port rewritten to session mode, which is
+    all a local database needs. Both halves of a push resolve through here, so they
+    always reach the same database.
+
+    @see https://supabase.com/docs/guides/database/connecting-to-postgres */
+export const resolveSchemaConnectionUrl = (env: {
+  POSTGRES_URL?: string | undefined;
+  POSTGRES_URL_NON_POOLING?: string | undefined;
+}) => {
+  if (env.POSTGRES_URL_NON_POOLING !== undefined && env.POSTGRES_URL_NON_POOLING !== "") {
+    return env.POSTGRES_URL_NON_POOLING;
+  }
+
+  if (env.POSTGRES_URL !== undefined && env.POSTGRES_URL !== "") {
+    return toDirectConnectionUrl(env.POSTGRES_URL);
+  }
+
+  throw new Error("Missing POSTGRES_URL");
+};
+
 /** Appends `-c lock_timeout=<timeout>` to the libpq `options` startup parameter.
     Options the URL already carries are kept: postgres.js reads the last duplicate
     key, so a second `options=` would silently drop them. Only the query is

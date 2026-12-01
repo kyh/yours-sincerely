@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   resolveRuntimeConnectionUrl,
+  resolveSchemaConnectionUrl,
   toDirectConnectionUrl,
   withLockTimeout,
 } from "./connection-url.ts";
@@ -101,4 +102,30 @@ test("refuses to start without POSTGRES_URL everywhere else", () => {
       );
     }
   }
+});
+
+test("schema pushes prefer the direct URL", () => {
+  assert.equal(
+    resolveSchemaConnectionUrl({
+      POSTGRES_URL: "postgres://u:p@pooler:6543/db",
+      POSTGRES_URL_NON_POOLING: "postgres://u:p@db.direct:5432/db",
+    }),
+    "postgres://u:p@db.direct:5432/db",
+  );
+});
+
+test("schema pushes fall back to the pooler in session mode", () => {
+  for (const nonPooling of [undefined, ""]) {
+    assert.equal(
+      resolveSchemaConnectionUrl({
+        POSTGRES_URL: "postgres://u:p@pooler:6543/db",
+        POSTGRES_URL_NON_POOLING: nonPooling,
+      }),
+      "postgres://u:p@pooler:5432/db",
+    );
+  }
+});
+
+test("schema pushes refuse to run with no URL", () => {
+  assert.throws(() => resolveSchemaConnectionUrl({}), /Missing POSTGRES_URL/u);
 });

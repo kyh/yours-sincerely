@@ -23,8 +23,11 @@ if (existing.length === 0) {
 
 await sql.end();
 
+const { POSTGRES_URL_NON_POOLING: _appDatabase, ...appEnv } = process.env;
+
+// WARNING: the schema URL prefers POSTGRES_URL_NON_POOLING, which names the app's database, never this one.
 execFileSync("pnpm", ["push:apply"], {
-  env: { ...process.env, POSTGRES_URL: url },
+  env: { ...appEnv, POSTGRES_URL: url },
   stdio: "inherit",
 });
 

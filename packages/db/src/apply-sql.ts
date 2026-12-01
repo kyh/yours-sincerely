@@ -5,26 +5,24 @@ import path from "node:path";
 import { inSequence } from "@repo/contract/in-sequence";
 import postgres from "postgres";
 
-import { toDirectConnectionUrl } from "./connection-url.ts";
+import { resolveSchemaConnectionUrl } from "./connection-url.ts";
 
 const SQL_DIR = path.join(import.meta.dirname, "..", "sql");
 
-const connectionUrl = process.env.POSTGRES_URL;
-
-if (connectionUrl === undefined || connectionUrl === "") {
-  throw new Error("Missing POSTGRES_URL");
-}
-
-const nonPoolingUrl = toDirectConnectionUrl(connectionUrl);
-
-const sql = postgres(nonPoolingUrl, {
-  max: 1,
-  onnotice: (notice) => {
-    if (notice.message !== undefined && notice.message !== "") {
-      console.log(`  note: ${notice.message}`);
-    }
+const sql = postgres(
+  resolveSchemaConnectionUrl({
+    POSTGRES_URL: process.env.POSTGRES_URL,
+    POSTGRES_URL_NON_POOLING: process.env.POSTGRES_URL_NON_POOLING,
+  }),
+  {
+    max: 1,
+    onnotice: (notice) => {
+      if (notice.message !== undefined && notice.message !== "") {
+        console.log(`  note: ${notice.message}`);
+      }
+    },
   },
-});
+);
 
 const main = async () => {
   const entries = await readdir(SQL_DIR);
