@@ -52,27 +52,27 @@
     },
     "database": {
       "line": "stock",
-      "majorVersion": 15,
+      "majorVersion": 17,
       "resolution": "unlinked",
       "resolved": {
-        "image": "ghcr.io/supabase/cli/postgres:15.19.0.007-r0@sha256:7698932a5a3878d8eba9b5cc8ce75ff29162744b7878b5892b33849c310437cf",
+        "image": "ghcr.io/supabase/cli/postgres:17.11.0.006-r0@sha256:ee0f2d9747fb9d3c0a29703684ec718f070384ad05bf0d92823ed02cabde8e5a",
         "natives": {
           "darwin-arm64": {
-            "archive": "3c35ed10ac30ccd645eb684777d723bc7855d4fc5a39bacd7100337679a30a4d",
-            "manifest": "a1f11b1d68c83d4905c48ad9851eaef7a68584f4dd3df1d520f107d5e23c3595"
+            "archive": "fb7594525d712ab85b6da00d4d4854f8d0c9ba26b49b781a5fede0119362e917",
+            "manifest": "b499127a253b15f362fa217301d490f5d61f4b201d1b6501de06a11c6347e192"
           },
           "linux-amd64": {
-            "archive": "61f1f74855e52bcabe95db07c70ac54a086b5fbd113c007810a0bee2ad072051",
-            "manifest": "64c70c66bc3b71324727a059921074e0722284a4cbb077914d71a22d513b4e55"
+            "archive": "f3a4389c92c550597cacf8c71c74af025b8e75259753c4e78bb5014e6f29e6f2",
+            "manifest": "457949debc6c8b1d17dfaedcdef4883af3ff1ef7a15998f74d9511294be9a2fa"
           },
           "linux-arm64": {
-            "archive": "5b45fb61144b04154f3568dcedae941e765b6da32b7a1ea7d0c5ae6becadc048",
-            "manifest": "fed2eac98a385378a3c9c4e94dd03d05d2f5acff4900e2071649f98164807aed"
+            "archive": "443bb6be464b78fcc9a1e07d94cc4e8a5f0f9cba3d4ca3d5d8a8563fa962fddb",
+            "manifest": "fd0f71d0f42898657a69962475164f4446f8f732edfac248708593b36eec4fcf"
           }
         },
         "revision": 0,
-        "upstreamImage": "supabase/postgres:15.19.0.007",
-        "upstreamVersion": "15.19.0.007"
+        "upstreamImage": "supabase/postgres:17.11.0.006",
+        "upstreamVersion": "17.11.0.006"
       },
       "specifier": "linked"
     },
