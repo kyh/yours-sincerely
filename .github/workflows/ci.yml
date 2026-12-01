@@ -47,7 +47,6 @@ jobs:
 
       - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
-          runtime: node@26
           cache: true
 
       - name: Typecheck
@@ -112,7 +111,6 @@ jobs:
 
       - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
-          runtime: node@26
           cache: true
 
       # Not `pnpm bootstrap`: the service container above already provides Postgres.
