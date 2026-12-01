@@ -30,7 +30,7 @@ jobs:
     services:
       # Same major as local Supabase (packages/db/supabase/config.toml).
       postgres:
-        image: postgres:15-alpine
+        image: postgres:17-alpine
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
@@ -95,7 +95,7 @@ jobs:
     services:
       # Same major as local Supabase (packages/db/supabase/config.toml).
       postgres:
-        image: postgres:15-alpine
+        image: postgres:17-alpine
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
