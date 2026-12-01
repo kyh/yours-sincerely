@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@repo/ui/components/button";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { caller, HydrateClient, prefetch, orpc } from "@/orpc/server";
-import { BlockedWriters } from "./_components/blocked-writers";
-import { AppearanceSettings, SettingsForm } from "./_components/settings-form";
-import { NOINDEX } from "@/lib/seo";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { caller, HydrateClient, prefetch, orpc } from "#/orpc/server.tsx";
+import { BlockedWriters } from "./_components/blocked-writers.tsx";
+import { AppearanceSettings, SettingsForm } from "./_components/settings-form.tsx";
+import { NOINDEX } from "#/lib/seo.ts";
 
 export const metadata: Metadata = {
   robots: NOINDEX,

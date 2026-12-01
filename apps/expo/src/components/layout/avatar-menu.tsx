@@ -24,16 +24,16 @@ import {
   User,
 } from "lucide-react-native";
 
-import { BottomDrawer, DrawerItem } from "@/components/ui/bottom-drawer";
-import { Text } from "@/components/ui/text";
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { themes, useTheme } from "@/components/theme-provider";
-import { useThemeColors } from "@/components/theme-colors";
-import { useFeedLayout } from "@/lib/feed-layout";
-import { siteConfig } from "@/lib/site-config";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { useTabNavigation } from "@/lib/use-tab-navigation";
+import { BottomDrawer, DrawerItem } from "#/components/ui/bottom-drawer.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { themes, useTheme } from "#/components/theme-provider.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { useFeedLayout } from "#/lib/feed-layout.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
 type MenuState =
   | { kind: "closed" }

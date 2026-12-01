@@ -1,12 +1,12 @@
 import { Pressable, ScrollView, View } from "react-native";
 import { Redirect } from "expo-router";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
-import { themes, useTheme } from "@/components/theme-provider";
+import { Button } from "#/components/ui/button.tsx";
+import { Card } from "#/components/ui/card.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { themes, useTheme } from "#/components/theme-provider.tsx";
 
 /** Dev screen: verifies every theme's tokens render correctly on native. */
 const ThemeGallery = () => {

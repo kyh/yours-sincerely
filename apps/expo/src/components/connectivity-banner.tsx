@@ -4,10 +4,10 @@ import { onlineManager } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react-native";
 import { cn } from "cn";
 
-import { Text } from "@/components/ui/text";
-import { isDarkTheme, useTheme } from "@/components/theme-provider";
-import { refreshConnectivity } from "@/lib/connectivity";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { Text } from "#/components/ui/text.tsx";
+import { isDarkTheme, useTheme } from "#/components/theme-provider.tsx";
+import { refreshConnectivity } from "#/lib/connectivity.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 export const ConnectivityBanner = () => {
   const { resolvedTheme } = useTheme();

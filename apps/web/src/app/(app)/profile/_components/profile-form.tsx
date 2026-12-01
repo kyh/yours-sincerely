@@ -3,17 +3,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
 import { updateUserInput } from "@repo/contract/user/user-schema";
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/form";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "#/components/form.tsx";
 import { Input } from "@repo/ui/components/input";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import type { UpdateUserInput } from "@repo/contract/user/user-schema";
-import { getAvatarUrl } from "@/lib/avatars";
-import { refreshProfileData, refreshWorkspaceIdentity } from "@/lib/query-policies";
-import { orpc } from "@/orpc/react";
+import { getAvatarUrl } from "#/lib/avatars.ts";
+import { refreshProfileData, refreshWorkspaceIdentity } from "#/lib/query-policies.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 interface ProfileFormProps {
   userId: string;

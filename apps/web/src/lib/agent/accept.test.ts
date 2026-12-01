@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { negotiateMediaType, withVaryAccept } from "./accept";
+import { negotiateMediaType, withVaryAccept } from "./accept.ts";
 
 describe("negotiateMediaType", () => {
   test("defaults to HTML when the client states no constraint", () => {

@@ -4,9 +4,9 @@ import * as Notifications from "expo-notifications";
 import { AppState } from "react-native";
 import { noop, onlineManager } from "@tanstack/react-query";
 
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { getRegisteredPushDevice } from "./push-token-store";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { PushNotificationCoordinator } from "./push-notification-registration";
 import { usePushDeviceCleanup } from "./use-push-device-cleanup";
 

@@ -2,9 +2,9 @@ import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { MessageCircle } from "lucide-react-native";
 
-import type { FeedPost } from "@/lib/api";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { useThemeColors } from "@/components/theme-colors";
+import type { FeedPost } from "#/lib/api.tsx";
+import { AnimatedNumber } from "#/components/ui/animated-number.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
 
 interface Props {
   post: FeedPost;

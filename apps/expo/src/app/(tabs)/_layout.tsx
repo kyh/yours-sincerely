@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Easing, View } from "react-native";
 import { Tabs } from "expo-router/js-tabs";
 
-import { useThemeColors } from "@/components/theme-colors";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 const hideTabBar = () => null;
 

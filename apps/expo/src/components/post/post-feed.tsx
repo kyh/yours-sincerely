@@ -3,15 +3,15 @@ import { View } from "react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import type { FeedFilters, RouterOutputs } from "@/lib/api";
-import type { FeedLayout } from "@/lib/feed-layout";
-import { Button } from "@/components/ui/button";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
-import { orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
-import { useInfiniteList } from "@/lib/use-infinite-list";
+import type { FeedFilters, RouterOutputs } from "#/lib/api.tsx";
+import type { FeedLayout } from "#/lib/feed-layout.ts";
+import { Button } from "#/components/ui/button.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
+import { useInfiniteList } from "#/lib/use-infinite-list.ts";
 import { CardStack } from "./card-stack";
 import { PostContent } from "./post-content";
 

@@ -3,8 +3,8 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
 import { cn } from "cn";
 
 interface Props {

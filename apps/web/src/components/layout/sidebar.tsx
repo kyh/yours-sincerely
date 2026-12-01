@@ -6,9 +6,9 @@ import { buttonVariants } from "@repo/ui/components/button";
 import { noop, useQuery } from "@tanstack/react-query";
 import type { AnimationItem } from "lottie-web/build/player/lottie_light";
 
-import { useCurrentYear } from "@/lib/use-current-year";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
+import { useCurrentYear } from "#/lib/use-current-year.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 const loadLottie = async () => {
   const { default: lottie } = await import("lottie-web/build/player/lottie_light");

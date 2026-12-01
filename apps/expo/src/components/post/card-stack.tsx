@@ -11,12 +11,12 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { Button } from "@/components/ui/button";
-import { PAPER_SHADOW } from "@/components/ui/card";
-import { AnimatedView } from "@/lib/css-interop";
-import { nativeGesture, panGesture } from "@/lib/gesture";
+import { Button } from "#/components/ui/button.tsx";
+import { PAPER_SHADOW } from "#/components/ui/card.tsx";
+import { AnimatedView } from "#/lib/css-interop.ts";
+import { nativeGesture, panGesture } from "#/lib/gesture.ts";
 import { clamp01, easeIn, mix, progress, wrap } from "./motion";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { KeyboardShortcutsView } from "../../../modules/keyboard-shortcuts/src/keyboard-shortcuts-view";
 
 interface CardStackContextType {

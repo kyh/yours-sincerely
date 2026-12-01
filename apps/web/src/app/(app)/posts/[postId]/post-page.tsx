@@ -7,9 +7,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { getReadingTime } from "@repo/contract/post/post-content";
 
-import { orpc } from "@/orpc/react";
-import { PostContent } from "../_components/post-content";
-import { PostForm } from "../_components/post-form";
+import { orpc } from "#/orpc/browser.ts";
+import { PostContent } from "../_components/post-content.tsx";
+import { PostForm } from "../_components/post-form.tsx";
 
 interface Props {
   postId: string;

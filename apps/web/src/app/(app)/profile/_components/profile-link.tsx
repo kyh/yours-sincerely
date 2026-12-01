@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
-import { ProfileAvatar } from "@/components/profile-avatar";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@repo/ui/components/hover-card";
 import { useQuery } from "@tanstack/react-query";
 
-import { getAvatarUrl } from "@/lib/avatars";
-import { orpc } from "@/orpc/react";
-import { ActivityStats } from "./activity-stats";
+import { getAvatarUrl } from "#/lib/avatars.ts";
+import { orpc } from "#/orpc/browser.ts";
+import { ActivityStats } from "./activity-stats.tsx";
 
 interface Props {
   userId: string;

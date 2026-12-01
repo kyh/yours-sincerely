@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
+import { Button } from "#/components/ui/button.tsx";
+import { Text } from "#/components/ui/text.tsx";
 
 interface Props {
   message: string;

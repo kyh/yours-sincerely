@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { resolveMarkdownRoute } from "./markdown-routes";
+import { resolveMarkdownRoute } from "./markdown-routes.ts";
 
 describe("resolveMarkdownRoute", () => {
   test("maps the pages that have a Markdown twin", () => {

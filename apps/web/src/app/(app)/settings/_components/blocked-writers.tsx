@@ -6,11 +6,11 @@ import { Button } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { getAvatarUrl } from "@/lib/avatars";
-import { refreshBlocks } from "@/lib/query-policies";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { getAvatarUrl } from "#/lib/avatars.ts";
+import { refreshBlocks } from "#/lib/query-policies.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 const BlockedList = () => {
   const queryClient = useQueryClient();

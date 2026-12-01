@@ -11,7 +11,14 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogTrigger,
 } from "@repo/ui/components/responsive-dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "#/components/form.tsx";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
@@ -20,12 +27,12 @@ import { PlusIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import type { CreatePostInput } from "@repo/contract/post/post-schema";
-import { balloons } from "@/components/animations/balloons";
-import { refreshAfterPostCreated } from "@/lib/query-policies";
-import { useIdentityScope } from "./use-identity-scope";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
-import { postDraftKey } from "./post-draft";
+import { balloons } from "#/components/animations/balloons.tsx";
+import { refreshAfterPostCreated } from "#/lib/query-policies.ts";
+import { useIdentityScope } from "./use-identity-scope.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
+import { postDraftKey } from "./post-draft.ts";
 
 const letterFieldClass =
   "textarea-grow in-data-[slot=drawer-popup]:max-h-[60dvh] in-data-[slot=drawer-popup]:min-h-[25dvh] in-data-[slot=drawer-popup]:overflow-y-auto";

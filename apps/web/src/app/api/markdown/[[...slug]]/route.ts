@@ -1,17 +1,17 @@
 import { ORPCError } from "@orpc/server";
 import { FEED_PAGE_SIZE } from "@repo/contract/post/post-schema";
 
-import { MARKDOWN_CONTENT_TYPE } from "@/lib/agent/accept";
+import { MARKDOWN_CONTENT_TYPE } from "#/lib/agent/accept.ts";
 import {
   renderAboutMarkdown,
   renderHomeMarkdown,
   renderLetterMarkdown,
   renderNotFoundMarkdown,
   renderProsePageMarkdown,
-} from "@/lib/agent/markdown";
-import { resolveMarkdownRoute } from "@/lib/agent/markdown-routes";
-import { contactPage, privacyPage, termsPage } from "@/lib/agent/site-pages";
-import { caller } from "@/orpc/server";
+} from "#/lib/agent/markdown.ts";
+import { resolveMarkdownRoute } from "#/lib/agent/markdown-routes.ts";
+import { contactPage, privacyPage, termsPage } from "#/lib/agent/site-pages.ts";
+import { caller } from "#/orpc/server.tsx";
 
 interface MarkdownResult {
   body: string;

@@ -1,6 +1,6 @@
 import Svg, { G, Path } from "react-native-svg";
 
-import { useThemeColors } from "@/components/theme-colors";
+import { useThemeColors } from "#/components/theme-colors.ts";
 
 /** Same vector wordmark as the web sidebar. */
 export const Logo = () => {

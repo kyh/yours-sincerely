@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { postDraftKey } from "./post-draft";
+import { postDraftKey } from "./post-draft.ts";
 
 test("a letter draft keeps the key existing drafts were saved under", () => {
   assert.equal(postDraftKey(), "post-form");

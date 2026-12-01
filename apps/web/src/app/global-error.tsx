@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { Button } from "@repo/ui/components/button";
 
-import type { ErrorProps } from "./(app)/error";
+import type { ErrorProps } from "./(app)/error.tsx";
 
 import "./styles/globals.css";
 

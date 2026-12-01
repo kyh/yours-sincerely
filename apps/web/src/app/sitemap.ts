@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { parseServerDate } from "@repo/contract/server-date";
 
 import type { FeedPost, RouterOutputs } from "@repo/contract";
-import { letterPath } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
-import { caller } from "@/orpc/server";
+import { letterPath } from "#/lib/seo.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { caller } from "#/orpc/server.tsx";
 
 export const dynamic = "force-dynamic";
 

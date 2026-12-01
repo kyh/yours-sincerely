@@ -15,9 +15,9 @@ import {
   markPostContentStale,
   refreshPostContent,
   refreshWorkspaceIdentityIfAnonymous,
-} from "@/lib/query-policies";
-import { useIdentityScope } from "./use-identity-scope";
-import { orpc } from "@/orpc/react";
+} from "#/lib/query-policies.ts";
+import { useIdentityScope } from "./use-identity-scope.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 const CircleAnimation = () => {
   const CIRCLE_RADIUS = 20;

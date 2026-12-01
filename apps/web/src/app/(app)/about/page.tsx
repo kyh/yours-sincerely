@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Card } from "@repo/ui/components/card";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { pageCardMetadata } from "@/lib/seo";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { pageCardMetadata } from "#/lib/seo.ts";
 
 export const metadata: Metadata = pageCardMetadata("about", { video: true });
 

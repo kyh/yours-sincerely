@@ -6,10 +6,10 @@ import useInfiniteScroll from "react-infinite-scroll-hook";
 
 import type { FeedFilters } from "@repo/contract";
 import type { FeedLayout } from "@repo/contract/client/preferences";
-import { CardStack } from "@/app/(app)/posts/_components/card-stack";
-import { PostContent } from "@/app/(app)/posts/_components/post-content";
-import { feedInfiniteArgs } from "@/lib/feed-query";
-import { orpc } from "@/orpc/react";
+import { CardStack } from "#/app/(app)/posts/_components/card-stack.tsx";
+import { PostContent } from "#/app/(app)/posts/_components/post-content.tsx";
+import { feedInfiniteArgs } from "#/lib/feed-query.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 interface Props {
   layout?: FeedLayout;

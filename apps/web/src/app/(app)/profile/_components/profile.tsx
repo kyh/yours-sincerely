@@ -1,15 +1,15 @@
 "use client";
 
 import { Card } from "@repo/ui/components/card";
-import { isDarkTheme, useTheme } from "@/components/theme";
+import { isDarkTheme, useTheme } from "#/components/theme.tsx";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
-import { ActivityCalendar } from "./activity-calendar";
-import { ActivityStats } from "./activity-stats";
-import { ActivityWeek } from "./activity-week";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
+import { ActivityCalendar } from "./activity-calendar.tsx";
+import { ActivityStats } from "./activity-stats.tsx";
+import { ActivityWeek } from "./activity-week.tsx";
 import {
   createPostsDailyActivity,
   createPostsHeatmap,
@@ -18,7 +18,7 @@ import {
   HEATMAP_WIDE_MIN_WIDTH,
   PROFILE_CALENDAR_THEMES,
 } from "@repo/contract/user/user-calendar";
-import { ProfileForm } from "./profile-form";
+import { ProfileForm } from "./profile-form.tsx";
 
 interface ProfileProps {
   userId: string;

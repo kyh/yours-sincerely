@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@repo/ui/components/dialog";
+} from "#/components/dialog.tsx";
 import {
   Drawer,
   DrawerContent,
@@ -17,8 +17,8 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@repo/ui/components/drawer";
-import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/hooks/use-media-query";
+} from "#/components/drawer.tsx";
+import { DESKTOP_QUERY, useMediaQuery } from "#/hooks/use-media-query.ts";
 
 const ResponsiveDialogContext = React.createContext<{ isDesktop: boolean } | null>(null);
 

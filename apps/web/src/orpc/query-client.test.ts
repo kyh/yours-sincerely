@@ -3,7 +3,7 @@ import test from "node:test";
 import { ORPCError } from "@orpc/client";
 import { dehydrate, environmentManager, hydrate } from "@tanstack/react-query";
 
-import { createQueryClient } from "./query-client";
+import { createQueryClient } from "./query-client.ts";
 
 const countAttempts = async (error: Error) => {
   const queryClient = createQueryClient();

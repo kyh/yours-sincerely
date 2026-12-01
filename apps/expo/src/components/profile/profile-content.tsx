@@ -1,11 +1,11 @@
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 
-import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { isDarkTheme, useTheme } from "@/components/theme-provider";
+import { Card } from "#/components/ui/card.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { isDarkTheme, useTheme } from "#/components/theme-provider.tsx";
 import {
   createPostsDailyActivity,
   createPostsHeatmap,
@@ -14,15 +14,15 @@ import {
   HEATMAP_WIDE_MIN_WIDTH,
   PROFILE_CALENDAR_THEMES,
 } from "@repo/contract/user/user-calendar";
-import type { RouterOutputs } from "@/lib/api";
-import { orpc } from "@/lib/api";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import type { RouterOutputs } from "#/lib/api.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { cn } from "cn";
 import { ActivityCalendar } from "./activity-calendar";
 import { ActivityStats } from "./activity-stats";
 import { ActivityWeek } from "./activity-week";
 import { ProfileForm } from "./profile-form";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 type UserStats = RouterOutputs["user"]["getUserStats"]["userStats"];
 

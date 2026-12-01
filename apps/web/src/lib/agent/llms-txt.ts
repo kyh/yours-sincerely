@@ -1,6 +1,6 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { notForUse, renderList, sitePages, siteSummary, whenToUse } from "./markdown";
+import { notForUse, renderList, sitePages, siteSummary, whenToUse } from "./markdown.ts";
 
 const bullets = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");
 

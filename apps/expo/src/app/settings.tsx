@@ -6,28 +6,28 @@ import { updateUserInput } from "@repo/contract/user/user-schema";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { BlockedWriters } from "@/components/settings/blocked-writers";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
-import { Spinner } from "@/components/ui/spinner";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { useThemeColors } from "@/components/theme-colors";
-import { themes, useTheme } from "@/components/theme-provider";
-import { useReleasePushIdentity } from "@/components/notifications/push-notification-registration";
-import { retireLegacySessionMigration } from "@/lib/legacy-session-migration";
-import { deleteSessionCookie } from "@/lib/session-store";
-import { orpc } from "@/lib/api";
+import { BlockedWriters } from "#/components/settings/blocked-writers.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { themes, useTheme } from "#/components/theme-provider.tsx";
+import { useReleasePushIdentity } from "#/components/notifications/push-notification-registration.tsx";
+import { retireLegacySessionMigration } from "#/lib/legacy-session-migration.ts";
+import { deleteSessionCookie } from "#/lib/session-store.ts";
+import { orpc } from "#/lib/api.tsx";
 import {
   refreshProfileData,
   refreshWorkspaceIdentity,
   resetAfterSessionChanged,
-} from "@/lib/query-policies";
-import { ignoreRejection } from "@/lib/ignore-rejection";
-import { useSeededState } from "@/lib/use-seeded-state";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { useTabNavigation } from "@/lib/use-tab-navigation";
+} from "#/lib/query-policies.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
+import { useSeededState } from "#/lib/use-seeded-state.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
 /** Port of the web settings page: email (saved on blur), password reset,
     theme picker, sign out, account deletion. */

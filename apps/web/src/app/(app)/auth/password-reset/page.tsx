@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { RequestPasswordResetForm } from "../_components/auth-form";
-import { NOINDEX } from "@/lib/seo";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { RequestPasswordResetForm } from "../_components/auth-form.tsx";
+import { NOINDEX } from "#/lib/seo.ts";
 
 export const metadata: Metadata = {
   robots: NOINDEX,

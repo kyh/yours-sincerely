@@ -15,16 +15,16 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@repo/ui/components/drawer";
+} from "#/components/drawer.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@repo/ui/components/dropdown-menu";
-import { Separator } from "@repo/ui/components/separator";
-import { Spinner } from "@repo/ui/components/spinner";
-import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/hooks/use-media-query";
+} from "#/components/dropdown-menu.tsx";
+import { Separator } from "#/components/separator.tsx";
+import { Spinner } from "#/components/spinner.tsx";
+import { DESKTOP_QUERY, useMediaQuery } from "#/hooks/use-media-query.ts";
 
 const itemClassName =
   "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";

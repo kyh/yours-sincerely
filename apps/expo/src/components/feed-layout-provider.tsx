@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { nextFeedLayout, parseFeedLayout } from "@repo/contract/client/preferences";
 
-import { FEED_LAYOUT_STORAGE_KEY, FeedLayoutContext } from "@/lib/feed-layout";
-import type { FeedLayout } from "@/lib/feed-layout";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { FEED_LAYOUT_STORAGE_KEY, FeedLayoutContext } from "#/lib/feed-layout.ts";
+import type { FeedLayout } from "#/lib/feed-layout.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 export const FeedLayoutProvider = ({ children }: { children: ReactNode }) => {
   const [layout, setLayout] = useState<FeedLayout>("list");

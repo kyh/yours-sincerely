@@ -1,8 +1,8 @@
 import { ORPCError } from "@orpc/server";
 
-import { isLetterIndexable, letterExcerpt } from "@/lib/seo";
-import { renderShareCard } from "@/app/api/og/share-card";
-import { caller } from "@/orpc/server";
+import { isLetterIndexable, letterExcerpt } from "#/lib/seo.ts";
+import { renderShareCard } from "#/app/api/og/share-card.tsx";
+import { caller } from "#/orpc/server.tsx";
 
 const FADED_TEXT = "The disappearing ink on this letter has faded.";
 const MAX_CHARACTERS = 300;

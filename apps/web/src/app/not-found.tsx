@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Logo } from "@repo/ui/components/logo";
 
-import { AsideHeader } from "@/components/layout/aside-header";
-import { NotFoundContent } from "@/components/layout/not-found-content";
-import { Sidebar } from "@/components/layout/sidebar";
-import { HydrateClient, prefetch, orpc } from "@/orpc/server";
+import { AsideHeader } from "#/components/layout/aside-header.tsx";
+import { NotFoundContent } from "#/components/layout/not-found-content.tsx";
+import { Sidebar } from "#/components/layout/sidebar.tsx";
+import { HydrateClient, prefetch, orpc } from "#/orpc/server.tsx";
 
 export const dynamic = "force-dynamic";
 

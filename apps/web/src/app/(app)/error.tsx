@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
 
 export interface ErrorProps {
   error: Error & { digest?: string };

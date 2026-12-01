@@ -3,8 +3,8 @@ import { getEventListeners, once } from "node:events";
 import test from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import { orpc } from "@/orpc/react";
-import { refreshAfterPostDeleted, resetAfterSessionChanged } from "./query-policies";
+import { orpc } from "#/orpc/browser.ts";
+import { refreshAfterPostDeleted, resetAfterSessionChanged } from "./query-policies.ts";
 
 interface Viewer {
   userId: string;

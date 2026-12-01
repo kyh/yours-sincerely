@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 import { TextInput } from "react-native";
 
 import { cn } from "cn";
-import { useThemeColors } from "@/components/theme-colors";
+import { useThemeColors } from "#/components/theme-colors.ts";
 
 export const Input = ({ className, ...props }: ComponentPropsWithRef<typeof TextInput>) => {
   const colors = useThemeColors();

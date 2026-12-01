@@ -10,8 +10,8 @@ import type {
   PostsHeatmap,
 } from "@repo/contract/user/user-calendar";
 import { calendarLevelColor as levelColor } from "@repo/contract/user/user-calendar";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
 
 const BLOCK_SIZE = 12;
 const BLOCK_MARGIN = 4;

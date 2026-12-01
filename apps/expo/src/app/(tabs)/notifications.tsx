@@ -10,19 +10,19 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { cn } from "cn";
 import { toast } from "sonner-native";
 
-import type { RouterOutputs } from "@/lib/api";
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { Button } from "@/components/ui/button";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
-import { PushNotificationRegistration } from "@/components/notifications/push-notification-registration";
-import { orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
-import { resolveNotificationTarget } from "@/components/notifications/notification-target";
-import { refreshNotifications } from "@/lib/query-policies";
-import { useInfiniteList } from "@/lib/use-infinite-list";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import type { RouterOutputs } from "#/lib/api.tsx";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { PushNotificationRegistration } from "#/components/notifications/push-notification-registration.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
+import { resolveNotificationTarget } from "#/components/notifications/notification-target.ts";
+import { refreshNotifications } from "#/lib/query-policies.ts";
+import { useInfiniteList } from "#/lib/use-infinite-list.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 type NotificationPage = RouterOutputs["notification"]["list"];
 

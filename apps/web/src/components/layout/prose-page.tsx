@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { headingId } from "@/lib/agent/site-pages";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { headingId } from "#/lib/agent/site-pages.ts";
 
-import type { Block, Inline, ProsePage as ProsePageData } from "@/lib/agent/site-pages";
+import type { Block, Inline, ProsePage as ProsePageData } from "#/lib/agent/site-pages.ts";
 
 const InlinePart = ({ part }: { part: Inline }) => {
   switch (part.kind) {

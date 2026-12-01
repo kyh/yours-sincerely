@@ -1,4 +1,4 @@
-import { renderLlmsTxt } from "@/lib/agent/llms-txt";
+import { renderLlmsTxt } from "#/lib/agent/llms-txt.ts";
 
 export const GET = () =>
   new Response(renderLlmsTxt(), {

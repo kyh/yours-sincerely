@@ -7,7 +7,7 @@ import {
   buildSiteGraph,
   buildVideoObject,
   serializeJsonLd,
-} from "./structured-data";
+} from "./structured-data.ts";
 
 test("the graph names the organization, the site and the app", () => {
   const graph = JSON.stringify(buildSiteGraph()["@graph"]);

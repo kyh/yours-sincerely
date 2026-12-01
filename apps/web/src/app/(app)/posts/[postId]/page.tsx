@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Spinner } from "@repo/ui/components/spinner";
 
-import { JsonLd } from "@/components/json-ld";
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { buildLetterGraph } from "@/lib/agent/structured-data";
-import { isLetterIndexable, letterImagePath, letterMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
-import { fetchOrNotFound, HydrateClient, orpc } from "@/orpc/server";
-import { PostPage } from "./post-page";
+import { JsonLd } from "#/components/json-ld.tsx";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { buildLetterGraph } from "#/lib/agent/structured-data.ts";
+import { isLetterIndexable, letterImagePath, letterMetadata } from "#/lib/seo.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { fetchOrNotFound, HydrateClient, orpc } from "#/orpc/server.tsx";
+import { PostPage } from "./post-page.tsx";
 
 const loadLetter = async (postId: string) =>
   await fetchOrNotFound(orpc.post.getPost.queryOptions({ input: { postId } }));

@@ -5,12 +5,12 @@ import { cn } from "cn";
 
 import type { FeedLayout } from "@repo/contract/client/preferences";
 import type { FeedPost } from "@repo/contract";
-import { ProfileLink } from "@/app/(app)/profile/_components/profile-link";
-import { CommentButton } from "./comment-button";
-import { LikeButton } from "./like-button";
-import { MoreButton } from "./more-button";
-import { ShareButton } from "./share-button";
-import { TimerButton } from "./timer-button";
+import { ProfileLink } from "#/app/(app)/profile/_components/profile-link.tsx";
+import { CommentButton } from "./comment-button.tsx";
+import { LikeButton } from "./like-button.tsx";
+import { MoreButton } from "./more-button.tsx";
+import { ShareButton } from "./share-button.tsx";
+import { TimerButton } from "./timer-button.tsx";
 
 interface Props {
   post: FeedPost;

@@ -16,12 +16,12 @@ import { formatDistanceToNowStrict } from "date-fns";
 import useInfiniteScroll from "react-infinite-scroll-hook";
 
 import type { RouterOutputs } from "@repo/contract";
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { getAvatarUrl } from "@/lib/avatars";
-import { notificationInfiniteArgs } from "./notification-query";
-import { refreshNotifications } from "@/lib/query-policies";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { getAvatarUrl } from "#/lib/avatars.ts";
+import { notificationInfiniteArgs } from "./notification-query.ts";
+import { refreshNotifications } from "#/lib/query-policies.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 type Notification = RouterOutputs["notification"]["list"]["notifications"][number];
 

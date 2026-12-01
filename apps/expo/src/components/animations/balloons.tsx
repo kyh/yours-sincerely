@@ -28,7 +28,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { createBalloonScene, projectBalloon } from "./balloon-scene";
 
 const BALLOON_VIEWBOX_WIDTH = 223;

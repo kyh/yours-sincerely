@@ -1,8 +1,8 @@
 import { POST_EXPIRY_DAYS } from "@repo/contract/post/post-content";
 
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import type { Block, Inline, ProsePage } from "./site-pages";
+import type { Block, Inline, ProsePage } from "./site-pages.ts";
 
 export interface LinkItem {
   href: string;

@@ -1,6 +1,6 @@
 import { Spinner } from "@repo/ui/components/spinner";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
 
 const Loading = () => (
   <>

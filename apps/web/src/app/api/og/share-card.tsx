@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 
-import { SHARE_CARD_SIZE } from "@/lib/seo";
+import { SHARE_CARD_SIZE } from "#/lib/seo.ts";
 
 const THEME = {
   background: "hsl(45 60% 96%)",

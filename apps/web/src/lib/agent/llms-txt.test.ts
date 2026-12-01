@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { renderLlmsTxt } from "./llms-txt";
+import { renderLlmsTxt } from "./llms-txt.ts";
 
 const body = renderLlmsTxt();
 

@@ -4,8 +4,8 @@ import { Pressable } from "react-native";
 import type { TextInput } from "react-native";
 import { cn } from "cn";
 
-import { Input } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Input } from "#/components/ui/input.tsx";
+import { Text } from "#/components/ui/text.tsx";
 
 type Props = Omit<ComponentProps<typeof Input>, "ref"> & {
   label: string;

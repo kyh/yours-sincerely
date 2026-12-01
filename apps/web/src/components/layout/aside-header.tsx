@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ProfileAvatar } from "@/components/profile-avatar";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
 import { supportMailto } from "@repo/contract/site/site";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -13,7 +13,7 @@ import {
   ResponsiveMenuSeparator,
   ResponsiveMenuTrigger,
 } from "@repo/ui/components/responsive-menu";
-import { themes, useTheme } from "@/components/theme";
+import { themes, useTheme } from "#/components/theme.tsx";
 import { DESKTOP_QUERY, useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import {
   BookCheckIcon,
@@ -25,10 +25,10 @@ import {
   UserIcon,
 } from "lucide-react";
 
-import { useCardStack } from "@/components/providers/card-stack-provider";
-import { getAvatarUrl } from "@/lib/avatars";
-import { toggleFeedLayout } from "@/lib/feed-layout-actions";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { useCardStack } from "#/components/providers/card-stack-provider.tsx";
+import { getAvatarUrl } from "#/lib/avatars.ts";
+import { toggleFeedLayout } from "#/lib/feed-layout-actions.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 export const AsideHeader = () => {
   const user = useWorkspaceUser();
