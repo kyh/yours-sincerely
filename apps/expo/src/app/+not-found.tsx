@@ -1,8 +1,8 @@
 import { View } from "react-native";
 
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { useTabNavigation } from "@/lib/use-tab-navigation";
+import { Button } from "#/components/ui/button.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
 const NotFoundScreen = () => {
   const navigateToTab = useTabNavigation();

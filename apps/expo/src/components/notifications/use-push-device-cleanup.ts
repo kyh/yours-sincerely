@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import { orpc } from "@/lib/api";
+import { orpc } from "#/lib/api.tsx";
 import { deleteRegisteredPushDevice } from "./push-token-store";
 import type { RegisteredPushDevice } from "./push-token-store";
 

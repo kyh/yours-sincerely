@@ -54,14 +54,13 @@ export default defineConfig({
       rules: { "no-restricted-imports": ["error", { patterns: [noDirectDatabase] }] },
     },
     {
-      files: ["scripts/**", "packages/{contract,db,service}/**"],
-      rules: {
-        "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
-      },
+      files: ["apps/expo/**"],
+      rules: { "import/extensions": "off" },
     },
   ],
   rules: {
     "anti-slop/require-safety-comment-for-type-assertion": "off",
+    "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",

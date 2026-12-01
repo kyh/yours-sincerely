@@ -4,14 +4,14 @@ import { resolveDisplayName } from "@repo/contract/user/user-display";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { orpc } from "@/lib/api";
-import { refreshBlocks } from "@/lib/query-policies";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { refreshBlocks } from "#/lib/query-policies.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 /**
  * Native half of the unblock surface. Mirrors

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import LottieView from "lottie-react-native";
 
-import { isDarkTheme, useTheme } from "@/components/theme-provider";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { isDarkTheme, useTheme } from "#/components/theme-provider.tsx";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 import bellIcon from "../../../assets/icons/bell-icon.json";
 import homeIcon from "../../../assets/icons/home-icon.json";

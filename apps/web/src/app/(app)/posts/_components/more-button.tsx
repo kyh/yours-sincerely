@@ -24,10 +24,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BanIcon, FlagIcon, MoreVerticalIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 
 import type { FeedPost } from "@repo/contract";
-import { refreshAfterPostDeleted, refreshBlocks, refreshPostContent } from "@/lib/query-policies";
-import { useIdentityScope } from "./use-identity-scope";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
+import {
+  refreshAfterPostDeleted,
+  refreshBlocks,
+  refreshPostContent,
+} from "#/lib/query-policies.ts";
+import { useIdentityScope } from "./use-identity-scope.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 interface Props {
   post: FeedPost;

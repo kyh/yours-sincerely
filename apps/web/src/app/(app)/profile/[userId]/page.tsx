@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Spinner } from "@repo/ui/components/spinner";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { fetchOrNotFound, HydrateClient, prefetch, orpc } from "@/orpc/server";
-import { Profile } from "../_components/profile";
-import { NOINDEX } from "@/lib/seo";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { fetchOrNotFound, HydrateClient, prefetch, orpc } from "#/orpc/server.tsx";
+import { Profile } from "../_components/profile.tsx";
+import { NOINDEX } from "#/lib/seo.ts";
 
 export const metadata: Metadata = {
   robots: NOINDEX,

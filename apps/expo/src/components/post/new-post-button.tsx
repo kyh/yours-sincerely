@@ -3,10 +3,10 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react-native";
 
-import { BottomDrawer } from "@/components/ui/bottom-drawer";
-import { Dialog } from "@/components/ui/dialog";
-import { useThemeColors } from "@/components/theme-colors";
-import { orpc } from "@/lib/api";
+import { BottomDrawer } from "#/components/ui/bottom-drawer.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { orpc } from "#/lib/api.tsx";
 import { PostForm } from "./post-form";
 
 /** Web's FAB opens a drawer below 640px, a centered dialog above it. */

@@ -1,6 +1,6 @@
 import { hashKey } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { orpc } from "@/orpc/react";
+import { orpc } from "#/orpc/browser.ts";
 
 /** Sign-in, sign-up, sign-out and password reset: nearly every cached answer
     (isLiked, block filtering, the block list, the inbox) belonged to the old

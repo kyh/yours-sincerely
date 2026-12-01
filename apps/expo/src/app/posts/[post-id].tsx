@@ -5,16 +5,16 @@ import { useLocalSearchParams } from "expo-router";
 import { ORPCError } from "@orpc/client";
 import { useQuery } from "@tanstack/react-query";
 
-import { BackButton } from "@/components/layout/back-button";
-import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { PostContent } from "@/components/post/post-content";
-import { PostForm } from "@/components/post/post-form";
-import { orpc } from "@/lib/api";
+import { BackButton } from "#/components/layout/back-button.tsx";
+import { Card } from "#/components/ui/card.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { PostContent } from "#/components/post/post-content.tsx";
+import { PostForm } from "#/components/post/post-form.tsx";
+import { orpc } from "#/lib/api.tsx";
 import { getReadingTime } from "@repo/contract/post/post-content";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 /** Port of apps/web (app)/posts/[postId]/post-page.tsx. */
 const PostScreen = () => {

@@ -9,7 +9,7 @@ import {
   DEFAULT_WEEKDAY_LABELS,
   FULL_DAY_LABELS,
 } from "@repo/contract/user/user-calendar";
-import { useThemeColors } from "@/components/theme-colors";
+import { useThemeColors } from "#/components/theme-colors.ts";
 
 /** Weekly activity bubbles — RN port of the web activity-week chart. */
 interface Props {

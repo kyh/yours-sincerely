@@ -9,16 +9,16 @@ import { addDays, format } from "date-fns";
 import * as Haptics from "expo-haptics";
 import { toast } from "sonner-native";
 
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
-import { useBalloons } from "@/components/animations/balloons";
-import { orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { Button } from "#/components/ui/button.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { useBalloons } from "#/components/animations/balloons.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { clearPostDraft, getPostDraft, setPostDraft } from "./post-draft";
-import { refreshAfterPostCreated } from "@/lib/query-policies";
-import { useSeededState } from "@/lib/use-seeded-state";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { refreshAfterPostCreated } from "#/lib/query-policies.ts";
+import { useSeededState } from "#/lib/use-seeded-state.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { cn } from "cn";
 import { KeyboardShortcutsView } from "../../../modules/keyboard-shortcuts/src/keyboard-shortcuts-view";
 

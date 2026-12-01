@@ -13,8 +13,8 @@ import {
   wrap,
 } from "motion/react";
 
-import { useCardStackStrict } from "@/components/providers/card-stack-provider";
-import { useHotkeys } from "./use-hotkey";
+import { useCardStackStrict } from "#/components/providers/card-stack-provider.tsx";
+import { useHotkeys } from "./use-hotkey.ts";
 
 interface CardProps {
   index: number;

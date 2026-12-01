@@ -3,10 +3,10 @@ import { useRouter } from "expo-router";
 import Svg, { Line } from "react-native-svg";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
 
-import type { FeedLayout } from "@/lib/feed-layout";
-import type { FeedPost } from "@/lib/api";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
+import type { FeedLayout } from "#/lib/feed-layout.ts";
+import type { FeedPost } from "#/lib/api.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
 import { cn } from "cn";
 import { CommentButton } from "./comment-button";
 import { LikeButton } from "./like-button";

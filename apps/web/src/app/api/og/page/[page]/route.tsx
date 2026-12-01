@@ -1,5 +1,5 @@
-import { PAGE_CARDS, isPageCardKey } from "@/lib/seo";
-import { renderShareCard } from "@/app/api/og/share-card";
+import { PAGE_CARDS, isPageCardKey } from "#/lib/seo.ts";
+import { renderShareCard } from "#/app/api/og/share-card.tsx";
 
 const ONE_DAY = 86_400;
 

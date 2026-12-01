@@ -16,20 +16,20 @@ import { Pressable, Text as NativeText, useColorScheme, View } from "react-nativ
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Toaster } from "sonner-native";
 
-import { BalloonsProvider } from "@/components/animations/balloons";
-import { ConnectivityBanner } from "@/components/connectivity-banner";
-import { FeedLayoutProvider } from "@/components/feed-layout-provider";
-import { PushNotificationProvider } from "@/components/notifications/push-notification-provider";
-import { SessionReconciler } from "@/components/session-reconciler";
-import { DrawerBackdropProvider } from "@/components/ui/bottom-drawer";
-import { AppShell } from "@/components/layout/app-shell";
-import { GestureHandlerRootView } from "@/lib/css-interop";
-import { isDarkTheme, ThemeProvider, useTheme } from "@/components/theme-provider";
-import { useThemeColors } from "@/components/theme-colors";
-import { queryClient } from "@/lib/api";
-import { subscribeToNativeConnectivity } from "@/lib/connectivity";
-import { ignoreRejection } from "@/lib/ignore-rejection";
-import { palettes } from "@/lib/theme-palette";
+import { BalloonsProvider } from "#/components/animations/balloons.tsx";
+import { ConnectivityBanner } from "#/components/connectivity-banner.tsx";
+import { FeedLayoutProvider } from "#/components/feed-layout-provider.tsx";
+import { PushNotificationProvider } from "#/components/notifications/push-notification-provider.tsx";
+import { SessionReconciler } from "#/components/session-reconciler.tsx";
+import { DrawerBackdropProvider } from "#/components/ui/bottom-drawer.tsx";
+import { AppShell } from "#/components/layout/app-shell.tsx";
+import { GestureHandlerRootView } from "#/lib/css-interop.ts";
+import { isDarkTheme, ThemeProvider, useTheme } from "#/components/theme-provider.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { queryClient } from "#/lib/api.tsx";
+import { subscribeToNativeConnectivity } from "#/lib/connectivity.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
+import { palettes } from "#/lib/theme-palette.ts";
 
 import "../styles.css";
 

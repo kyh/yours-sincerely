@@ -2,10 +2,10 @@ import { Pressable, View } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
 import { safeNextPath } from "@repo/contract/auth/auth-navigation";
 
-import { AuthForm } from "@/components/auth/auth-form";
-import { AuthScreen } from "@/components/auth/auth-screen";
-import { Text } from "@/components/ui/text";
-import { resolveNextRoute } from "@/components/auth/next-route";
+import { AuthForm } from "#/components/auth/auth-form.tsx";
+import { AuthScreen } from "#/components/auth/auth-screen.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { resolveNextRoute } from "#/components/auth/next-route.ts";
 
 const SignInScreen = () => {
   const { next } = useLocalSearchParams<{ next?: string | string[] }>();

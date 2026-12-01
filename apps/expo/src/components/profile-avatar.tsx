@@ -4,11 +4,11 @@ import { Image } from "expo-image";
 import { FadeOut } from "react-native-reanimated";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
 
-import { isDarkTheme, useTheme } from "@/components/theme-provider";
-import { Text } from "@/components/ui/text";
-import { AnimatedView } from "@/lib/css-interop";
-import { getAvatarSource } from "@/lib/avatars";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { isDarkTheme, useTheme } from "#/components/theme-provider.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { AnimatedView } from "#/lib/css-interop.ts";
+import { getAvatarSource } from "#/lib/avatars.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 /** Deterministic avatar — same hash as web, rendered from bundled SVGs.
     Web recolors the line art for dark themes via `dark:invert`; expo-image

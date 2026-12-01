@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { ProsePage } from "@/components/layout/prose-page";
-import { termsPage } from "@/lib/agent/site-pages";
-import { pageCardMetadata } from "@/lib/seo";
+import { ProsePage } from "#/components/layout/prose-page.tsx";
+import { termsPage } from "#/lib/agent/site-pages.ts";
+import { pageCardMetadata } from "#/lib/seo.ts";
 
 export const metadata: Metadata = pageCardMetadata("terms");
 

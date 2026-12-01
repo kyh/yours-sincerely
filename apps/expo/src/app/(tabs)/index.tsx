@@ -2,11 +2,11 @@ import { View, useWindowDimensions } from "react-native";
 import { FEED_PAGE_SIZE } from "@repo/contract/post/post-schema";
 import { useQuery } from "@tanstack/react-query";
 
-import { CardStackProvider } from "@/components/post/card-stack";
-import { PostFeed } from "@/components/post/post-feed";
-import { PostForm } from "@/components/post/post-form";
-import { orpc } from "@/lib/api";
-import { useFeedLayout } from "@/lib/feed-layout";
+import { CardStackProvider } from "#/components/post/card-stack.tsx";
+import { PostFeed } from "#/components/post/post-feed.tsx";
+import { PostForm } from "#/components/post/post-form.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { useFeedLayout } from "#/lib/feed-layout.ts";
 
 const HomeScreen = () => {
   const { layout } = useFeedLayout();

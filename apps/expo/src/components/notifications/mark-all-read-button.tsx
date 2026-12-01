@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { Button } from "@/components/ui/button";
-import { orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
-import { refreshNotifications } from "@/lib/query-policies";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { Button } from "#/components/ui/button.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
+import { refreshNotifications } from "#/lib/query-policies.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 export const MarkAllReadButton = () => {
   const { user } = useWorkspaceUser();

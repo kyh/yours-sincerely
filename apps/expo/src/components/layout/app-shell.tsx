@@ -4,19 +4,19 @@ import { usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { toast } from "sonner-native";
 
-import { AvatarMenu } from "@/components/layout/avatar-menu";
-import { Logo } from "@/components/layout/logo";
-import { LottieTabIcon } from "@/components/layout/lottie-tab-icon";
-import { MarkAllReadButton } from "@/components/notifications/mark-all-read-button";
-import { NotificationsTabIcon } from "@/components/notifications/notifications-tab-icon";
-import { NewPostButton } from "@/components/post/new-post-button";
-import { Text } from "@/components/ui/text";
-import { SafeAreaView } from "@/lib/css-interop";
-import { useFeedLayout } from "@/lib/feed-layout";
-import { siteConfig } from "@/lib/site-config";
-import { useCurrentYear } from "@/lib/use-current-year";
-import { useTabNavigation } from "@/lib/use-tab-navigation";
-import type { TabHref } from "@/lib/use-tab-navigation";
+import { AvatarMenu } from "#/components/layout/avatar-menu.tsx";
+import { Logo } from "#/components/layout/logo.tsx";
+import { LottieTabIcon } from "#/components/layout/lottie-tab-icon.tsx";
+import { MarkAllReadButton } from "#/components/notifications/mark-all-read-button.tsx";
+import { NotificationsTabIcon } from "#/components/notifications/notifications-tab-icon.tsx";
+import { NewPostButton } from "#/components/post/new-post-button.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { SafeAreaView } from "#/lib/css-interop.ts";
+import { useFeedLayout } from "#/lib/feed-layout.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { useCurrentYear } from "#/lib/use-current-year.ts";
+import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
+import type { TabHref } from "#/lib/use-tab-navigation.ts";
 
 const routeTitles = new Map([
   ["/", "Home"],

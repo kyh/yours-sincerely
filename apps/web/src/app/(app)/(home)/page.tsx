@@ -3,14 +3,14 @@ import { FEED_PAGE_SIZE } from "@repo/contract/post/post-schema";
 import { cn } from "cn";
 
 import type { FeedFilters } from "@repo/contract";
-import { PostFeed } from "@/app/(app)/posts/_components/post-feed";
-import { NewPostButton, PostForm } from "@/app/(app)/posts/_components/post-form";
-import { PageAside, PageContent, PageHeader } from "@/components/layout/page-layout";
-import { feedInfiniteArgs } from "@/lib/feed-query";
-import { getFeedLayout } from "@/lib/feed-layout";
-import { siteConfig } from "@/lib/site-config";
-import { caller, HydrateClient, prefetchInfinite, orpc } from "@/orpc/server";
-import { pageMetadata } from "@/lib/seo";
+import { PostFeed } from "#/app/(app)/posts/_components/post-feed.tsx";
+import { NewPostButton, PostForm } from "#/app/(app)/posts/_components/post-form.tsx";
+import { PageAside, PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { feedInfiniteArgs } from "#/lib/feed-query.ts";
+import { getFeedLayout } from "#/lib/feed-layout.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { caller, HydrateClient, prefetchInfinite, orpc } from "#/orpc/server.tsx";
+import { pageMetadata } from "#/lib/seo.ts";
 
 export const metadata: Metadata = pageMetadata({ path: "/" });
 

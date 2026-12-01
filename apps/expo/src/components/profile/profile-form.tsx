@@ -6,13 +6,13 @@ import { updateUserInput } from "@repo/contract/user/user-schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { ProfileAvatar } from "@/components/profile-avatar";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
-import { orpc } from "@/lib/api";
-import { refreshProfileData, refreshWorkspaceIdentity } from "@/lib/query-policies";
-import { useSeededState } from "@/lib/use-seeded-state";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ProfileAvatar } from "#/components/profile-avatar.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { orpc } from "#/lib/api.tsx";
+import { refreshProfileData, refreshWorkspaceIdentity } from "#/lib/query-policies.ts";
+import { useSeededState } from "#/lib/use-seeded-state.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 /** Avatar + editable display name (owner only), saved on blur —
     port of the web profile-form. */

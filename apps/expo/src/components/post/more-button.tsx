@@ -6,22 +6,22 @@ import { useMutation } from "@tanstack/react-query";
 import { Ban, Flag, MoreVertical, Trash2, TriangleAlert } from "lucide-react-native";
 import { toast } from "sonner-native";
 
-import type { FeedPost } from "@/lib/api";
-import { BottomDrawer, DrawerItem } from "@/components/ui/bottom-drawer";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
-import { orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import type { FeedPost } from "#/lib/api.tsx";
+import { BottomDrawer, DrawerItem } from "#/components/ui/bottom-drawer.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import {
   refreshBlocks,
   refreshPostContent,
   refreshProfileData,
   refreshWorkspaceIdentityIfAnonymous,
-} from "@/lib/query-policies";
-import { siteConfig } from "@/lib/site-config";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+} from "#/lib/query-policies.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 interface Props {
   post: FeedPost;

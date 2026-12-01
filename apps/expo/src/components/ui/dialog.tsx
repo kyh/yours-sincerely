@@ -15,11 +15,11 @@ import { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { useThemeColors } from "@/components/theme-colors";
-import { useDrawerBackdrop } from "@/components/ui/bottom-drawer";
-import { Button } from "@/components/ui/button";
-import { AnimatedView } from "@/lib/css-interop";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { useDrawerBackdrop } from "#/components/ui/bottom-drawer.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { AnimatedView } from "#/lib/css-interop.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 /** Web's centered 448px dialog, bounded by the native keyboard and safe area. */
 export const Dialog = ({

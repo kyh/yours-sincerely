@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Text } from "@/components/ui/text";
+import { Text } from "#/components/ui/text.tsx";
 
 /** Port of the web activity-stats grid. */
 interface Props {

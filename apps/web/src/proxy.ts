@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { negotiateMediaType, withVaryAccept } from "@/lib/agent/accept";
-import { resolveMarkdownRoute } from "@/lib/agent/markdown-routes";
+import { negotiateMediaType, withVaryAccept } from "#/lib/agent/accept.ts";
+import { resolveMarkdownRoute } from "#/lib/agent/markdown-routes.ts";
 
 import type { NextRequest } from "next/server";
 

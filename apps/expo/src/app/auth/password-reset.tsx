@@ -6,11 +6,11 @@ import { requestPasswordResetInput } from "@repo/contract/auth/auth-schema";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { AuthScreen } from "@/components/auth/auth-screen";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/auth/form-field";
-import { Text } from "@/components/ui/text";
-import { orpc } from "@/lib/api";
+import { AuthScreen } from "#/components/auth/auth-screen.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { FormField } from "#/components/auth/form-field.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { orpc } from "#/lib/api.tsx";
 
 const PasswordResetScreen = () => {
   const router = useRouter();

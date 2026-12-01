@@ -22,17 +22,17 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { toast } from "sonner-native";
 
-import type { FeedPost, RouterOutputs } from "@/lib/api";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { useThemeColors } from "@/components/theme-colors";
-import { queryClient, orpc } from "@/lib/api";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import type { FeedPost, RouterOutputs } from "#/lib/api.tsx";
+import { AnimatedNumber } from "#/components/ui/animated-number.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { queryClient, orpc } from "#/lib/api.tsx";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import {
   markPostContentStale,
   refreshPostContent,
   refreshWorkspaceIdentityIfAnonymous,
-} from "@/lib/query-policies";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+} from "#/lib/query-policies.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 const AnimatedCircle = createAnimatedComponent(Circle);
 

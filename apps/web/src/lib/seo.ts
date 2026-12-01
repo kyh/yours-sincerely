@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { getExpiryProgress } from "@repo/contract/post/post-content";
 import { parseServerDate } from "@repo/contract/server-date";
 
-import { contactPage, privacyPage, termsPage } from "@/lib/agent/site-pages";
-import { siteConfig } from "@/lib/site-config";
+import { contactPage, privacyPage, termsPage } from "#/lib/agent/site-pages.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 /** The site-wide share card, `public/og.jpg`. */
 export const OG_IMAGE = {

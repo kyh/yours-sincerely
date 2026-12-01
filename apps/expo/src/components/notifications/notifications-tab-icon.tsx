@@ -2,11 +2,11 @@ import { View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { ZoomIn, ZoomOut } from "react-native-reanimated";
 
-import { LottieTabIcon } from "@/components/layout/lottie-tab-icon";
-import { orpc } from "@/lib/api";
-import { AnimatedView } from "@/lib/css-interop";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { LottieTabIcon } from "#/components/layout/lottie-tab-icon.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { AnimatedView } from "#/lib/css-interop.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 const UNREAD_POLL_INTERVAL_MS = 60_000;
 

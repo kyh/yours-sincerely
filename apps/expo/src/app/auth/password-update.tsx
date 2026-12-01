@@ -7,13 +7,13 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
-import { AuthScreen } from "@/components/auth/auth-screen";
-import { useReleasePushIdentity } from "@/components/notifications/push-notification-registration";
-import { FormField } from "@/components/auth/form-field";
-import { orpc } from "@/lib/api";
-import { resetAfterSessionChanged } from "@/lib/query-policies";
-import { useTabNavigation } from "@/lib/use-tab-navigation";
+import { Button } from "#/components/ui/button.tsx";
+import { AuthScreen } from "#/components/auth/auth-screen.tsx";
+import { useReleasePushIdentity } from "#/components/notifications/push-notification-registration.tsx";
+import { FormField } from "#/components/auth/form-field.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
+import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
 type FieldErrors = Partial<Record<"password" | "confirmPassword", string>>;
 

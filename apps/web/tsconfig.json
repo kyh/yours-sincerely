@@ -3,14 +3,11 @@
   "compilerOptions": {
     "jsx": "preserve",
     "types": ["node"],
-    "paths": {
-      "@/*": ["./src/*"]
-    },
     "plugins": [{ "name": "next" }],
     "module": "esnext",
-    // packages/contract and packages/service write relative imports with `.ts`
-    // so plain `node` can run them without a loader.
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
   },
   "include": [".", "src/app/.well-known/**/*", ".next/types/**/*.ts"],
   "exclude": ["node_modules"]

@@ -22,10 +22,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { Text } from "@/components/ui/text";
-import { AnimatedView } from "@/lib/css-interop";
-import { panGesture } from "@/lib/gesture";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Text } from "#/components/ui/text.tsx";
+import { AnimatedView } from "#/lib/css-interop.ts";
+import { panGesture } from "#/lib/gesture.ts";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 /** Bottom sheet used where the web app opens a Drawer
     (share menu, post options, new-post form). Hand-rolled gesture sheet

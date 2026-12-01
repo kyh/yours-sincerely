@@ -8,7 +8,7 @@ import {
   letterMetadata,
   pageCardMetadata,
   pageMetadata,
-} from "./seo";
+} from "./seo.ts";
 
 const NOW = new Date("2026-10-24T12:00:00Z");
 

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@repo/ui/components/button";
 
-import { PageContent, PageHeader } from "@/components/layout/page-layout";
-import { notificationInfiniteArgs } from "./notification-query";
-import { caller, HydrateClient, prefetchInfinite, orpc } from "@/orpc/server";
-import { MarkAllReadButton, NotificationsPage } from "./notifications-page";
-import { NOINDEX } from "@/lib/seo";
+import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
+import { notificationInfiniteArgs } from "./notification-query.ts";
+import { caller, HydrateClient, prefetchInfinite, orpc } from "#/orpc/server.tsx";
+import { MarkAllReadButton, NotificationsPage } from "./notifications-page.tsx";
+import { NOINDEX } from "#/lib/seo.ts";
 
 export const metadata: Metadata = {
   robots: NOINDEX,

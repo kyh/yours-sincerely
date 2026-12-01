@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { matchHotkeys } from "./use-hotkey";
-import type { Hotkey } from "./use-hotkey";
+import { matchHotkeys } from "./use-hotkey.ts";
+import type { Hotkey } from "./use-hotkey.ts";
 
 const pressed: string[] = [];
 

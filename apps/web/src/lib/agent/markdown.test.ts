@@ -8,11 +8,11 @@ import {
   renderLetterMarkdown,
   renderNotFoundMarkdown,
   renderProsePageMarkdown,
-} from "./markdown";
-import { contactPage, headingId, privacyPage, termsPage } from "./site-pages";
+} from "./markdown.ts";
+import { contactPage, headingId, privacyPage, termsPage } from "./site-pages.ts";
 
-import type { MarkdownLetter } from "./markdown";
-import type { Block, ProsePage } from "./site-pages";
+import type { MarkdownLetter } from "./markdown.ts";
+import type { Block, ProsePage } from "./site-pages.ts";
 
 const letter = (overrides: Partial<MarkdownLetter> = {}) => ({
   commentCount: 2,

@@ -1,12 +1,12 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
 import { getExpiryProgress } from "@repo/contract/post/post-content";
 import { parseServerDate } from "@repo/contract/server-date";
 
-import { OG_VIDEO, letterExcerpt, letterPath } from "@/lib/seo";
-import type { SeoLetter } from "@/lib/seo";
+import { OG_VIDEO, letterExcerpt, letterPath } from "#/lib/seo.ts";
+import type { SeoLetter } from "#/lib/seo.ts";
 
-import { absoluteUrl, siteSummary } from "./markdown";
+import { absoluteUrl, siteSummary } from "./markdown.ts";
 
 type JsonLdValue =
   | string

@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { ThemeProvider } from "@/components/theme";
+import { ThemeProvider } from "#/components/theme.tsx";
 import { Toaster } from "@repo/ui/components/sonner";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 import { cn } from "cn";
 
-import { JsonLd } from "@/components/json-ld";
-import { CapacitorBridge } from "@/components/providers/capacitor-bridge";
-import { MotionProvider } from "@/components/providers/motion-provider";
-import { buildSiteGraph } from "@/lib/agent/structured-data";
-import { OG_IMAGE, rootOpenGraphVideos } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
-import { ORPCReactProvider } from "@/orpc/react";
+import { JsonLd } from "#/components/json-ld.tsx";
+import { CapacitorBridge } from "#/components/providers/capacitor-bridge.tsx";
+import { MotionProvider } from "#/components/providers/motion-provider.tsx";
+import { buildSiteGraph } from "#/lib/agent/structured-data.ts";
+import { OG_IMAGE, rootOpenGraphVideos } from "#/lib/seo.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { ORPCReactProvider } from "#/orpc/react.tsx";
 
 import "./styles/globals.css";
 

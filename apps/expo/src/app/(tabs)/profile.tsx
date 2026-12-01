@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { SignUpContent } from "@/components/auth/sign-up-content";
-import { ProfileContent } from "@/components/profile/profile-content";
+import { SignUpContent } from "#/components/auth/sign-up-content.tsx";
+import { ProfileContent } from "#/components/profile/profile-content.tsx";
 
-import { Spinner } from "@/components/ui/spinner";
-import { QueryErrorState } from "@/components/ui/query-error-state";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 const ProfileIndexScreen = () => {
   const { user, isPending, isError, refetch } = useWorkspaceUser();

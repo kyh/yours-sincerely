@@ -2,10 +2,10 @@ import { Linking, View } from "react-native";
 import type { Href } from "expo-router";
 import { toast } from "sonner-native";
 
-import { AuthForm } from "@/components/auth/auth-form";
-import { AuthScreen } from "@/components/auth/auth-screen";
-import { Text } from "@/components/ui/text";
-import { siteConfig } from "@/lib/site-config";
+import { AuthForm } from "#/components/auth/auth-form.tsx";
+import { AuthScreen } from "#/components/auth/auth-screen.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { siteConfig } from "#/lib/site-config.ts";
 
 export const SignUpContent = ({ next }: { next: Href }) => (
   <AuthScreen>

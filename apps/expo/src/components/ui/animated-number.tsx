@@ -10,10 +10,10 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
-import type { CounterState } from "@/components/ui/odometer";
-import { nextCounterState, odometerColumns } from "@/components/ui/odometer";
-import { Text } from "@/components/ui/text";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import type { CounterState } from "#/components/ui/odometer.ts";
+import { nextCounterState, odometerColumns } from "#/components/ui/odometer.ts";
+import { Text } from "#/components/ui/text.tsx";
+import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { cn } from "cn";
 
 const SPRING = { damping: 20, mass: 1, stiffness: 170 };

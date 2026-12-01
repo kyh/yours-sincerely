@@ -5,9 +5,9 @@ import { formatDistance } from "date-fns";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { FeedPost } from "@/lib/api";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/components/theme-colors";
+import type { FeedPost } from "#/lib/api.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
 import { sectorPath } from "./timer-geometry";
 
 const SIZE = 16;

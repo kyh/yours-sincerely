@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { MutationScope } from "@tanstack/react-query";
 
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 const IDENTITY_SCOPE: MutationScope = { id: "identity" };
 

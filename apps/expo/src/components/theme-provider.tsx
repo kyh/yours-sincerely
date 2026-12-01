@@ -6,7 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { THEME_IDS, THEME_LABELS, isThemeId } from "@repo/contract/client/preferences";
 import type { ResolvedThemeId, ThemeId } from "@repo/contract/client/preferences";
 
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 export { isDarkThemeId as isDarkTheme } from "@repo/contract/client/preferences";
 

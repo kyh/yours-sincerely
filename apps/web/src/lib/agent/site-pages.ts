@@ -3,7 +3,7 @@ import { POST_EXPIRY_DAYS } from "@repo/contract/post/post-content";
 import { WEB_HOST } from "@repo/contract/site/mobile-identity";
 import { PUSH_TOKEN_MAX_IDLE_DAYS } from "@repo/contract/push/push-schema";
 
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
 export type Inline =
   | { kind: "text"; text: string }

@@ -1,5 +1,11 @@
-import { artProject, howItWorks, sitePages, siteSummary, whereItRuns } from "@/lib/agent/markdown";
-import { siteConfig } from "@/lib/site-config";
+import {
+  artProject,
+  howItWorks,
+  sitePages,
+  siteSummary,
+  whereItRuns,
+} from "#/lib/agent/markdown.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 const introLinks = [
   ...sitePages.filter((page) => page.href !== "/"),

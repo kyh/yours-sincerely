@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Logo } from "@repo/ui/components/logo";
 
-import type { ErrorProps } from "./(app)/error";
-import AppError from "./(app)/error";
+import type { ErrorProps } from "./(app)/error.tsx";
+import AppError from "./(app)/error.tsx";
 
 const Page = (props: ErrorProps) => (
   <section className="page-layout">

@@ -23,9 +23,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/form";
+} from "#/components/form.tsx";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
-import { themes, useTheme } from "@/components/theme";
+import { themes, useTheme } from "#/components/theme.tsx";
 import { toast } from "@repo/ui/components/sonner";
 import { cn } from "cn";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,9 +37,9 @@ import {
   refreshProfileData,
   refreshWorkspaceIdentity,
   resetAfterSessionChanged,
-} from "@/lib/query-policies";
-import { useWorkspaceUser } from "@/lib/use-workspace-user";
-import { orpc } from "@/orpc/react";
+} from "#/lib/query-policies.ts";
+import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { orpc } from "#/orpc/browser.ts";
 
 const subscribeToNothing = () => () => null;
 

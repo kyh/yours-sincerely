@@ -6,10 +6,10 @@ import { ClipboardCopy, Share as ShareIcon } from "lucide-react-native";
 import Svg, { Path } from "react-native-svg";
 import { toast } from "sonner-native";
 
-import type { FeedPost } from "@/lib/api";
-import { BottomDrawer, DrawerItem } from "@/components/ui/bottom-drawer";
-import { useThemeColors } from "@/components/theme-colors";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import type { FeedPost } from "#/lib/api.tsx";
+import { BottomDrawer, DrawerItem } from "#/components/ui/bottom-drawer.tsx";
+import { useThemeColors } from "#/components/theme-colors.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
 interface Props {
   post: FeedPost;

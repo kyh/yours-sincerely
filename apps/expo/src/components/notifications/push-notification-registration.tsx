@@ -9,18 +9,18 @@ import * as Notifications from "expo-notifications";
 import { noop, onlineManager, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { orpc } from "@/lib/api";
-import { appConfig } from "@/lib/app-config";
-import { ignoreRejection } from "@/lib/ignore-rejection";
+import { Button } from "#/components/ui/button.tsx";
+import { Text } from "#/components/ui/text.tsx";
+import { orpc } from "#/lib/api.tsx";
+import { appConfig } from "#/lib/app-config.ts";
+import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { resolveNotificationTarget } from "./notification-target";
 import {
   deleteRegisteredPushDevice,
   getRegisteredPushDevice,
   setRegisteredPushDevice,
 } from "./push-token-store";
-import { refreshNotifications } from "@/lib/query-policies";
+import { refreshNotifications } from "#/lib/query-policies.ts";
 import { createPushSession, patchPushSession } from "./push-session";
 import { usePushDeviceCleanup } from "./use-push-device-cleanup";
 
