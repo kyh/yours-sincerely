@@ -7,11 +7,11 @@ import { db } from "@repo/db/drizzle-client";
 import { token as tokenTable, user } from "@repo/db/drizzle-schema";
 import { compare } from "bcryptjs";
 
-import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
-import { issuePasswordReset } from "./password-reset";
-import type { ResetEmail } from "./password-reset-core";
-import { hashResetToken } from "./password-reset-core";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils.ts";
+import { issuePasswordReset } from "./password-reset.ts";
+import type { ResetEmail } from "./password-reset-core.ts";
+import { hashResetToken } from "./password-reset-core.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

@@ -8,7 +8,7 @@ import { eq, sql } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema";
 import { compare, hash } from "bcryptjs";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 const RESCUE_SQL = path.join(import.meta.dirname, "../../../db/sql/070-legacy-password-rescue.sql");
 

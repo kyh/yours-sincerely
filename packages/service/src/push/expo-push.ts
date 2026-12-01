@@ -3,9 +3,9 @@ import { db } from "@repo/db/drizzle-client";
 import { pushToken } from "@repo/db/drizzle-schema";
 import { Expo } from "expo-server-sdk";
 
-import { env } from "../env";
-import { getPushTokenIdleCutoff, sendPushToUserCore } from "./expo-push-core";
-import type { PushMessage } from "./expo-push-core";
+import { env } from "../env.ts";
+import { getPushTokenIdleCutoff, sendPushToUserCore } from "./expo-push-core.ts";
+import type { PushMessage } from "./expo-push-core.ts";
 
 const expo = new Expo({ accessToken: env.EXPO_ACCESS_TOKEN });
 

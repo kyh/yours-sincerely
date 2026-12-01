@@ -7,9 +7,9 @@ import { db } from "@repo/db/drizzle-client";
 import { block, like, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { callerFor, createCaller } from "../test-support/router-caller.test-utils";
-import { FLAG_HIDE_THRESHOLD } from "./post-utils";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { callerFor, createCaller } from "../test-support/router-caller.test-utils.ts";
+import { FLAG_HIDE_THRESHOLD } from "./post-utils.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

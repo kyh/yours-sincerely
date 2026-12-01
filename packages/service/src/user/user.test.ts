@@ -7,9 +7,9 @@ import { db } from "@repo/db/drizzle-client";
 import { like, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { callerFor, createCaller } from "../test-support/router-caller.test-utils";
+import { callerFor, createCaller } from "../test-support/router-caller.test-utils.ts";
 import { inSequence } from "@repo/contract/in-sequence";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

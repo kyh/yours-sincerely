@@ -1,5 +1,5 @@
-import { os } from "../orpc";
-import { getTodaysPrompt } from "./prompt-data";
+import { os } from "../orpc.ts";
+import { getTodaysPrompt } from "./prompt-data.ts";
 
 export const promptRouter = {
   getRandomPrompt: os.prompt.getRandomPrompt.handler(() => {

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { db } from "@repo/db/drizzle-client";
 import { createRouterClient } from "@orpc/server";
 
-import type { ORPCContext } from "../orpc";
-import { findSessionUser } from "../auth/session-user";
-import { appRouter } from "../root-router";
+import type { ORPCContext } from "../orpc.ts";
+import { findSessionUser } from "../auth/session-user.ts";
+import { appRouter } from "../root-router.ts";
 
 /**
  * Calls the router in-process against the real database, running the real

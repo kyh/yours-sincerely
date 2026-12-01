@@ -5,25 +5,25 @@ import { ORPCError } from "@orpc/server";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { Resend } from "resend";
 
-import { env, RESET_EMAIL_MODE } from "../env";
-import { os, requireUser } from "../orpc";
-import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error";
-import { enforceRateLimits, rateLimitEmailKey, rateLimitIpKey } from "../rate-limit/rate-limit";
-import { findUserByEmail, isEmailTaken } from "./email-identity";
-import { burnResetTokens, sendPasswordReset } from "./password-reset";
+import { env, RESET_EMAIL_MODE } from "../env.ts";
+import { os, requireUser } from "../orpc.ts";
+import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error.ts";
+import { enforceRateLimits, rateLimitEmailKey, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
+import { findUserByEmail, isEmailTaken } from "./email-identity.ts";
+import { burnResetTokens, sendPasswordReset } from "./password-reset.ts";
 import {
   createResetEmailSender,
   createResetLogSender,
   hashResetToken,
-} from "./password-reset-core";
+} from "./password-reset-core.ts";
 import {
   clearSession,
   createPasswordHash,
   createPushCleanupCapability,
   setSession,
   validatePassword,
-} from "./session";
-import { toViewer } from "./session-user";
+} from "./session.ts";
+import { toViewer } from "./session-user.ts";
 
 const revokeUserSessions = async (db: Pick<Db, "update">, userId: string) => {
   const [updated] = await db

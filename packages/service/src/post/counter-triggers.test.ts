@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { eq, inArray, sql } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { flag, post, user } from "@repo/db/drizzle-schema";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

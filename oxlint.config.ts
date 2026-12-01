@@ -54,7 +54,7 @@ export default defineConfig({
       rules: { "no-restricted-imports": ["error", { patterns: [noDirectDatabase] }] },
     },
     {
-      files: ["scripts/**", "packages/{contract,db}/**"],
+      files: ["scripts/**", "packages/{contract,db,service}/**"],
       rules: {
         "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
       },

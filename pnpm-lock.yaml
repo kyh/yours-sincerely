@@ -319,6 +319,9 @@ importers:
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2008
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
@@ -631,9 +634,6 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -739,9 +739,6 @@ importers:
       dotenv-cli:
         specifier: 'catalog:'
         version: 11.1.0
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

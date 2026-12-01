@@ -12,11 +12,11 @@ import {
 import { PUSH_TOKEN_MAX_IDLE_DAYS } from "@repo/contract/push/push-schema";
 import { ORPCError } from "@orpc/server";
 
-import { signPushCleanupCapability } from "./auth/push-cleanup-capability";
-import { FLAG_HIDE_THRESHOLD } from "./post/post-utils";
-import { findLivePushTokens } from "./push/expo-push";
-import { callerFor, runWithoutCookieScope } from "./test-support/router-caller.test-utils";
-import { dbSuiteSkip } from "./test-support/db-suite.test-utils";
+import { signPushCleanupCapability } from "./auth/push-cleanup-capability.ts";
+import { FLAG_HIDE_THRESHOLD } from "./post/post-utils.ts";
+import { findLivePushTokens } from "./push/expo-push.ts";
+import { callerFor, runWithoutCookieScope } from "./test-support/router-caller.test-utils.ts";
+import { dbSuiteSkip } from "./test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

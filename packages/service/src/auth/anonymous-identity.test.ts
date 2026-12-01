@@ -11,9 +11,9 @@ import {
   callerFor,
   createCaller,
   runWithoutCookieScope,
-} from "../test-support/router-caller.test-utils";
-import { createUserIfNotExists } from "./auth-utils";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+} from "../test-support/router-caller.test-utils.ts";
+import { createUserIfNotExists } from "./auth-utils.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

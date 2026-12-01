@@ -6,9 +6,9 @@ import { and, eq, inArray, or, sql } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { block, flag, like, notification, post, token, user } from "@repo/db/drizzle-schema";
 
-import { callerFor, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
+import { callerFor, runWithoutCookieScope } from "../test-support/router-caller.test-utils.ts";
 import { inSequence } from "@repo/contract/in-sequence";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

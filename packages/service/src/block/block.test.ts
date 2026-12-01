@@ -8,13 +8,13 @@ import { block, post, user } from "@repo/db/drizzle-schema";
 
 import { ORPCError } from "@orpc/server";
 
-import { FOREIGN_KEY_VIOLATION, pgErrorCode } from "../pg-error";
+import { FOREIGN_KEY_VIOLATION, pgErrorCode } from "../pg-error.ts";
 import {
   callerFor,
   createCaller,
   runWithoutCookieScope,
-} from "../test-support/router-caller.test-utils";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+} from "../test-support/router-caller.test-utils.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

@@ -11,19 +11,19 @@ import {
   callerFor,
   createCaller,
   runWithoutCookieScope,
-} from "../test-support/router-caller.test-utils";
-import { sendPasswordReset } from "./password-reset";
-import type { ResetEmail } from "./password-reset-core";
-import { authenticateSessionValue } from "./session";
+} from "../test-support/router-caller.test-utils.ts";
+import { sendPasswordReset } from "./password-reset.ts";
+import type { ResetEmail } from "./password-reset-core.ts";
+import { authenticateSessionValue } from "./session.ts";
 import {
   deriveKey,
   encodeSessionPayload,
   resolveCookieSecret,
   SESSION_PURPOSE,
   signSession,
-} from "./session-core";
-import { findSessionUser } from "./session-user";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+} from "./session-core.ts";
+import { findSessionUser } from "./session-user.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

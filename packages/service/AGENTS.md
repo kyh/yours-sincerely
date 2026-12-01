@@ -6,7 +6,7 @@ The oRPC implementation of `@repo/contract`, the hand-rolled sessions, push and 
 
 One `os = implement(contract)` in `src/orpc.ts`. Public procedures are `os.<router>.<proc>.handler(...)`; protected ones take `requireUser` on the implementer (`const authed = os.<router>.use(requireUser)`, then `authed.<proc>.handler(...)`), never on the procedure: there it runs after input validation and an anonymous malformed call answers 400, not 401 (`src/auth/orpc-middleware.test.ts` checks every protected procedure). Routers stay plain objects, because `os.<router>.router()` re-applies implementer middleware, so it would run twice; only `root-router.ts` calls `os.router()`, which fails to compile if a procedure is missing or mistyped.
 
-This package still runs its tests through `tsx`: `auth/session.ts` and `after-response.ts` import `next/headers` and `next/server`, which plain Node cannot resolve (Next ships no `exports` map, and Node adds no extension to a subpath).
+Tests run on plain `node --test`. Relative imports carry `.ts`, and `next/headers.js` / `next/server.js` keep their extension: Next ships no `exports` map and Node adds no extension to a package subpath.
 
 ## Tests
 

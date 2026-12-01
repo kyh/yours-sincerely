@@ -10,7 +10,7 @@
   "scripts": {
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "test": "dotenv -e ../../.env.database -- pnpm test:node",
-    "test:node": "NODE_ENV=test POSTGRES_URL=${TEST_POSTGRES_URL:-} node --import tsx --test --test-concurrency=1 --test-reporter=spec 'src/**/*.test.ts'",
+    "test:node": "NODE_ENV=test POSTGRES_URL=${TEST_POSTGRES_URL:-} node --test --test-concurrency=1 --test-reporter=spec 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,7 +30,6 @@
     "@types/cookie-signature": "^1.1.2",
     "@types/node": "catalog:",
     "dotenv-cli": "catalog:",
-    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

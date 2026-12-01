@@ -2,9 +2,9 @@ import { and, eq } from "@repo/db";
 import { block } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { createUserIfNotExists } from "../auth/auth-utils";
-import { os, requireUser } from "../orpc";
-import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error";
+import { createUserIfNotExists } from "../auth/auth-utils.ts";
+import { os, requireUser } from "../orpc.ts";
+import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 
 const authed = os.block.use(requireUser);
 
