@@ -3,7 +3,7 @@ import { user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
 import type { ORPCContext } from "../orpc";
-import { enforceRateLimits } from "../rate-limit/rate-limit";
+import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit";
 import { setSession } from "./session";
 
 export const createUserIfNotExists = async (context: ORPCContext, displayName?: string) => {
@@ -11,7 +11,7 @@ export const createUserIfNotExists = async (context: ORPCContext, displayName?: 
 
   if (userId === undefined || userId === "") {
     await enforceRateLimits(context.db, [
-      { key: context.clientIp, name: "anonymousIdentityPerIp" },
+      { key: rateLimitIpKey(context.clientIp), name: "anonymousIdentityPerIp" },
     ]);
 
     const [userData] = await context.db

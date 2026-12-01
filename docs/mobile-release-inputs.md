@@ -184,10 +184,12 @@ Do not add the upload certificate: users receive binaries signed with the app-si
 ## Notifications
 
 Notifications are rows in the `Notification` table, written by the API when someone
-replies to a letter, and pushed to phones through Expo's push service. No server-side
-key: the server posts to `exp.host` unauthenticated and the device credentials live in
-EAS.
+replies to a letter, and pushed to phones through Expo's push service. The device
+credentials live in EAS; the server authenticates its sends with an Expo access token.
 
+- `EXPO_ACCESS_TOKEN`: Expo access token for push sends. Web/server only. Set it in
+  Vercel production and deploy before turning on enhanced push security in the Expo
+  dashboard, which refuses token-less sends.
 - `RESEND_API_KEY`: Resend server API key for transactional email. Web/server only.
 - `GOOGLE_SERVICES_JSON`: EAS file variable containing the Firebase Android app config for `com.kyh.yourssincerely`.
 - iOS: APNs key, created and stored by EAS during `eas credentials` for production.

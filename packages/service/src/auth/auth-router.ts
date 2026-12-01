@@ -8,7 +8,7 @@ import { Resend } from "resend";
 import { env, RESET_EMAIL_MODE } from "../env";
 import { os, requireUser } from "../orpc";
 import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error";
-import { enforceRateLimits, rateLimitEmailKey } from "../rate-limit/rate-limit";
+import { enforceRateLimits, rateLimitEmailKey, rateLimitIpKey } from "../rate-limit/rate-limit";
 import { findUserByEmail, isEmailTaken } from "./email-identity";
 import { burnResetTokens, sendPasswordReset } from "./password-reset";
 import {
@@ -51,7 +51,7 @@ export const authRouter = {
 
     await enforceRateLimits(context.db, [
       { key: rateLimitEmailKey(input.email), name: "passwordResetPerEmail" },
-      { key: context.clientIp, name: "passwordResetPerIp" },
+      { key: rateLimitIpKey(context.clientIp), name: "passwordResetPerIp" },
     ]);
 
     await sendPasswordReset(context.db, {
@@ -102,7 +102,7 @@ export const authRouter = {
   signInWithPassword: os.auth.signInWithPassword.handler(async ({ context, input }) => {
     await enforceRateLimits(context.db, [
       { key: rateLimitEmailKey(input.email), name: "signInPerEmail" },
-      { key: context.clientIp, name: "signInPerIp" },
+      { key: rateLimitIpKey(context.clientIp), name: "signInPerIp" },
     ]);
 
     const existingUser = await findUserByEmail(context.db, input.email);
@@ -145,7 +145,9 @@ export const authRouter = {
     return { user: null };
   }),
   signUp: os.auth.signUp.handler(async ({ context, input }) => {
-    await enforceRateLimits(context.db, [{ key: context.clientIp, name: "signUpPerIp" }]);
+    await enforceRateLimits(context.db, [
+      { key: rateLimitIpKey(context.clientIp), name: "signUpPerIp" },
+    ]);
 
     if (await isEmailTaken(context.db, input.email)) {
       throw new ORPCError("CONFLICT", { message: "User already registered" });

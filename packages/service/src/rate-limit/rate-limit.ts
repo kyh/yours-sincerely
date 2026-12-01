@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isIPv6 } from "node:net";
 
 import { lt, sql } from "@repo/db";
 import type { Db } from "@repo/db/drizzle-client";
@@ -109,3 +110,27 @@ export const enforceRateLimits = async (
 /** Emails are compared case-insensitively here even though lookup is exact-first, so
     case variants of one address share a bucket. */
 export const rateLimitEmailKey = (email: string) => email.trim().toLowerCase();
+
+const expandIPv6 = (ip: string) => {
+  const [head = "", tail = ""] = ip.split("::");
+  const headParts = head === "" ? [] : head.split(":");
+  const tailParts = tail === "" ? [] : tail.split(":");
+  const zeros = Array.from({ length: 8 - headParts.length - tailParts.length }, () => "0");
+
+  return [...headParts, ...zeros, ...tailParts].map((part) => Number.parseInt(part, 16));
+};
+
+/** One ISP subscriber holds a whole IPv6 prefix and can rotate through it, so IPv6
+    addresses share a bucket per /56 (express-rate-limit's default). IPv4, and IPv6 with an
+    embedded IPv4 tail, are keyed as given.
+
+    @see https://express-rate-limit.mintlify.app/reference/configuration#ipv6subnet */
+export const rateLimitIpKey = (ip: string | undefined) => {
+  if (ip === undefined || !isIPv6(ip) || ip.includes(".")) {
+    return ip;
+  }
+
+  const [a = 0, b = 0, c = 0, d = 0] = expandIPv6(ip);
+
+  return `${[a, b, c, d - (d % 256)].map((part) => part.toString(16)).join(":")}::/56`;
+};

@@ -9,13 +9,23 @@ import { rateLimit, user } from "@repo/db/drizzle-schema";
 import { createUserIfNotExists } from "../auth/auth-utils";
 import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
 import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
-import { consumeRateLimit, enforceRateLimits, RATE_LIMITS } from "./rate-limit";
+import { consumeRateLimit, enforceRateLimits, RATE_LIMITS, rateLimitIpKey } from "./rate-limit";
 
 after(async () => {
   await db.$client.end();
 });
 
 const TOO_MANY = { code: "TOO_MANY_REQUESTS" };
+
+test("IPv6 addresses in one /56 share a key; IPv4 is keyed as given", () => {
+  assert.equal(rateLimitIpKey("2001:db8:aa:bb12::1"), "2001:db8:aa:bb00::/56");
+  assert.equal(rateLimitIpKey("2001:db8:aa:bbff:1:2:3:4"), "2001:db8:aa:bb00::/56");
+  assert.notEqual(rateLimitIpKey("2001:db8:aa:bc00::1"), rateLimitIpKey("2001:db8:aa:bb00::1"));
+  assert.equal(rateLimitIpKey("::1"), "0:0:0:0::/56");
+  assert.equal(rateLimitIpKey("203.0.113.7"), "203.0.113.7");
+  assert.equal(rateLimitIpKey("::ffff:203.0.113.7"), "::ffff:203.0.113.7");
+  assert.equal(rateLimitIpKey(undefined), undefined);
+});
 
 test(
   "a bucket counts within its window and restarts once it closes",
