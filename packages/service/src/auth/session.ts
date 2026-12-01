@@ -1,8 +1,11 @@
-import { cookies } from "next/headers";
+import { cookies } from "next/headers.js";
 import { SESSION_COOKIE_NAME } from "@repo/contract/auth/auth-schema";
 import { compare, hash } from "bcryptjs";
 
-import { parsePushCleanupCapability, signPushCleanupCapability } from "./push-cleanup-capability";
+import {
+  parsePushCleanupCapability,
+  signPushCleanupCapability,
+} from "./push-cleanup-capability.ts";
 import {
   buildVerifySecrets,
   decideRenewal,
@@ -16,7 +19,7 @@ import {
   SESSION_PURPOSE,
   sessionCookieOptions,
   signSession,
-} from "./session-core";
+} from "./session-core.ts";
 
 // WARNING: raw root secrets and COOKIE_SECRET_LEGACY stay accepted for verification forever; dropping either logs out live sessions.
 const COOKIE_SECRET = resolveCookieSecret(process.env);

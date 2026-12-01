@@ -4,8 +4,8 @@ import { db } from "@repo/db/drizzle-client";
 import { implement, ORPCError, os as builder } from "@orpc/server";
 import { getCookie } from "@orpc/server/helpers";
 
-import { authenticateRequestSession } from "./auth/session";
-import { findSessionUser } from "./auth/session-user";
+import { authenticateRequestSession } from "./auth/session.ts";
+import { findSessionUser } from "./auth/session-user.ts";
 
 /**
  * Builds the per-request context: the database, the client IP the rate limits key

@@ -1,4 +1,4 @@
-import { after } from "next/server";
+import { after } from "next/server.js";
 
 /**
  * Runs `task` once the response has been sent, so the caller never waits on

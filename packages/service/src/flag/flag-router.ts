@@ -1,9 +1,9 @@
 import { flag } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { createUserIfNotExists } from "../auth/auth-utils";
-import { os } from "../orpc";
-import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error";
+import { createUserIfNotExists } from "../auth/auth-utils.ts";
+import { os } from "../orpc.ts";
+import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 
 export const flagRouter = {
   createFlag: os.flag.createFlag.handler(async ({ context, input }) => {

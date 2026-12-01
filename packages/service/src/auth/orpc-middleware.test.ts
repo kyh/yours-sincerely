@@ -6,9 +6,9 @@ import { createRouterClient, implement } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { z } from "zod";
 
-import type { ORPCContext } from "../orpc";
-import { requireUser } from "../orpc";
-import { appRouter } from "../root-router";
+import type { ORPCContext } from "../orpc.ts";
+import { requireUser } from "../orpc.ts";
+import { appRouter } from "../root-router.ts";
 
 const viewer: NonNullable<ORPCContext["user"]> = {
   disabled: null,

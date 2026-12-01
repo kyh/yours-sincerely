@@ -52,7 +52,6 @@
     "dotenv-cli": "catalog:",
     "playwright": "1.65.1",
     "tailwindcss": "catalog:",
-    "tsx": "catalog:",
     "typescript": "catalog:"
   },
   "engines": {

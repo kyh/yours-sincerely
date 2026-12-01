@@ -2,8 +2,8 @@ import { and, eq } from "@repo/db";
 import { pushToken } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { verifyPushCleanupCapability } from "../auth/session";
-import { os, requireUser } from "../orpc";
+import { verifyPushCleanupCapability } from "../auth/session.ts";
+import { os, requireUser } from "../orpc.ts";
 
 const authed = os.push.use(requireUser);
 

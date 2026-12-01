@@ -2,11 +2,11 @@ import { eq, or, sql } from "@repo/db";
 import { block, flag, like, post, token, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { isEmailTaken } from "../auth/email-identity";
-import { clearSession } from "../auth/session";
-import { os, requireUser } from "../orpc";
-import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error";
-import { userStatsRow } from "./user-schema";
+import { isEmailTaken } from "../auth/email-identity.ts";
+import { clearSession } from "../auth/session.ts";
+import { os, requireUser } from "../orpc.ts";
+import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error.ts";
+import { userStatsRow } from "./user-schema.ts";
 
 const getUserStatsFn = sql.identifier("getUserStats");
 

@@ -8,8 +8,8 @@
     },
     "plugins": [{ "name": "next" }],
     "module": "esnext",
-    // packages/contract writes relative imports with `.ts` so the expo suite,
-    // which runs on plain `node --test`, can load it without a loader.
+    // packages/contract and packages/service write relative imports with `.ts`
+    // so plain `node` can run them without a loader.
     "allowImportingTsExtensions": true
   },
   "include": [".", "src/app/.well-known/**/*", ".next/types/**/*.ts"],

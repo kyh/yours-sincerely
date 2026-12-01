@@ -2,10 +2,10 @@ import { and, eq } from "@repo/db";
 import { like } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import type { ORPCContext } from "../orpc";
-import { createUserIfNotExists } from "../auth/auth-utils";
-import { os, requireUser } from "../orpc";
-import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error";
+import type { ORPCContext } from "../orpc.ts";
+import { createUserIfNotExists } from "../auth/auth-utils.ts";
+import { os, requireUser } from "../orpc.ts";
+import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 
 const postNotFound = () => new ORPCError("NOT_FOUND", { message: "Post not found" });
 

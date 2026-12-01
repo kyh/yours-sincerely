@@ -6,7 +6,7 @@ import type { Db } from "@repo/db/drizzle-client";
 import { rateLimit } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import { afterResponse } from "../after-response";
+import { afterResponse } from "../after-response.ts";
 
 interface RateLimitRule {
   limit: number;

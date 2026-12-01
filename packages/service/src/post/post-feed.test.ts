@@ -6,8 +6,8 @@ import { inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { flag, like, post, user } from "@repo/db/drizzle-schema";
 
-import { callerFor } from "../test-support/router-caller.test-utils";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
+import { callerFor } from "../test-support/router-caller.test-utils.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
   await db.$client.end();

@@ -6,10 +6,10 @@ import { eq, like } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
 import { rateLimit, user } from "@repo/db/drizzle-schema";
 
-import { createUserIfNotExists } from "../auth/auth-utils";
-import { dbSuiteSkip } from "../test-support/db-suite.test-utils";
-import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils";
-import { consumeRateLimit, enforceRateLimits, RATE_LIMITS, rateLimitIpKey } from "./rate-limit";
+import { createUserIfNotExists } from "../auth/auth-utils.ts";
+import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
+import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils.ts";
+import { consumeRateLimit, enforceRateLimits, RATE_LIMITS, rateLimitIpKey } from "./rate-limit.ts";
 
 after(async () => {
   await db.$client.end();

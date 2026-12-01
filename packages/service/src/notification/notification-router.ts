@@ -1,4 +1,4 @@
-import type { ORPCContext } from "../orpc";
+import type { ORPCContext } from "../orpc.ts";
 import { alias, and, count, desc, eq, inArray, isNull, sql } from "@repo/db";
 import { notification, post } from "@repo/db/drizzle-schema";
 import {
@@ -7,8 +7,8 @@ import {
   UNREAD_COUNT_CAP,
 } from "@repo/contract/notification/notification-schema";
 
-import { os, requireUser } from "../orpc";
-import { postVisibleTo } from "../post/post-utils";
+import { os, requireUser } from "../orpc.ts";
+import { postVisibleTo } from "../post/post-utils.ts";
 
 const graphemes = new Intl.Segmenter();
 

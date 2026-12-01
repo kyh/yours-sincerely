@@ -2,9 +2,9 @@ import { resolveDisplayName } from "@repo/contract/user/user-display";
 import { user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
-import type { ORPCContext } from "../orpc";
-import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit";
-import { setSession } from "./session";
+import type { ORPCContext } from "../orpc.ts";
+import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
+import { setSession } from "./session.ts";
 
 export const createUserIfNotExists = async (context: ORPCContext, displayName?: string) => {
   let userId = context.user?.id;

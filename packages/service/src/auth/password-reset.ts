@@ -3,14 +3,14 @@ import { token as tokenTable } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 import { and, eq, isNull, lt } from "drizzle-orm";
 
-import { findUserByEmail } from "./email-identity";
-import type { SendResetEmail } from "./password-reset-core";
+import { findUserByEmail } from "./email-identity.ts";
+import type { SendResetEmail } from "./password-reset-core.ts";
 import {
   buildResetUrl,
   createResetToken,
   hashResetToken,
   RESET_TOKEN_EXPIRY_HOURS,
-} from "./password-reset-core";
+} from "./password-reset-core.ts";
 
 /**
  * A reset link must be single-use, and issuing a new one must burn the old

@@ -1,4 +1,4 @@
-import type { ORPCContext } from "../orpc";
+import type { ORPCContext } from "../orpc.ts";
 import { and, desc, eq, sql } from "@repo/db";
 import { feed, notification, post } from "@repo/db/drizzle-schema";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
@@ -8,13 +8,13 @@ import type { NewCommentNotificationData } from "@repo/contract/notification/not
 import { SITE } from "@repo/contract/site/site";
 import { ORPCError } from "@orpc/server";
 
-import { afterResponse } from "../after-response";
-import { createUserIfNotExists } from "../auth/auth-utils";
-import { os, requireUser } from "../orpc";
-import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error";
-import { sendPushToUser } from "../push/expo-push";
-import { convertDbPostToFeedPost } from "./post-schema";
-import { getPostHistoryFloor, notBlockedBy, postVisibleTo } from "./post-utils";
+import { afterResponse } from "../after-response.ts";
+import { createUserIfNotExists } from "../auth/auth-utils.ts";
+import { os, requireUser } from "../orpc.ts";
+import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
+import { sendPushToUser } from "../push/expo-push.ts";
+import { convertDbPostToFeedPost } from "./post-schema.ts";
+import { getPostHistoryFloor, notBlockedBy, postVisibleTo } from "./post-utils.ts";
 
 const findMyLikes = async (context: ORPCContext, postIds: string[]) => {
   const viewerId = context.user?.id;
