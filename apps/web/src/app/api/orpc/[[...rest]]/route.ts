@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server.js";
+import type { NextRequest } from "next/server";
 import { appRouter, createORPCContext } from "@repo/service";
 import { COMMON_ERROR_STATUS_MAP, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
