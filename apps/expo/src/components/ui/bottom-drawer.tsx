@@ -11,7 +11,12 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import type { HostInstance } from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import {
   Extrapolation,
   interpolate,
@@ -24,7 +29,6 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Text } from "#/components/ui/text.tsx";
 import { AnimatedView } from "#/lib/css-interop.ts";
-import { panGesture } from "#/lib/gesture.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 /** Bottom sheet used where the web app opens a Drawer
@@ -49,13 +53,13 @@ const DISMISS_DISTANCE_RATIO = 0.4;
 const DISMISS_VELOCITY = 800;
 const HANDLE_HIT_SLOP = { bottom: 16, left: 48, right: 48, top: 8 };
 
-const DrawerBackdropContext = createContext<RefObject<View | null> | undefined>(undefined);
+const DrawerBackdropContext = createContext<RefObject<HostInstance | null> | undefined>(undefined);
 
 export const useDrawerBackdrop = () => useContext(DrawerBackdropContext);
 
 /** Android blur needs an explicit target beneath the separate Modal view tree. */
 export const DrawerBackdropProvider = ({ children }: { children: ReactNode }) => {
-  const target = useRef<View | null>(null);
+  const target = useRef<HostInstance | null>(null);
 
   return (
     <DrawerBackdropContext value={target}>
@@ -149,19 +153,14 @@ export const BottomDrawer = ({ open, onClose, onExitComplete, children }: Bottom
     }
   }, [open, reduceMotionEnabled, sheetHeight, translateY, windowHeight]);
 
-  const pan = panGesture()
-    .enabled(open)
-    .activeOffsetY([-10, 10])
-    .onStart((event) => {
+  const pan = usePanGesture({
+    activeOffsetY: [-10, 10],
+    enabled: open,
+    onActivate: (event) => {
       "worklet";
       dragStartY.set(translateY.get() - event.translationY);
-    })
-    .onChange((event) => {
-      "worklet";
-      const offset = dragStartY.get() + event.translationY;
-      translateY.set(offset < 0 ? -Math.sqrt(-offset) : offset);
-    })
-    .onEnd((event) => {
+    },
+    onDeactivate: (event) => {
       "worklet";
       const dismissDistance = sheetHeight.get() * DISMISS_DISTANCE_RATIO;
 
@@ -170,7 +169,13 @@ export const BottomDrawer = ({ open, onClose, onExitComplete, children }: Bottom
       } else {
         translateY.set(reduceMotionEnabled ? 0 : withSpring(0, SETTLE_SPRING));
       }
-    });
+    },
+    onUpdate: (event) => {
+      "worklet";
+      const offset = dragStartY.get() + event.translationY;
+      translateY.set(offset < 0 ? -Math.sqrt(-offset) : offset);
+    },
+  });
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.get() }],

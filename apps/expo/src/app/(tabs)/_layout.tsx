@@ -5,6 +5,8 @@ import { Tabs } from "expo-router/js-tabs";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
+export const unstable_settings = { initialRouteName: "index" };
+
 const hideTabBar = () => null;
 
 const TabLayout = () => {
@@ -20,7 +22,6 @@ const TabLayout = () => {
       }}
     >
       <Tabs
-        initialRouteName="index"
         backBehavior="history"
         tabBar={hideTabBar}
         screenOptions={{
@@ -41,7 +42,10 @@ const TabLayout = () => {
           }),
           transitionSpec: {
             animation: "timing",
-            config: { duration: reduceMotion ? 0 : 240, easing: Easing.out(Easing.cubic) },
+            config: {
+              duration: reduceMotion ? 0 : 240,
+              easing: Easing.out((t) => Easing.cubic(t)),
+            },
           },
         }}
       >

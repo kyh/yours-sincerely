@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ImageProps } from "expo-image";
 import { ANONYMOUS_DISPLAY_NAME, getLegacyAvatarIndex } from "@repo/contract/user/user-display";
 
 import avatar0 from "../../assets/avatars/0.svg";
@@ -22,7 +22,7 @@ import avatar17 from "../../assets/avatars/17.svg";
 import avatar18 from "../../assets/avatars/18.svg";
 import avatar19 from "../../assets/avatars/19.svg";
 
-const avatarSources: ImageSourcePropType[] = [
+const avatarSources: NonNullable<ImageProps["source"]>[] = [
   avatar0,
   avatar1,
   avatar2,

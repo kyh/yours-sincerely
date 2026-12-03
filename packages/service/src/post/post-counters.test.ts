@@ -15,7 +15,11 @@ after(async () => {
 });
 
 const assertNoDrift = async (label: string) => {
-  const rows = await db.execute(sql`
+  const rows = await db.execute<{
+    comment_drift: string;
+    flag_drift: string;
+    like_drift: string;
+  }>(sql`
     SELECT
       (SELECT COUNT(*) FROM "Post" p
         WHERE p."likeCount" <> (SELECT COUNT(*) FROM "Like" l WHERE l."postId" = p."id")) AS like_drift,

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Modal, Pressable, useWindowDimensions, View } from "react-native";
+import type { HostInstance } from "react-native";
 import { getExpiryProgress } from "@repo/contract/post/post-content";
 import { formatDistance } from "date-fns";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -94,7 +95,7 @@ const ExpiryTooltip = ({
 };
 
 export const TimerButton = ({ post }: Props) => {
-  const button = useRef<View>(null);
+  const button = useRef<HostInstance>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const [now, setNow] = useState(() => new Date());
   const { percentage, end, isExpired } = getExpiryProgress(post.createdAt, now);

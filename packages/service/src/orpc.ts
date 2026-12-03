@@ -53,12 +53,12 @@ const base = builder.$context<ORPCContext>();
  *
  * @see https://orpc.dev/docs/contract/implementation
  */
-export const requireUser = base.middleware(({ context, next }) => {
+export const requireUser = base.middleware(async ({ context, next }) => {
   if (!context.user) {
     throw new ORPCError("UNAUTHORIZED");
   }
 
-  return next({
+  return await next({
     context: {
       user: context.user,
     },
