@@ -23,7 +23,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import type { SignInWithPasswordInput } from "@repo/contract/auth/auth-schema";
-import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
+import { afterSessionChanged } from "#/lib/query-policies.ts";
 import { orpc } from "#/orpc/browser.ts";
 
 interface AuthFormProps {
@@ -40,7 +40,7 @@ export const AuthForm = ({ className, type, nextPath }: AuthFormProps) => {
   const queryClient = useQueryClient();
 
   const enterApp = async () => {
-    await resetAfterSessionChanged(queryClient);
+    await afterSessionChanged(queryClient);
     router.replace(nextPath);
   };
 
@@ -217,7 +217,7 @@ export const SetPasswordForm = ({ token }: { token: string }) => {
     orpc.auth.setPassword.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
-        await resetAfterSessionChanged(queryClient);
+        await afterSessionChanged(queryClient);
         toast.success("Password set successfully!");
         router.push("/");
       },

@@ -470,9 +470,6 @@ importers:
       '@kyh/tsconfig':
         specifier: 'catalog:'
         version: 1.4.0(typescript@6.0.3)
-      '@orpc/contract':
-        specifier: 'catalog:'
-        version: 2.0.0-beta.54
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5

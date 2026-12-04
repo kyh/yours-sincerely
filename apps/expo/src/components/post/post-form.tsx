@@ -16,7 +16,7 @@ import { useBalloons } from "#/components/animations/balloons.tsx";
 import { orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { clearPostDraft, getPostDraft, setPostDraft } from "./post-draft";
-import { refreshAfterPostCreated } from "#/lib/query-policies.ts";
+import { afterPostCreated } from "#/lib/query-policies.ts";
 import { useSeededState } from "#/lib/use-seeded-state.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { cn } from "cn";
@@ -81,7 +81,7 @@ export const PostForm = ({
         setContent("");
         setError(null);
         setExpiry(addDays(new Date(), POST_EXPIRY_DAYS));
-        void ignoreRejection(refreshAfterPostCreated());
+        void ignoreRejection(afterPostCreated());
         onSuccess?.();
         void ignoreRejection(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
         setTimeout(() => {

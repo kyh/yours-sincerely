@@ -9,7 +9,7 @@ import { Button } from "#/components/ui/button.tsx";
 import { FormField } from "#/components/auth/form-field.tsx";
 import { useReleasePushIdentity } from "#/components/notifications/push-notification-registration.tsx";
 import { orpc } from "#/lib/api.tsx";
-import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
+import { afterSessionChanged } from "#/lib/query-policies.ts";
 import { isTabHref, useTabNavigation } from "#/lib/use-tab-navigation.ts";
 import { useValidatedForm } from "./use-validated-form";
 
@@ -45,7 +45,7 @@ export const AuthForm = ({ type, next = "/" }: Props) => {
       await releasePushIdentity();
     }
 
-    await resetAfterSessionChanged();
+    await afterSessionChanged();
 
     if (next !== pathname) {
       if (isTabHref(next)) {

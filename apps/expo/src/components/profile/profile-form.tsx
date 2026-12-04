@@ -10,7 +10,7 @@ import { ProfileAvatar } from "#/components/profile-avatar.tsx";
 import { Text } from "#/components/ui/text.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { orpc } from "#/lib/api.tsx";
-import { refreshProfileData, refreshWorkspaceIdentity } from "#/lib/query-policies.ts";
+import { afterProfileUpdated } from "#/lib/query-policies.ts";
 import { useSeededState } from "#/lib/use-seeded-state.ts";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
@@ -40,8 +40,7 @@ export const ProfileForm = ({ userId, readonly = false }: Props) => {
       },
       onSuccess: () => {
         toast.success("Profile successfully updated");
-        void ignoreRejection(refreshProfileData());
-        void ignoreRejection(refreshWorkspaceIdentity());
+        void ignoreRejection(afterProfileUpdated());
       },
     }),
   );

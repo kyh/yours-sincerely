@@ -19,11 +19,7 @@ import { useReleasePushIdentity } from "#/components/notifications/push-notifica
 import { retireLegacySessionMigration } from "#/lib/legacy-session-migration.ts";
 import { deleteSessionCookie } from "#/lib/session-store.ts";
 import { orpc } from "#/lib/api.tsx";
-import {
-  refreshProfileData,
-  refreshWorkspaceIdentity,
-  resetAfterSessionChanged,
-} from "#/lib/query-policies.ts";
+import { afterProfileUpdated, afterSessionChanged } from "#/lib/query-policies.ts";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { useSeededState } from "#/lib/use-seeded-state.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
@@ -58,8 +54,7 @@ const SettingsScreen = () => {
       onError: () => toast.error("Could not update Settings. Please try again."),
       onSuccess: () => {
         toast.success("Settings successfully updated");
-        void ignoreRejection(refreshProfileData());
-        void ignoreRejection(refreshWorkspaceIdentity());
+        void ignoreRejection(afterProfileUpdated());
       },
     }),
   );
@@ -74,7 +69,7 @@ const SettingsScreen = () => {
   const endLocalSession = async () => {
     await retireLegacySessionMigration();
     await deleteSessionCookie();
-    await resetAfterSessionChanged();
+    await afterSessionChanged();
     navigateToTab("/");
   };
 

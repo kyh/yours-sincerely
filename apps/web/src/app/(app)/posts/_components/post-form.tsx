@@ -28,7 +28,7 @@ import { useForm } from "react-hook-form";
 
 import type { CreatePostInput } from "@repo/contract/post/post-schema";
 import { balloons } from "#/components/animations/balloons.tsx";
-import { refreshAfterPostCreated } from "#/lib/query-policies.ts";
+import { afterPostCreated } from "#/lib/query-policies.ts";
 import { useIdentityScope } from "./use-identity-scope.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
@@ -38,7 +38,7 @@ const letterFieldClass =
   "textarea-grow in-data-[slot=drawer-popup]:max-h-[60dvh] in-data-[slot=drawer-popup]:min-h-[25dvh] in-data-[slot=drawer-popup]:overflow-y-auto";
 
 const refreshQuietly = async (queryClient: QueryClient) => {
-  await refreshAfterPostCreated(queryClient).catch(() => null);
+  await afterPostCreated(queryClient).catch(() => null);
 };
 
 interface PostFormProps {

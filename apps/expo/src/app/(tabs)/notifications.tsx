@@ -20,7 +20,7 @@ import { PushNotificationRegistration } from "#/components/notifications/push-no
 import { orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { resolveNotificationTarget } from "#/components/notifications/notification-target.ts";
-import { refreshNotifications } from "#/lib/query-policies.ts";
+import { afterNotificationsChanged } from "#/lib/query-policies.ts";
 import { useInfiniteList } from "#/lib/use-infinite-list.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
@@ -91,7 +91,7 @@ const NotificationFeed = () => {
     orpc.notification.markRead.mutationOptions({
       onError: () => toast.error("Could not mark this notification as read. Please try again."),
       onSuccess: () => {
-        void ignoreRejection(refreshNotifications());
+        void ignoreRejection(afterNotificationsChanged());
       },
     }),
   );
@@ -186,7 +186,7 @@ const NotificationsScreen = () => {
   useFocusEffect(
     useCallback(() => {
       if (focusedBefore.current) {
-        void ignoreRejection(refreshNotifications());
+        void ignoreRejection(afterNotificationsChanged());
       }
 
       focusedBefore.current = true;

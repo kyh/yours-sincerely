@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { LIKE_BURST_COLOR_PAIRS } from "@repo/contract/like/like-burst";
 import { createLikeMutationHandlers } from "@repo/contract/like/like-cache";
-import { ORPCError } from "@orpc/client";
-import type { InfiniteData } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -22,16 +20,12 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { toast } from "sonner-native";
 
-import type { FeedPost, RouterOutputs } from "#/lib/api.tsx";
+import type { FeedPost } from "#/lib/api.tsx";
 import { AnimatedNumber } from "#/components/ui/animated-number.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { queryClient, orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
-import {
-  markPostContentStale,
-  refreshPostContent,
-  refreshWorkspaceIdentityIfAnonymous,
-} from "#/lib/query-policies.ts";
+import { afterLikeSettled, afterPostGone } from "#/lib/query-policies.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
 const AnimatedCircle = createAnimatedComponent(Circle);
@@ -231,56 +225,27 @@ interface Props {
   post: FeedPost;
 }
 
-type FeedQueryData = InfiniteData<RouterOutputs["post"]["getFeed"]>;
-
-type PostQueryData = RouterOutputs["post"]["getPost"];
-
-const FEED_FILTER = { queryKey: orpc.post.getFeed.key({ type: "infinite" }) };
-const POST_FILTER = { queryKey: orpc.post.getPost.key() };
-
-const likeMutationHandlers = (postId: string, liked: boolean) => {
-  const handlers = createLikeMutationHandlers<FeedQueryData, PostQueryData>(
-    {
-      cancel: async () => {
-        await Promise.all([
-          queryClient.cancelQueries(FEED_FILTER),
-          queryClient.cancelQueries(POST_FILTER),
-        ]);
-      },
-      readFeeds: () => queryClient.getQueriesData<FeedQueryData>(FEED_FILTER),
-      readPosts: () => queryClient.getQueriesData<PostQueryData>(POST_FILTER),
-      refresh: () => {
-        void ignoreRejection(markPostContentStale());
-        void ignoreRejection(refreshWorkspaceIdentityIfAnonymous());
-      },
-      writeFeed: (queryKey, data) => {
-        queryClient.setQueryData(queryKey, data);
-      },
-      writePost: (queryKey, data) => {
-        queryClient.setQueryData(queryKey, data);
-      },
-    },
-    postId,
+const likeMutationHandlers = (postId: string, liked: boolean) =>
+  createLikeMutationHandlers({
+    feedKey: orpc.post.getFeed.key({ type: "infinite" }),
     liked,
-  );
-
-  return {
-    ...handlers,
-    onError: (...args: Parameters<typeof handlers.onError>) => {
-      handlers.onError(...args);
-      const [error] = args;
-
-      if (error instanceof ORPCError && error.code === "NOT_FOUND") {
+    onFailed: (reason) => {
+      if (reason === "gone") {
         toast.error("This letter has been deleted.");
-        void ignoreRejection(refreshPostContent());
+        void ignoreRejection(afterPostGone());
 
         return;
       }
 
       toast.error("Could not update this like. Please try again.");
     },
-  };
-};
+    onSettled: () => {
+      void ignoreRejection(afterLikeSettled());
+    },
+    postId,
+    postKey: orpc.post.getPost.key(),
+    queryClient,
+  });
 
 export const LikeButton = ({ post }: Props) => {
   const colors = useThemeColors();

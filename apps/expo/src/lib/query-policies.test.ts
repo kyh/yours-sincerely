@@ -43,7 +43,7 @@ it("updates retained tab observers and drops inactive account data on account ch
     imports.deregister();
   });
   t.mock.module("./api", { exports: { orpc, queryClient } });
-  const { resetAfterSessionChanged } = await import("./query-policies.ts");
+  const { afterSessionChanged } = await import("./query-policies.ts");
 
   const workspaceKey = orpc.auth.workspace.key();
   const feedKey = orpc.post.getFeed.key();
@@ -125,7 +125,7 @@ it("updates retained tab observers and drops inactive account data on account ch
       }).subscribe(() => {}),
     ];
 
-    const changed = resetAfterSessionChanged();
+    const changed = afterSessionChanged();
 
     assert.equal(workspace.getCurrentResult().data, undefined);
     assert.equal(feed.getCurrentResult().data, undefined);

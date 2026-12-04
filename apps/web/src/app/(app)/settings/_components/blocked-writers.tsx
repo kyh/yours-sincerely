@@ -8,7 +8,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 
 import { ProfileAvatar } from "#/components/profile-avatar.tsx";
 import { getAvatarUrl } from "#/lib/avatars.ts";
-import { refreshBlocks } from "#/lib/query-policies.ts";
+import { afterBlocksChanged } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
 
@@ -23,7 +23,7 @@ const BlockedList = () => {
     orpc.block.deleteBlock.mutationOptions({
       onError: () => toast.error("Could not unblock this writer. Please try again."),
       onSuccess: async () => {
-        await refreshBlocks(queryClient);
+        await afterBlocksChanged(queryClient);
         toast.success("You will see content from this writer again");
       },
     }),

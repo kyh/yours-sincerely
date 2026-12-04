@@ -6,7 +6,7 @@ import {
   signInWithPasswordInput,
   signUpInput,
 } from "./auth-schema.ts";
-import { protectedBase, publicBase } from "../base.ts";
+import { publicBase, signInBase, signOutBase } from "../base.ts";
 
 /** What a client is told about its own account. `role` and `sessionEpoch` live
     on the server's session user and never reach the wire. */
@@ -22,11 +22,11 @@ export const authContract = {
   requestPasswordReset: publicBase
     .input(requestPasswordResetInput)
     .output(type<{ success: boolean }>()),
-  setPassword: publicBase.input(setPasswordInput).output(type<{ success: boolean }>()),
-  signInWithPassword: publicBase.input(signInWithPasswordInput).output(type<{ user: Viewer }>()),
-  signOut: protectedBase.output(type<{ user: null }>()),
-  signOutEverywhere: protectedBase.output(type<{ user: null }>()),
-  signUp: publicBase.input(signUpInput).output(type<{ user: Viewer }>()),
+  setPassword: signInBase.input(setPasswordInput).output(type<{ success: boolean }>()),
+  signInWithPassword: signInBase.input(signInWithPasswordInput).output(type<{ user: Viewer }>()),
+  signOut: signOutBase.output(type<{ user: null }>()),
+  signOutEverywhere: signOutBase.output(type<{ user: null }>()),
+  signUp: signInBase.input(signUpInput).output(type<{ user: Viewer }>()),
   workspace: publicBase.output(
     type<{
       /** Lets a device unregister its push token after sign-out; see

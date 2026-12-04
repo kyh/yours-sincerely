@@ -28,7 +28,7 @@ export const contract = {
   user: userContract,
 };
 
-export type Contract = typeof contract;
+type Contract = typeof contract;
 
 export type ContractClient = RouterContractClient<Contract>;
 

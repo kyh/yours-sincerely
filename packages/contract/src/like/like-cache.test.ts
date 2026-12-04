@@ -10,7 +10,7 @@ import {
   settleLike,
   settlePostDetail,
 } from "./like-cache.ts";
-import type { CacheEntries, FeedPages, PostDetail } from "./like-cache.ts";
+import type { FeedPages, LikeQueryClient, PostDetail } from "./like-cache.ts";
 
 const post = (id: string, likeCount = 0, isLiked = false) => ({ id, isLiked, likeCount });
 
@@ -120,53 +120,64 @@ const createCacheHarness = () => {
 
   const postKey: readonly unknown[] = ["post", "getPost", { input: { postId: "a" } }];
 
-  const feeds = new Map<string, FeedPages | undefined>([
-    [JSON.stringify(feedKey), feed()],
-    [JSON.stringify(emptyFeedKey), undefined],
+  const entries = new Map<string, [readonly unknown[], unknown]>([
+    [JSON.stringify(feedKey), [feedKey, feed()]],
+    [JSON.stringify(emptyFeedKey), [emptyFeedKey, undefined]],
+    [JSON.stringify(postKey), [postKey, detail()]],
   ]);
 
-  const posts = new Map<string, PostDetail | undefined>([[JSON.stringify(postKey), detail()]]);
+  const read = (queryKey: readonly unknown[]) => entries.get(JSON.stringify(queryKey))?.[1];
   let cancelCount = 0;
-  let refreshCount = 0;
+  let settledCount = 0;
+  const failures: string[] = [];
+
+  const queryClient: LikeQueryClient = {
+    cancelQueries: async () => {
+      cancelCount += 1;
+
+      await Promise.resolve();
+    },
+    getQueriesData: ({ queryKey: prefix }) =>
+      [...entries.values()].filter(([queryKey]) =>
+        prefix.every((part, index) => part === queryKey[index]),
+      ),
+    setQueryData: (queryKey, data) => {
+      entries.set(JSON.stringify(queryKey), [queryKey, data]);
+    },
+  };
+
+  const handlers = (postId: string, liked: boolean) =>
+    createLikeMutationHandlers({
+      feedKey: ["post", "getFeed"],
+      liked,
+      onFailed: (reason) => {
+        failures.push(reason);
+      },
+      onSettled: () => {
+        settledCount += 1;
+      },
+      postId,
+      postKey: ["post", "getPost"],
+      queryClient,
+    });
 
   return {
-    cache: {
-      cancel: async () => {
-        cancelCount += 1;
-
-        await Promise.resolve();
-      },
-      readFeeds: () =>
-        [feedKey, emptyFeedKey].map((key) => [
-          key,
-          feeds.get(JSON.stringify(key)),
-        ]) satisfies CacheEntries<FeedPages>,
-      readPosts: () =>
-        [[postKey, posts.get(JSON.stringify(postKey))]] satisfies CacheEntries<PostDetail>,
-      refresh: () => {
-        refreshCount += 1;
-      },
-      writeFeed: (queryKey: readonly unknown[], data: FeedPages | undefined) => {
-        feeds.set(JSON.stringify(queryKey), data);
-      },
-      writePost: (queryKey: readonly unknown[], data: PostDetail | undefined) => {
-        posts.set(JSON.stringify(queryKey), data);
-      },
-    },
     get cancelCount() {
       return cancelCount;
     },
     emptyFeedKey,
+    failures,
     get feed() {
-      return feeds.get(JSON.stringify(feedKey));
+      return read(feedKey);
     },
     feedKey,
+    handlers,
     get post() {
-      return posts.get(JSON.stringify(postKey));
+      return read(postKey);
     },
     postKey,
-    get refreshCount() {
-      return refreshCount;
+    get settledCount() {
+      return settledCount;
     },
   };
 };
@@ -174,11 +185,11 @@ const createCacheHarness = () => {
 describe("createLikeMutationHandlers", () => {
   it("cancels in-flight fetches, patches feed and detail, and returns a snapshot", async () => {
     const harness = createCacheHarness();
-    const handlers = createLikeMutationHandlers(harness.cache, "a", true);
+    const handlers = harness.handlers("a", true);
 
     const snapshot = await handlers.onMutate();
 
-    assert.equal(harness.cancelCount, 1);
+    assert.equal(harness.cancelCount, 2, "the feed and the detail queries");
     assert.deepEqual(snapshot, {
       feeds: [
         [harness.feedKey, feed()],
@@ -192,7 +203,7 @@ describe("createLikeMutationHandlers", () => {
 
   it("restores the snapshot on error and refreshes once settled", async () => {
     const harness = createCacheHarness();
-    const handlers = createLikeMutationHandlers(harness.cache, "b", false);
+    const handlers = harness.handlers("b", false);
 
     const snapshot = await handlers.onMutate();
     assert.deepEqual(harness.feed, patchFeedPages(feed(), "b", false));
@@ -201,25 +212,26 @@ describe("createLikeMutationHandlers", () => {
     assert.deepEqual(harness.feed, feed());
     assert.deepEqual(harness.post, detail());
 
+    assert.deepEqual(harness.failures, ["failed"]);
     handlers.onSettled();
-    assert.equal(harness.refreshCount, 1);
+    assert.equal(harness.settledCount, 1);
   });
 
   it("writes the server's numbers over the optimistic patch on success", async () => {
     const harness = createCacheHarness();
-    const handlers = createLikeMutationHandlers(harness.cache, "a", true);
+    const handlers = harness.handlers("a", true);
 
     await handlers.onMutate();
     handlers.onSuccess({ post: post("a", 10, true) });
 
     assert.deepEqual(harness.feed, settleFeedPages(feed(), post("a", 10, true)));
     assert.deepEqual(harness.post, settlePostDetail(detail(), post("a", 10, true)));
-    assert.equal(harness.refreshCount, 0);
+    assert.equal(harness.settledCount, 0);
   });
 
   it("keeps the optimistic state when the server answers without the post", async () => {
     const harness = createCacheHarness();
-    const handlers = createLikeMutationHandlers(harness.cache, "a", true);
+    const handlers = harness.handlers("a", true);
 
     await handlers.onMutate();
     handlers.onSuccess({});
@@ -227,13 +239,13 @@ describe("createLikeMutationHandlers", () => {
 
     assert.deepEqual(harness.feed, patchFeedPages(feed(), "a", true));
     assert.deepEqual(harness.post, patchPostDetail(detail(), "a", true));
-    assert.equal(harness.refreshCount, 1);
+    assert.equal(harness.settledCount, 1);
   });
 
   it("rolls back only its own post when another like settled in between", async () => {
     const harness = createCacheHarness();
-    const likeA = createLikeMutationHandlers(harness.cache, "a", true);
-    const likeC = createLikeMutationHandlers(harness.cache, "c", true);
+    const likeA = harness.handlers("a", true);
+    const likeC = harness.handlers("c", true);
 
     const snapshotA = await likeA.onMutate();
     await likeC.onMutate();
@@ -244,9 +256,24 @@ describe("createLikeMutationHandlers", () => {
     assert.deepEqual(harness.post, settlePostDetail(detail(), post("c", 5, true)));
   });
 
-  it("does nothing on error without a snapshot", () => {
+  it("reports a deleted letter as gone", async () => {
     const harness = createCacheHarness();
-    const handlers = createLikeMutationHandlers(harness.cache, "a", true);
+    const handlers = harness.handlers("a", true);
+    const snapshot = await handlers.onMutate();
+
+    handlers.onError(
+      Object.assign(new Error("Post not found"), { code: "NOT_FOUND" }),
+      { postId: "a" },
+      snapshot,
+    );
+
+    assert.deepEqual(harness.failures, ["gone"]);
+    assert.deepEqual(harness.feed, feed());
+  });
+
+  it("does nothing to the cache on error without a snapshot", () => {
+    const harness = createCacheHarness();
+    const handlers = harness.handlers("a", true);
     handlers.onError(new Error("offline"), { postId: "a" }, undefined);
     assert.deepEqual(harness.feed, feed());
   });
