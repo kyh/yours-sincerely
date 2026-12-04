@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, useNativeGesture, usePanGesture } from "react-native-gesture-handler";
 import {
   interpolate,
   Extrapolation,
@@ -14,7 +14,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Button } from "#/components/ui/button.tsx";
 import { PAPER_SHADOW } from "#/components/ui/card.tsx";
 import { AnimatedView } from "#/lib/css-interop.ts";
-import { nativeGesture, panGesture } from "#/lib/gesture.ts";
 import { clamp01, easeIn, mix, progress, wrap } from "./motion";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { KeyboardShortcutsView } from "../../../modules/keyboard-shortcuts/src/keyboard-shortcuts-view";
@@ -89,25 +88,20 @@ const Card = ({
     animatedScale.set(reduceMotionEnabled ? scale : withSpring(scale, STACK_SPRING));
   }, [opacity, scale, reduceMotionEnabled, animatedOpacity, animatedScale]);
 
-  const scrollGesture = nativeGesture();
+  const scrollGesture = useNativeGesture();
 
-  const pan = panGesture()
-    .enabled(isCurrent)
-    .activeOffsetX([-10, 10])
-    .failOffsetY([-10, 10])
-    .simultaneousWithExternalGesture(scrollGesture)
-    .onStart(() => {
+  const pan = usePanGesture({
+    activeOffsetX: [-10, 10],
+    enabled: isCurrent,
+    failOffsetY: [-10, 10],
+    onActivate: () => {
       "worklet";
       pressed.set(reduceMotionEnabled ? 1 : withSpring(0.98, STACK_SPRING));
-    })
-    .onChange((event) => {
-      "worklet";
-      x.set(event.translationX);
-    })
-    .onEnd((event, success) => {
+    },
+    onDeactivate: (event) => {
       "worklet";
 
-      if (!success) {
+      if (event.canceled) {
         return;
       }
 
@@ -120,15 +114,21 @@ const Card = ({
       } else {
         x.set(reduceMotionEnabled ? 0 : withSpring(0, SNAP_BACK_SPRING));
       }
-    })
-    .onFinalize((_event, success) => {
+    },
+    onFinalize: (event) => {
       "worklet";
       pressed.set(reduceMotionEnabled ? 1 : withSpring(1, STACK_SPRING));
 
-      if (!success) {
+      if (event.canceled) {
         x.set(reduceMotionEnabled ? 0 : withSpring(0, SNAP_BACK_SPRING));
       }
-    });
+    },
+    onUpdate: (event) => {
+      "worklet";
+      x.set(event.translationX);
+    },
+    simultaneousWith: scrollGesture,
+  });
 
   const animatedStyle = useAnimatedStyle(() => {
     const rotate = reduceMotionEnabled

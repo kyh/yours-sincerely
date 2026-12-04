@@ -1,6 +1,6 @@
 declare module "*.svg" {
-  import type { ImageSourcePropType } from "react-native";
+  import type { ImageProps } from "expo-image";
 
-  const source: ImageSourcePropType;
+  const source: NonNullable<ImageProps["source"]>;
   export default source;
 }

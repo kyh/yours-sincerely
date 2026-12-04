@@ -31,14 +31,14 @@
   "dependencies": {
     "@repo/contract": "workspace:*",
     "drizzle-orm": "catalog:",
-    "postgres": "^3.4.9"
+    "postgres": "^4.2.0"
   },
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
     "@types/node": "catalog:",
     "dotenv-cli": "catalog:",
-    "drizzle-kit": "1.0.0-rc.4",
-    "supabase": "^2.122.1",
+    "drizzle-kit": "1.0.0-rc.6",
+    "supabase": "^3.5.0",
     "typescript": "catalog:",
     "zod": "catalog:"
   }

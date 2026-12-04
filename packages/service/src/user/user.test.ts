@@ -64,7 +64,7 @@ test(
         await reader.like.createLike({ postId: fixture.replyId });
       });
 
-      const [truth] = await db.execute(sql`
+      const [truth] = await db.execute<{ total: string }>(sql`
       SELECT
         (SELECT COALESCE(SUM(COALESCE(p."baseLikeCount", 0)), 0) FROM "Post" p
           WHERE p."userId" = ${fixture.authorId})

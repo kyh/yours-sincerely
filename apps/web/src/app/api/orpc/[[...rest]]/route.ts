@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { appRouter, createORPCContext } from "@repo/service";
-import { COMMON_ERROR_STATUS_MAP, ORPCError } from "@orpc/server";
+import { COMMON_ERROR_STATUSES, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ipAddress } from "@vercel/functions";
 
@@ -44,7 +44,7 @@ const handleRequest = async (req: NextRequest) => {
 
     return Response.json(
       { json: failure.toJSON() },
-      { status: COMMON_ERROR_STATUS_MAP[failure.code] },
+      { status: COMMON_ERROR_STATUSES[failure.code] },
     );
   }
 };
