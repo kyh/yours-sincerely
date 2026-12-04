@@ -1,6 +1,6 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase, publicBase } from "../base.ts";
+import { protectedBase, publicBase, signOutBase } from "../base.ts";
 import { getUserInput, getUserStatsInput, updateUserInput } from "./user-schema.ts";
 
 interface PublicUser {
@@ -21,7 +21,7 @@ export interface UserStats {
 }
 
 export const userContract = {
-  deleteUser: protectedBase.output(type<{ user: null }>()),
+  deleteUser: signOutBase.output(type<{ user: null }>()),
   getUser: publicBase.input(getUserInput).output(type<{ user: PublicUser | undefined }>()),
   getUserStats: publicBase
     .input(getUserStatsInput)

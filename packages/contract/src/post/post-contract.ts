@@ -1,6 +1,6 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase, publicBase } from "../base.ts";
+import { mintingBase, protectedBase, publicBase } from "../base.ts";
 import type { FeedCursor } from "./post-schema.ts";
 import {
   createPostInput,
@@ -58,7 +58,7 @@ interface CreatedPost {
     each handler's return and pass through untouched at runtime, so declaring
     them adds no validation, no stripping and no cost to the wire. */
 export const postContract = {
-  createPost: publicBase.input(createPostInput).output(type<{ post: CreatedPost | undefined }>()),
+  createPost: mintingBase.input(createPostInput).output(type<{ post: CreatedPost | undefined }>()),
   deletePost: protectedBase
     .input(deletePostInput)
     .output(type<{ post: { id: string } | undefined }>()),

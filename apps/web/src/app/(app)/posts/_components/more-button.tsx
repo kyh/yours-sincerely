@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@repo/ui/components/alert-dialog";
+import { postMenuActions } from "@repo/contract/post/post-menu";
 import { reportPostMailto } from "@repo/contract/site/site";
 import {
   ResponsiveMenu,
@@ -24,11 +25,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BanIcon, FlagIcon, MoreVerticalIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 
 import type { FeedPost } from "@repo/contract";
-import {
-  refreshAfterPostDeleted,
-  refreshBlocks,
-  refreshPostContent,
-} from "#/lib/query-policies.ts";
+import { afterBlocksChanged, afterPostDeleted, afterPostFlagged } from "#/lib/query-policies.ts";
 import { useIdentityScope } from "./use-identity-scope.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
@@ -68,20 +65,20 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
         closeOverlay("delete");
         toast.success("You have deleted this post");
         onDeleted?.();
-        await refreshAfterPostDeleted(queryClient, postId);
+        await afterPostDeleted(queryClient, postId);
       },
     }),
   );
 
   const identityScope = useIdentityScope();
 
-  const createMutation = useMutation(
+  const flagMutation = useMutation(
     orpc.flag.createFlag.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: () => {
         closeOverlay("menu");
         toast.success("You have flagged this post, we will be reviewing it shortly");
-        void refreshPostContent(queryClient);
+        void afterPostFlagged(queryClient);
       },
       scope: identityScope,
     }),
@@ -93,65 +90,13 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
       onSuccess: () => {
         closeOverlay("block");
         toast.success("You have blocked this user");
-        void refreshBlocks(queryClient);
+        void afterBlocksChanged(queryClient);
       },
       scope: identityScope,
     }),
   );
 
-  const isPostOwner = post.userId === user?.id;
-
-  const blockingId = post.userId;
-  const blockerId = user?.id;
-
-  const handleSubmit = (action: "delete" | "flag" | "block") => {
-    if (!post.id) {
-      return;
-    }
-
-    switch (action) {
-      case "delete": {
-        deleteMutation.mutate({
-          postId: post.id,
-        });
-
-        return;
-      }
-
-      case "flag": {
-        if (!user) {
-          toast.error("You must be logged in to flag a post");
-
-          return;
-        }
-
-        createMutation.mutate({
-          postId: post.id,
-        });
-
-        return;
-      }
-
-      case "block": {
-        if (blockerId === undefined || blockerId === "" || !blockingId) {
-          toast.error("Invalid block");
-
-          return;
-        }
-
-        blockMutation.mutate({
-          blockingId,
-        });
-
-        return;
-      }
-
-      default: {
-        const exhaustive: never = action;
-        throw new Error(`Unknown action ${String(exhaustive)}`);
-      }
-    }
-  };
+  const actions = postMenuActions(post, user?.id);
 
   const confirmations = (
     <>
@@ -170,7 +115,7 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
               variant="destructive"
               loading={deleteMutation.isPending}
               onClick={() => {
-                handleSubmit("delete");
+                deleteMutation.mutate({ postId: post.id });
               }}
             >
               Delete Post
@@ -193,7 +138,7 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
               variant="destructive"
               loading={blockMutation.isPending}
               onClick={() => {
-                handleSubmit("block");
+                blockMutation.mutate({ blockingId: post.userId });
               }}
             >
               Block
@@ -223,7 +168,7 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
             <FlagIcon aria-hidden="true" className="size-4" />
             Report Post
           </ResponsiveMenuLinkItem>
-          {!!user && isPostOwner && (
+          {actions.includes("delete") && (
             <ResponsiveMenuItem
               onClick={() => {
                 setOverlay("delete");
@@ -233,27 +178,27 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
               Delete Post
             </ResponsiveMenuItem>
           )}
-          {!!user && !isPostOwner && (
-            <>
-              <ResponsiveMenuItem
-                closeOnClick={false}
-                loading={createMutation.isPending}
-                onClick={() => {
-                  handleSubmit("flag");
-                }}
-              >
-                <TriangleAlertIcon aria-hidden="true" className="size-4" />
-                Mark as inappropriate
-              </ResponsiveMenuItem>
-              <ResponsiveMenuItem
-                onClick={() => {
-                  setOverlay("block");
-                }}
-              >
-                <BanIcon aria-hidden="true" className="size-4" />
-                Stop seeing content from this user
-              </ResponsiveMenuItem>
-            </>
+          {actions.includes("flag") && (
+            <ResponsiveMenuItem
+              closeOnClick={false}
+              loading={flagMutation.isPending}
+              onClick={() => {
+                flagMutation.mutate({ postId: post.id });
+              }}
+            >
+              <TriangleAlertIcon aria-hidden="true" className="size-4" />
+              Mark as inappropriate
+            </ResponsiveMenuItem>
+          )}
+          {actions.includes("block") && (
+            <ResponsiveMenuItem
+              onClick={() => {
+                setOverlay("block");
+              }}
+            >
+              <BanIcon aria-hidden="true" className="size-4" />
+              Stop seeing content from this user
+            </ResponsiveMenuItem>
           )}
         </ResponsiveMenuContent>
       </ResponsiveMenu>

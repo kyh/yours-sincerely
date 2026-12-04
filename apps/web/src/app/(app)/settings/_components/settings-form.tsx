@@ -33,11 +33,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import type { UpdateUserInput } from "@repo/contract/user/user-schema";
-import {
-  refreshProfileData,
-  refreshWorkspaceIdentity,
-  resetAfterSessionChanged,
-} from "#/lib/query-policies.ts";
+import { afterProfileUpdated, afterSessionChanged } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
 
@@ -97,8 +93,7 @@ export const SettingsForm = () => {
 
   const updateUser = useMutation(
     orpc.user.updateUser.mutationOptions({
-      onSuccess: async () =>
-        await Promise.all([refreshProfileData(queryClient), refreshWorkspaceIdentity(queryClient)]),
+      onSuccess: async () => await afterProfileUpdated(queryClient),
     }),
   );
 
@@ -108,7 +103,7 @@ export const SettingsForm = () => {
     orpc.auth.signOut.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
-        await resetAfterSessionChanged(queryClient);
+        await afterSessionChanged(queryClient);
         router.replace("/");
         router.refresh();
       },

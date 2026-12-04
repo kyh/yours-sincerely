@@ -1,8 +1,8 @@
-/** Like bookkeeping for both clients' query caches, kept free of React and the
-    query client so the cache arithmetic is unit-testable. Each platform's
-    `like-button.tsx` binds it to its real feed/post-detail queries. Keys are
-    `readonly unknown[]`, which is TanStack's `QueryKey`, so this package needs
-    no TanStack dependency. */
+/** Like bookkeeping for both clients' query caches, kept free of React so the
+    cache arithmetic is unit-testable. Each platform's `like-button.tsx` hands
+    it its query client and the feed/post-detail key prefixes. Keys are
+    `readonly unknown[]`, which is TanStack's `QueryKey`, and `LikeQueryClient`
+    is structural, so this package needs no TanStack dependency. */
 
 export interface Likeable {
   id: string;
@@ -88,33 +88,53 @@ export const settleFeedPages = <T extends FeedPages>(data: T | undefined, settle
 export const settlePostDetail = <T extends PostDetail>(data: T | undefined, settled: Likeable) =>
   updatePostDetail(data, settled.id, (item) => settleLike(item, settled));
 
-export type CacheEntries<T> = [readonly unknown[], T | undefined][];
+type QueryKey = readonly unknown[];
 
-export interface LikeSnapshot<TFeed, TPost> {
-  feeds: CacheEntries<TFeed>;
-  posts: CacheEntries<TPost>;
+type CacheEntries = [QueryKey, unknown][];
+
+interface LikeSnapshot {
+  feeds: CacheEntries;
+  posts: CacheEntries;
 }
 
-/** The slice of the query client the handlers need; the button supplies the
-    real one, tests an in-memory map. */
-export interface LikeCache<TFeed extends FeedPages, TPost extends PostDetail> {
-  cancel: () => Promise<void>;
-  readFeeds: () => CacheEntries<TFeed>;
-  readPosts: () => CacheEntries<TPost>;
-  writeFeed: (queryKey: readonly unknown[], data: TFeed | undefined) => void;
-  writePost: (queryKey: readonly unknown[], data: TPost | undefined) => void;
+/** The slice of TanStack's `QueryClient` the handlers touch. The real client
+    satisfies it as it is; tests pass an in-memory map. */
+export interface LikeQueryClient {
+  cancelQueries: (filters: { queryKey: QueryKey }) => Promise<void>;
+  getQueriesData: (filters: { queryKey: QueryKey }) => CacheEntries;
+  setQueryData: (queryKey: QueryKey, data: FeedPages | PostDetail | undefined) => void;
+}
+
+interface LikeMutationOptions {
+  queryClient: LikeQueryClient;
+  /** Prefix of every cached feed (infinite) query. */
+  feedKey: QueryKey;
+  /** Prefix of every cached post-detail query. */
+  postKey: QueryKey;
+  postId: string;
+  liked: boolean;
   /** Fire and forget: whatever it returns, the mutation must not wait on it. */
-  refresh: () => void;
+  onSettled: () => void;
+  /** Called after the rollback. `gone` when the server answered NOT_FOUND:
+      the letter was deleted, and retrying cannot help. */
+  onFailed: (reason: "gone" | "failed") => void;
 }
 
-const likeableBefore = <TFeed extends FeedPages, TPost extends PostDetail>(
-  snapshot: LikeSnapshot<TFeed, TPost>,
-  postId: string,
-) =>
+const isFeedPages = (data: unknown): data is FeedPages =>
+  typeof data === "object" && data !== null && "pages" in data && Array.isArray(data.pages);
+
+const isPostDetail = (data: unknown): data is PostDetail =>
+  typeof data === "object" && data !== null && "post" in data && typeof data.post === "object";
+
+const isNotFound = (error: Error) => "code" in error && error.code === "NOT_FOUND";
+
+const likeableBefore = (snapshot: LikeSnapshot, postId: string) =>
   [
-    ...snapshot.feeds.flatMap(([, data]) => data?.pages.flatMap((page) => page.posts) ?? []),
+    ...snapshot.feeds.flatMap(([, data]) =>
+      isFeedPages(data) ? data.pages.flatMap((page) => page.posts) : [],
+    ),
     ...snapshot.posts.flatMap(([, data]) =>
-      data === undefined ? [] : [data.post, ...(data.post.comments ?? [])],
+      isPostDetail(data) ? [data.post, ...(data.post.comments ?? [])] : [],
     ),
   ].find((item) => item.id === postId);
 
@@ -122,52 +142,67 @@ const likeableBefore = <TFeed extends FeedPages, TPost extends PostDetail>(
     detail (so remounted rows and the detail screen agree), puts this post back
     on error, and writes the server's own numbers on success. Nothing here
     refetches: an active infinite query refetches every loaded page in series,
-    one round trip each, which is the cost this exists to avoid. */
-export const createLikeMutationHandlers = <TFeed extends FeedPages, TPost extends PostDetail>(
-  cache: LikeCache<TFeed, TPost>,
-  postId: string,
-  liked: boolean,
-) => {
-  const settle = (settled: Likeable) => {
-    for (const [queryKey, data] of cache.readFeeds()) {
-      cache.writeFeed(queryKey, settleFeedPages(data, settled));
+    one round trip each, which is the cost this exists to avoid. Spread the
+    result into `mutationOptions`. */
+export const createLikeMutationHandlers = ({
+  queryClient,
+  feedKey,
+  postKey,
+  postId,
+  liked,
+  onSettled,
+  onFailed,
+}: LikeMutationOptions) => {
+  const rewrite = (
+    patchFeed: (data: FeedPages) => FeedPages | undefined,
+    patchPost: (data: PostDetail) => PostDetail | undefined,
+  ) => {
+    const feeds = queryClient.getQueriesData({ queryKey: feedKey });
+    const posts = queryClient.getQueriesData({ queryKey: postKey });
+
+    for (const [queryKey, data] of feeds) {
+      if (isFeedPages(data)) {
+        queryClient.setQueryData(queryKey, patchFeed(data));
+      }
     }
 
-    for (const [queryKey, data] of cache.readPosts()) {
-      cache.writePost(queryKey, settlePostDetail(data, settled));
+    for (const [queryKey, data] of posts) {
+      if (isPostDetail(data)) {
+        queryClient.setQueryData(queryKey, patchPost(data));
+      }
     }
+
+    return { feeds, posts };
   };
 
+  const settle = (settled: Likeable) =>
+    rewrite(
+      (data) => settleFeedPages(data, settled),
+      (data) => settlePostDetail(data, settled),
+    );
+
   return {
-    onError: (
-      _error: Error,
-      _variables: { postId: string },
-      snapshot: LikeSnapshot<TFeed, TPost> | undefined,
-    ) => {
+    onError: (error: Error, _variables: { postId: string }, snapshot: LikeSnapshot | undefined) => {
       const previous = snapshot === undefined ? undefined : likeableBefore(snapshot, postId);
 
       if (previous !== undefined) {
         settle(previous);
       }
+
+      onFailed(isNotFound(error) ? "gone" : "failed");
     },
     onMutate: async () => {
-      await cache.cancel();
-      const feeds = cache.readFeeds();
-      const posts = cache.readPosts();
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: feedKey }),
+        queryClient.cancelQueries({ queryKey: postKey }),
+      ]);
 
-      for (const [queryKey, data] of feeds) {
-        cache.writeFeed(queryKey, patchFeedPages(data, postId, liked));
-      }
-
-      for (const [queryKey, data] of posts) {
-        cache.writePost(queryKey, patchPostDetail(data, postId, liked));
-      }
-
-      return { feeds, posts };
+      return rewrite(
+        (data) => patchFeedPages(data, postId, liked),
+        (data) => patchPostDetail(data, postId, liked),
+      );
     },
-    onSettled: () => {
-      cache.refresh();
-    },
+    onSettled,
     onSuccess: (result: { post?: Likeable }) => {
       if (result.post !== undefined) {
         settle(result.post);

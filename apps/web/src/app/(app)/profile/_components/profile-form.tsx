@@ -19,7 +19,7 @@ import { useForm } from "react-hook-form";
 
 import type { UpdateUserInput } from "@repo/contract/user/user-schema";
 import { getAvatarUrl } from "#/lib/avatars.ts";
-import { refreshProfileData, refreshWorkspaceIdentity } from "#/lib/query-policies.ts";
+import { afterProfileUpdated } from "#/lib/query-policies.ts";
 import { orpc } from "#/orpc/browser.ts";
 
 interface ProfileFormProps {
@@ -36,8 +36,7 @@ export const ProfileForm = ({ userId, readonly }: ProfileFormProps) => {
 
   const updateUser = useMutation(
     orpc.user.updateUser.mutationOptions({
-      onSuccess: async () =>
-        await Promise.all([refreshProfileData(queryClient), refreshWorkspaceIdentity(queryClient)]),
+      onSuccess: async () => await afterProfileUpdated(queryClient),
     }),
   );
 

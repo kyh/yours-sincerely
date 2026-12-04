@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Linking, Pressable, useWindowDimensions } from "react-native";
+import { postMenuActions } from "@repo/contract/post/post-menu";
+import type { PostMenuAction } from "@repo/contract/post/post-menu";
 import { reportPostMailto } from "@repo/contract/site/site";
 import { useMutation } from "@tanstack/react-query";
 import { Ban, Flag, MoreVertical, Trash2, TriangleAlert } from "lucide-react-native";
@@ -14,12 +16,7 @@ import { Text } from "#/components/ui/text.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
-import {
-  refreshBlocks,
-  refreshPostContent,
-  refreshProfileData,
-  refreshWorkspaceIdentityIfAnonymous,
-} from "#/lib/query-policies.ts";
+import { afterBlocksChanged, afterPostDeleted, afterPostFlagged } from "#/lib/query-policies.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
@@ -45,8 +42,7 @@ export const MoreButton = ({ post }: Props) => {
       onError: () => toast.error("Could not delete this post. Please try again."),
       onSuccess: () => {
         toast.success("You have deleted this post");
-        void ignoreRejection(refreshPostContent());
-        void ignoreRejection(refreshProfileData());
+        void ignoreRejection(afterPostDeleted());
       },
     }),
   );
@@ -56,8 +52,7 @@ export const MoreButton = ({ post }: Props) => {
       onError: () => toast.error("Could not flag this post. Please try again."),
       onSuccess: () => {
         toast.success("You have flagged this post, we will be reviewing it shortly");
-        void ignoreRejection(refreshPostContent());
-        void ignoreRejection(refreshWorkspaceIdentityIfAnonymous());
+        void ignoreRejection(afterPostFlagged());
       },
     }),
   );
@@ -67,16 +62,36 @@ export const MoreButton = ({ post }: Props) => {
       onError: () => toast.error("Could not block this user. Please try again."),
       onSuccess: () => {
         toast.success("You have blocked this user");
-        void ignoreRejection(refreshBlocks());
+        void ignoreRejection(afterBlocksChanged());
       },
     }),
   );
 
-  const isPostOwner = post.userId === user?.id;
   const iconSize = 16;
 
-  const items: PostMenuItem[] = [
-    {
+  const menuEntries: Record<PostMenuAction, PostMenuItem> = {
+    block: {
+      handlePress: () => {
+        blockMutation.mutate({ blockingId: post.userId });
+      },
+      icon: <Ban size={iconSize} color={colors.foreground} />,
+      label: "Stop seeing content from this user",
+    },
+    delete: {
+      handlePress: () => {
+        deleteMutation.mutate({ postId: post.id });
+      },
+      icon: <Trash2 size={iconSize} color={colors.foreground} />,
+      label: "Delete Post",
+    },
+    flag: {
+      handlePress: () => {
+        flagMutation.mutate({ postId: post.id });
+      },
+      icon: <TriangleAlert size={iconSize} color={colors.foreground} />,
+      label: "Mark as inappropriate",
+    },
+    report: {
       handlePress: () => {
         void (async () => {
           try {
@@ -91,38 +106,9 @@ export const MoreButton = ({ post }: Props) => {
       icon: <Flag size={iconSize} color={colors.foreground} />,
       label: "Report Post",
     },
-  ];
+  };
 
-  if (user !== null && isPostOwner) {
-    items.push({
-      handlePress: () => {
-        deleteMutation.mutate({ postId: post.id });
-      },
-      icon: <Trash2 size={iconSize} color={colors.foreground} />,
-      label: "Delete Post",
-    });
-  }
-
-  if (user !== null && !isPostOwner) {
-    items.push({
-      handlePress: () => {
-        flagMutation.mutate({ postId: post.id });
-      },
-      icon: <TriangleAlert size={iconSize} color={colors.foreground} />,
-      label: "Mark as inappropriate",
-    });
-    const blockingId = post.userId;
-
-    if (blockingId !== null) {
-      items.push({
-        handlePress: () => {
-          blockMutation.mutate({ blockingId });
-        },
-        icon: <Ban size={iconSize} color={colors.foreground} />,
-        label: "Stop seeing content from this user",
-      });
-    }
-  }
+  const items = postMenuActions(post, user?.id).map((action) => menuEntries[action]);
 
   const menuItems = items.map((item, index) =>
     isWide ? (

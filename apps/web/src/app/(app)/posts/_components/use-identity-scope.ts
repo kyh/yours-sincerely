@@ -8,12 +8,12 @@ import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 const IDENTITY_SCOPE: MutationScope = { id: "identity" };
 
 /**
- * For the mutations that can mint an anonymous user: createPost, createLike,
- * createFlag, createBlock. Without a cookie, two in flight would each mint one,
+ * For the mutations the contract declares with `mintingBase`: createPost,
+ * createLike, createFlag, createBlock. Without a cookie, two in flight would each mint one,
  * the browser would keep whichever Set-Cookie lands last, and the other write
  * would belong to nobody. One shared TanStack scope runs them one at a time, so
- * every write after the first carries its cookie. Expo's `identityProcedures`
- * lock is the native half.
+ * every write after the first carries its cookie. Expo's lock over
+ * `SESSION_PROCEDURE_PATHS` is the native half.
  *
  * Once on, it stays on while mounted: TanStack copies changed options onto a
  * pending mutation, and dropping the scope mid-flight leaves the next queued

@@ -1,6 +1,5 @@
-import type { AnyProcedureContract } from "@orpc/contract";
-import type { Contract } from "@repo/contract";
 import { SESSION_COOKIE_NAME as SESSION_COOKIE } from "@repo/contract/auth/auth-schema";
+import { SESSION_PROCEDURE_PATHS } from "@repo/contract/client/session-procedures";
 import { parseSetCookie } from "set-cookie-parser";
 import type { Cookie } from "set-cookie-parser";
 
@@ -18,26 +17,7 @@ import {
   waitForSessionDeletion,
 } from "./session-store.ts";
 
-type ProcedurePath<TRouter> = {
-  [K in keyof TRouter & string]: TRouter[K] extends AnyProcedureContract
-    ? K
-    : `${K}/${ProcedurePath<TRouter[K]>}`;
-}[keyof TRouter & string];
-
-const identityProcedurePaths: `/api/orpc/${ProcedurePath<Contract>}`[] = [
-  "/api/orpc/auth/signInWithPassword",
-  "/api/orpc/auth/signUp",
-  "/api/orpc/auth/setPassword",
-  "/api/orpc/auth/signOut",
-  "/api/orpc/auth/signOutEverywhere",
-  "/api/orpc/user/deleteUser",
-  "/api/orpc/post/createPost",
-  "/api/orpc/like/createLike",
-  "/api/orpc/flag/createFlag",
-  "/api/orpc/block/createBlock",
-];
-
-const identityProcedures = new Set<string>(identityProcedurePaths);
+const identityProcedures = new Set(SESSION_PROCEDURE_PATHS.map((path) => `/api/orpc/${path}`));
 
 let identityRequests: Promise<void> | null = null;
 

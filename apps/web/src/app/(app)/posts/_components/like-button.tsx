@@ -5,17 +5,12 @@ import { LIKE_BURST_COLOR_PAIRS } from "@repo/contract/like/like-burst";
 import { createLikeMutationHandlers } from "@repo/contract/like/like-cache";
 import { toast } from "@repo/ui/components/sonner";
 import NumberFlow from "@number-flow/react";
-import { ORPCError } from "@orpc/client";
-import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { m } from "motion/react";
 
-import type { FeedPost, RouterOutputs } from "@repo/contract";
-import {
-  markPostContentStale,
-  refreshPostContent,
-  refreshWorkspaceIdentityIfAnonymous,
-} from "#/lib/query-policies.ts";
+import type { FeedPost } from "@repo/contract";
+import { afterLikeSettled, afterPostGone } from "#/lib/query-policies.ts";
 import { useIdentityScope } from "./use-identity-scope.ts";
 import { orpc } from "#/orpc/browser.ts";
 
@@ -161,56 +156,27 @@ interface Props {
   post: FeedPost;
 }
 
-type FeedQueryData = InfiniteData<RouterOutputs["post"]["getFeed"]>;
-
-type PostQueryData = RouterOutputs["post"]["getPost"];
-
-const FEED_FILTER = { queryKey: orpc.post.getFeed.key({ type: "infinite" }) };
-const POST_FILTER = { queryKey: orpc.post.getPost.key() };
-
-const likeMutationHandlers = (queryClient: QueryClient, postId: string, liked: boolean) => {
-  const handlers = createLikeMutationHandlers<FeedQueryData, PostQueryData>(
-    {
-      cancel: async () => {
-        await Promise.all([
-          queryClient.cancelQueries(FEED_FILTER),
-          queryClient.cancelQueries(POST_FILTER),
-        ]);
-      },
-      readFeeds: () => queryClient.getQueriesData<FeedQueryData>(FEED_FILTER),
-      readPosts: () => queryClient.getQueriesData<PostQueryData>(POST_FILTER),
-      refresh: () => {
-        void markPostContentStale(queryClient);
-        void refreshWorkspaceIdentityIfAnonymous(queryClient);
-      },
-      writeFeed: (queryKey, data) => {
-        queryClient.setQueryData(queryKey, data);
-      },
-      writePost: (queryKey, data) => {
-        queryClient.setQueryData(queryKey, data);
-      },
-    },
-    postId,
+const likeMutationHandlers = (queryClient: QueryClient, postId: string, liked: boolean) =>
+  createLikeMutationHandlers({
+    feedKey: orpc.post.getFeed.key({ type: "infinite" }),
     liked,
-  );
-
-  return {
-    ...handlers,
-    onError: (...args: Parameters<typeof handlers.onError>) => {
-      handlers.onError(...args);
-      const [error] = args;
-
-      if (error instanceof ORPCError && error.code === "NOT_FOUND") {
+    onFailed: (reason) => {
+      if (reason === "gone") {
         toast.error("This letter has been deleted.");
-        void refreshPostContent(queryClient);
+        void afterPostGone(queryClient);
 
         return;
       }
 
       toast.error("Could not update this like. Please try again.");
     },
-  };
-};
+    onSettled: () => {
+      void afterLikeSettled(queryClient);
+    },
+    postId,
+    postKey: orpc.post.getPost.key(),
+    queryClient,
+  });
 
 export const LikeButton = ({ post }: Props) => {
   const queryClient = useQueryClient();

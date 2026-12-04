@@ -4,7 +4,7 @@ import test from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
 import { orpc } from "#/orpc/browser.ts";
-import { refreshAfterPostDeleted, resetAfterSessionChanged } from "./query-policies.ts";
+import { afterPostDeleted, afterSessionChanged } from "./query-policies.ts";
 
 interface Viewer {
   userId: string;
@@ -56,7 +56,7 @@ test("a session change drops the old identity's cache without blanking mounted q
 
   queryClient.getMutationCache().build(queryClient, { mutationKey: ["user", "updateUser"] });
 
-  const changed = resetAfterSessionChanged(queryClient);
+  const changed = afterSessionChanged(queryClient);
 
   assert.equal(queryClient.getQueryData(blocksKey), undefined);
   assert.equal(queryClient.getMutationCache().getAll().length, 0);
@@ -106,7 +106,7 @@ test("deleting a post refetches every mounted post but the deleted one", async (
   const deletedKey = observePost("deleted");
   observePost("parent");
 
-  await refreshAfterPostDeleted(queryClient, "deleted");
+  await afterPostDeleted(queryClient, "deleted");
 
   assert.deepEqual(requests, ["parent"]);
   assert.equal(queryClient.getQueryState(deletedKey)?.isInvalidated, true);

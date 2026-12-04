@@ -11,7 +11,7 @@ import { useReleasePushIdentity } from "#/components/notifications/push-notifica
 import { FormField } from "#/components/auth/form-field.tsx";
 import { useValidatedForm } from "#/components/auth/use-validated-form.ts";
 import { orpc } from "#/lib/api.tsx";
-import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
+import { afterSessionChanged } from "#/lib/query-policies.ts";
 import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
 const resetToken = z.string().min(1);
@@ -30,7 +30,7 @@ const PasswordUpdateScreen = () => {
       onError: (mutationError) => toast.error(mutationError.message),
       onSuccess: async () => {
         await releasePushIdentity();
-        await resetAfterSessionChanged();
+        await afterSessionChanged();
         toast.success("Password updated");
         navigateToTab("/");
       },

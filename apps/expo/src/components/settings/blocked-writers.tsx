@@ -9,7 +9,7 @@ import { Button } from "#/components/ui/button.tsx";
 import { Text } from "#/components/ui/text.tsx";
 import { QueryErrorState } from "#/components/ui/query-error-state.tsx";
 import { orpc } from "#/lib/api.tsx";
-import { refreshBlocks } from "#/lib/query-policies.ts";
+import { afterBlocksChanged } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 
@@ -35,7 +35,7 @@ export const BlockedWriters = () => {
     orpc.block.deleteBlock.mutationOptions({
       onError: () => toast.error("Could not unblock this writer. Please try again."),
       onSuccess: async () => {
-        await refreshBlocks();
+        await afterBlocksChanged();
         toast.success("You will see content from this writer again");
       },
     }),

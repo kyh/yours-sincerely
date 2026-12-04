@@ -1,6 +1,6 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase, publicBase } from "../base.ts";
+import { mintingBase, protectedBase } from "../base.ts";
 import { createBlockInput, deleteBlockInput } from "./block-schema.ts";
 
 interface Block {
@@ -17,7 +17,7 @@ export interface BlockedWriter {
 }
 
 export const blockContract = {
-  createBlock: publicBase.input(createBlockInput).output(type<{ block: Block | undefined }>()),
+  createBlock: mintingBase.input(createBlockInput).output(type<{ block: Block | undefined }>()),
   deleteBlock: protectedBase.input(deleteBlockInput).output(type<{ block: Block | undefined }>()),
   listBlocks: protectedBase.output(type<{ blocks: BlockedWriter[] }>()),
 };

@@ -19,7 +19,7 @@ import type { RouterOutputs } from "@repo/contract";
 import { ProfileAvatar } from "#/components/profile-avatar.tsx";
 import { getAvatarUrl } from "#/lib/avatars.ts";
 import { notificationInfiniteArgs } from "./notification-query.ts";
-import { refreshNotifications } from "#/lib/query-policies.ts";
+import { afterNotificationsChanged } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
 
@@ -30,7 +30,7 @@ const useMarkRead = () => {
 
   return useMutation(
     orpc.notification.markRead.mutationOptions({
-      onSuccess: async () => await refreshNotifications(queryClient),
+      onSuccess: async () => await afterNotificationsChanged(queryClient),
     }),
   );
 };

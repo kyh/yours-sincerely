@@ -20,7 +20,7 @@ import {
   getRegisteredPushDevice,
   setRegisteredPushDevice,
 } from "./push-token-store";
-import { refreshNotifications } from "#/lib/query-policies.ts";
+import { afterNotificationsChanged } from "#/lib/query-policies.ts";
 import { createPushSession, getPushPrompt, pushSessionReducer } from "./push-session";
 import { usePushDeviceCleanup } from "./use-push-device-cleanup";
 
@@ -295,7 +295,7 @@ export const PushNotificationCoordinator = ({
     };
 
     const received = Notifications.addNotificationReceivedListener(() => {
-      void ignoreRejection(refreshNotifications());
+      void ignoreRejection(afterNotificationsChanged());
     });
 
     const responded = Notifications.addNotificationResponseReceivedListener(openNotification);

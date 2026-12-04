@@ -4,7 +4,7 @@ import { toast } from "sonner-native";
 import { Button } from "#/components/ui/button.tsx";
 import { orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
-import { refreshNotifications } from "#/lib/query-policies.ts";
+import { afterNotificationsChanged } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 export const MarkAllReadButton = () => {
@@ -18,7 +18,7 @@ export const MarkAllReadButton = () => {
     orpc.notification.markRead.mutationOptions({
       onError: () => toast.error("Could not mark notifications as read. Please try again."),
       onSuccess: () => {
-        void ignoreRejection(refreshNotifications());
+        void ignoreRejection(afterNotificationsChanged());
       },
     }),
   );

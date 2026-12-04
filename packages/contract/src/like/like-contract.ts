@@ -1,6 +1,6 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase, publicBase } from "../base.ts";
+import { mintingBase, protectedBase } from "../base.ts";
 import { createLikeInput, deleteLikeInput } from "./like-schema.ts";
 
 interface Like {
@@ -24,6 +24,6 @@ interface LikeResult {
 }
 
 export const likeContract = {
-  createLike: publicBase.input(createLikeInput).output(type<LikeResult>()),
+  createLike: mintingBase.input(createLikeInput).output(type<LikeResult>()),
   deleteLike: protectedBase.input(deleteLikeInput).output(type<LikeResult>()),
 };
