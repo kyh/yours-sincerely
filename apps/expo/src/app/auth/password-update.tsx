@@ -1,8 +1,6 @@
-import { useRef, useState } from "react";
 import { View } from "react-native";
-import type { TextInputInstance } from "react-native";
 import { Redirect, useLocalSearchParams } from "expo-router";
-import { setPasswordFormInput, setPasswordInput } from "@repo/contract/auth/auth-schema";
+import { setPasswordFormInput } from "@repo/contract/auth/auth-schema";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { z } from "zod";
@@ -11,32 +9,12 @@ import { Button } from "#/components/ui/button.tsx";
 import { AuthScreen } from "#/components/auth/auth-screen.tsx";
 import { useReleasePushIdentity } from "#/components/notifications/push-notification-registration.tsx";
 import { FormField } from "#/components/auth/form-field.tsx";
+import { useValidatedForm } from "#/components/auth/use-validated-form.ts";
 import { orpc } from "#/lib/api.tsx";
 import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
 import { useTabNavigation } from "#/lib/use-tab-navigation.ts";
 
-type FieldErrors = Partial<Record<"password" | "confirmPassword", string>>;
-
 const resetToken = z.string().min(1);
-
-const getFieldErrors = (password: string, confirmPassword: string) => {
-  const parsed = setPasswordFormInput.safeParse({ confirmPassword, password });
-  const errors: FieldErrors = {};
-
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const [field] = issue.path;
-
-      if (field === "password" && errors.password === undefined) {
-        errors.password = issue.message;
-      } else if (field === "confirmPassword" && errors.confirmPassword === undefined) {
-        errors.confirmPassword = issue.message;
-      }
-    }
-  }
-
-  return errors;
-};
 
 /** Deep-link target: yourssincerely://auth/password-update?token=... */
 const PasswordUpdateScreen = () => {
@@ -45,12 +23,7 @@ const PasswordUpdateScreen = () => {
   const params = useLocalSearchParams();
   const tokenParam = resetToken.safeParse(params.token);
   const token = tokenParam.success ? tokenParam.data : undefined;
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const passwordInput = useRef<TextInputInstance>(null);
-  const confirmPasswordInput = useRef<TextInputInstance>(null);
+  const form = useValidatedForm(setPasswordFormInput, { confirmPassword: "", password: "" });
 
   const setPasswordMutation = useMutation(
     orpc.auth.setPassword.mutationOptions({
@@ -69,32 +42,11 @@ const PasswordUpdateScreen = () => {
       return;
     }
 
-    setSubmitted(true);
-    const errors = getFieldErrors(password, confirmPassword);
-    setFieldErrors(errors);
+    const fields = form.submit();
 
-    if (errors.password !== undefined) {
-      passwordInput.current?.focus();
-
-      return;
+    if (fields !== null) {
+      setPasswordMutation.mutate({ password: fields.password, token });
     }
-
-    if (errors.confirmPassword !== undefined) {
-      confirmPasswordInput.current?.focus();
-
-      return;
-    }
-
-    const payload = setPasswordInput.safeParse({ password, token });
-
-    if (!payload.success) {
-      setFieldErrors({ password: payload.error.issues[0]?.message ?? "Invalid password" });
-
-      return;
-    }
-
-    setFieldErrors({});
-    setPasswordMutation.mutate(payload.data);
   };
 
   if (token === undefined) {
@@ -105,40 +57,24 @@ const PasswordUpdateScreen = () => {
     <AuthScreen>
       <View>
         <FormField
-          inputRef={passwordInput}
+          {...form.field("password")}
           label="New Password"
-          error={fieldErrors.password}
           position="first"
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-
-            if (submitted) {
-              setFieldErrors(getFieldErrors(value, confirmPassword));
-            }
-          }}
           placeholder="******"
           autoCapitalize="none"
           autoComplete="new-password"
           autoCorrect={false}
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={() => confirmPasswordInput.current?.focus()}
+          onSubmitEditing={() => {
+            form.focus("confirmPassword");
+          }}
           secureTextEntry
         />
         <FormField
-          inputRef={confirmPasswordInput}
+          {...form.field("confirmPassword")}
           label="Confirm Password"
-          error={fieldErrors.confirmPassword}
           position="last"
-          value={confirmPassword}
-          onChangeText={(value) => {
-            setConfirmPassword(value);
-
-            if (submitted) {
-              setFieldErrors(getFieldErrors(password, value));
-            }
-          }}
           placeholder="******"
           autoCapitalize="none"
           autoComplete="new-password"

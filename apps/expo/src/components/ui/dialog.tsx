@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { BlurView } from "expo-blur";
 import { X } from "lucide-react-native";
 import {
@@ -20,6 +20,7 @@ import { useDrawerBackdrop } from "#/components/ui/bottom-drawer.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { AnimatedView } from "#/lib/css-interop.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
+import { usePresence } from "./use-presence";
 
 /** Web's centered 448px dialog, bounded by the native keyboard and safe area. */
 export const Dialog = ({
@@ -41,15 +42,7 @@ export const Dialog = ({
   const blurTarget = useDrawerBackdrop();
   const insets = useSafeAreaInsets();
   const reduceMotionEnabled = useReducedMotion();
-  const [closing, setClosing] = useState(false);
-  const [previousOpen, setPreviousOpen] = useState(open);
-
-  if (previousOpen !== open) {
-    setPreviousOpen(open);
-    setClosing(!open && !reduceMotionEnabled);
-  } else if (closing && reduceMotionEnabled) {
-    setClosing(false);
-  }
+  const { exited, visible } = usePresence(open, !reduceMotionEnabled);
 
   const progress = useSharedValue(open ? 1 : 0);
   useEffect(() => {
@@ -65,12 +58,12 @@ export const Dialog = ({
         { duration: 100, easing: Easing.bezier(0.25, 0.1, 0.25, 1) },
         (finished) => {
           if (!open && finished === true) {
-            scheduleOnRN(setClosing, false);
+            scheduleOnRN(exited);
           }
         },
       ),
     );
-  }, [open, progress, reduceMotionEnabled]);
+  }, [exited, open, progress, reduceMotionEnabled]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
 
@@ -80,7 +73,7 @@ export const Dialog = ({
   }));
 
   return (
-    <Modal visible={open || closing} transparent statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}

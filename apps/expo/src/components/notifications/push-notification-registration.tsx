@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from "react";
 import type { ReactNode } from "react";
 import { AppState, Linking, Platform, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -21,7 +21,7 @@ import {
   setRegisteredPushDevice,
 } from "./push-token-store";
 import { refreshNotifications } from "#/lib/query-policies.ts";
-import { createPushSession, patchPushSession } from "./push-session";
+import { createPushSession, getPushPrompt, pushSessionReducer } from "./push-session";
 import { usePushDeviceCleanup } from "./use-push-device-cleanup";
 
 Notifications.setNotificationHandler({
@@ -77,9 +77,7 @@ const acquireExpoPushToken = async () => {
 };
 
 interface PushRegistrationContextValue {
-  permission: Notifications.PermissionStatus | null;
-  registrationFailed: boolean;
-  registering: boolean;
+  prompt: ReturnType<typeof getPushPrompt>;
   register: () => Promise<void>;
 }
 
@@ -91,6 +89,12 @@ const ReleasePushIdentityContext = createContext<() => Promise<void>>(async () =
 
 export const useReleasePushIdentity = () => useContext(ReleasePushIdentityContext);
 
+const promptLabel = {
+  enable: "Enable notifications",
+  openSettings: "Open Settings",
+  retry: "Retry",
+} as const;
+
 export const PushNotificationRegistration = () => {
   const registration = useContext(PushRegistrationContext);
 
@@ -98,28 +102,18 @@ export const PushNotificationRegistration = () => {
     return null;
   }
 
-  const { permission, register, registrationFailed, registering } = registration;
+  const { prompt, register } = registration;
 
-  if (
-    permission === null ||
-    (permission === Notifications.PermissionStatus.GRANTED && !registrationFailed)
-  ) {
+  if (prompt === null) {
     return null;
   }
-
-  const denied = permission === Notifications.PermissionStatus.DENIED;
-
-  const retryRegistration =
-    permission === Notifications.PermissionStatus.GRANTED && registrationFailed;
-
-  const registerLabel = retryRegistration ? "Retry" : "Enable notifications";
 
   return (
     <View className="bg-card border-border mb-3 gap-3 rounded-xl border p-4">
       <View className="gap-1">
         <Text className="font-semibold">Never miss a reply</Text>
         <Text className="text-muted-foreground text-sm">
-          {retryRegistration
+          {prompt.action === "retry"
             ? "Notifications are allowed, but this device still needs to register."
             : "Get a quiet notification when someone responds to your letter."}
         </Text>
@@ -130,15 +124,15 @@ export const PushNotificationRegistration = () => {
         onPress={() => {
           void (async () => {
             try {
-              await (denied ? Linking.openSettings() : register());
+              await (prompt.action === "openSettings" ? Linking.openSettings() : register());
             } catch {
               toast.error("Could not enable notifications. Please try again.");
             }
           })();
         }}
-        loading={registering}
+        loading={prompt.busy}
       >
-        {denied ? "Open Settings" : registerLabel}
+        {promptLabel[prompt.action]}
       </Button>
     </View>
   );
@@ -159,13 +153,14 @@ export const PushNotificationCoordinator = ({
   const router = useRouter();
   const userId = identity?.userId ?? null;
   const pushCleanupCapability = identity?.pushCleanupCapability ?? null;
-  const [session, setSession] = useState(() => createPushSession(userId));
+  const [storedSession, dispatch] = useReducer(pushSessionReducer, userId, createPushSession);
+  const session = pushSessionReducer(storedSession, { type: "accountChanged", userId });
 
-  if (session.userId !== userId) {
-    setSession(createPushSession(userId));
+  if (session !== storedSession) {
+    dispatch({ type: "accountChanged", userId });
   }
 
-  const { expoPushToken, permission, registrationFailed, registering } = session;
+  const { expoPushToken, permission, registration } = session;
   const cleanupStoredDevice = usePushDeviceCleanup();
 
   const { mutateAsync: registerPushToken } = useMutation(
@@ -186,17 +181,12 @@ export const PushNotificationCoordinator = ({
       previousDevice.token === expoPushToken &&
       previousDevice.cleanupCapability === pushCleanupCapability
     ) {
-      setSession(
-        patchPushSession(userId, {
-          permission: Notifications.PermissionStatus.GRANTED,
-          registrationFailed: false,
-        }),
-      );
+      dispatch({ type: "alreadyRegistered", userId });
 
       return;
     }
 
-    setSession(patchPushSession(userId, { registering: true }));
+    dispatch({ type: "registrationStarted", userId });
 
     try {
       if (previousDevice !== null && previousDevice.userId !== userId) {
@@ -209,12 +199,7 @@ export const PushNotificationCoordinator = ({
 
       if (acquired === null) {
         const { status } = await Notifications.getPermissionsAsync();
-        setSession(
-          patchPushSession(userId, {
-            permission: status,
-            registrationFailed: status === Notifications.PermissionStatus.GRANTED,
-          }),
-        );
+        dispatch({ permission: status, type: "tokenUnavailable", userId });
       } else {
         await registerPushToken(acquired);
         setRegisteredPushDevice({
@@ -222,20 +207,12 @@ export const PushNotificationCoordinator = ({
           token: acquired.token,
           userId,
         });
-        setSession(
-          patchPushSession(userId, {
-            expoPushToken: acquired.token,
-            permission: Notifications.PermissionStatus.GRANTED,
-            registrationFailed: false,
-          }),
-        );
+        dispatch({ token: acquired.token, type: "registered", userId });
       }
     } catch (error) {
-      setSession(patchPushSession(userId, { registering: false, registrationFailed: true }));
+      dispatch({ type: "registrationFailed", userId });
       throw error;
     }
-
-    setSession(patchPushSession(userId, { registering: false }));
   }, [cleanupStoredDevice, expoPushToken, pushCleanupCapability, registerPushToken, userId]);
 
   useEffect(() => {
@@ -246,13 +223,13 @@ export const PushNotificationCoordinator = ({
     const refreshPermission = async () => {
       try {
         const { status } = await Notifications.getPermissionsAsync();
-        setSession(patchPushSession(userId, { permission: status }));
+        dispatch({ permission: status, type: "permissionRead", userId });
 
         if (status === Notifications.PermissionStatus.GRANTED) {
           await register();
         }
       } catch {
-        setSession(patchPushSession(userId, { registrationFailed: true }));
+        dispatch({ type: "permissionCheckFailed", userId });
       }
     };
 
@@ -298,8 +275,9 @@ export const PushNotificationCoordinator = ({
   }, [cleanupStoredDevice, expoPushToken, pushCleanupCapability, userId]);
 
   const registrationContext = useMemo(
-    () => (userId === null ? null : { permission, register, registering, registrationFailed }),
-    [permission, register, registrationFailed, registering, userId],
+    () =>
+      userId === null ? null : { prompt: getPushPrompt({ permission, registration }), register },
+    [permission, register, registration, userId],
   );
 
   useEffect(() => {

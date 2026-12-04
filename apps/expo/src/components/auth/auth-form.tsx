@@ -1,6 +1,4 @@
-import { useRef, useState } from "react";
 import { View } from "react-native";
-import type { TextInputInstance } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { signInWithPasswordInput, signUpInput } from "@repo/contract/auth/auth-schema";
@@ -13,6 +11,7 @@ import { useReleasePushIdentity } from "#/components/notifications/push-notifica
 import { orpc } from "#/lib/api.tsx";
 import { resetAfterSessionChanged } from "#/lib/query-policies.ts";
 import { isTabHref, useTabNavigation } from "#/lib/use-tab-navigation.ts";
+import { useValidatedForm } from "./use-validated-form";
 
 /** Port of the web auth-form — email + password sign in/up. The session
     cookie from the response is captured by the fetch wrapper. */
@@ -22,8 +21,6 @@ interface Props {
       form's `nextPath` redirect target. */
   next?: Href;
 }
-
-type FieldErrors = Partial<Record<"email" | "password", string>>;
 
 const showMutationError = (mutationError: { message: string }) =>
   toast.error(mutationError.message);
@@ -37,12 +34,11 @@ export const AuthForm = ({ type, next = "/" }: Props) => {
   const pathname = usePathname();
   const navigateToTab = useTabNavigation();
   const releasePushIdentity = useReleasePushIdentity();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const emailInput = useRef<TextInputInstance>(null);
-  const passwordInput = useRef<TextInputInstance>(null);
+
+  const form = useValidatedForm(type === "signup" ? signUpInput : signInFormInput, {
+    email: "",
+    password: "",
+  });
 
   const onSuccess = async () => {
     if (type === "signin") {
@@ -73,40 +69,16 @@ export const AuthForm = ({ type, next = "/" }: Props) => {
       return;
     }
 
-    setSubmitted(true);
-    const schema = type === "signup" ? signUpInput : signInFormInput;
-    const parsed = schema.safeParse({ email, password });
+    const credentials = form.submit();
 
-    if (!parsed.success) {
-      const errors: FieldErrors = {};
-
-      for (const issue of parsed.error.issues) {
-        const [field] = issue.path;
-
-        if (field === "email" && errors.email === undefined) {
-          errors.email = issue.message;
-        } else if (field === "password" && errors.password === undefined) {
-          errors.password = issue.message;
-        }
-      }
-
-      setFieldErrors(errors);
-
-      if (errors.email === undefined) {
-        passwordInput.current?.focus();
-      } else {
-        emailInput.current?.focus();
-      }
-
+    if (credentials === null) {
       return;
     }
 
-    setFieldErrors({});
-
     if (type === "signup") {
-      signUp.mutate(parsed.data);
+      signUp.mutate(credentials);
     } else {
-      signIn.mutate(parsed.data);
+      signIn.mutate(credentials);
     }
   };
 
@@ -114,23 +86,10 @@ export const AuthForm = ({ type, next = "/" }: Props) => {
     <View className="gap-5">
       <View>
         <FormField
-          inputRef={emailInput}
+          {...form.field("email")}
           label="Email"
-          error={fieldErrors.email}
           position="first"
           testID="email-input"
-          value={email}
-          onChangeText={(value) => {
-            setEmail(value);
-
-            if (submitted) {
-              const parsed = signInWithPasswordInput.shape.email.safeParse(value);
-              setFieldErrors((errors) => ({
-                ...errors,
-                email: parsed.success ? undefined : parsed.error.issues[0]?.message,
-              }));
-            }
-          }}
           placeholder="name@example.com"
           autoCapitalize="none"
           autoComplete="email"
@@ -138,27 +97,15 @@ export const AuthForm = ({ type, next = "/" }: Props) => {
           keyboardType="email-address"
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={() => passwordInput.current?.focus()}
+          onSubmitEditing={() => {
+            form.focus("password");
+          }}
         />
         <FormField
-          inputRef={passwordInput}
+          {...form.field("password")}
           label="Password"
-          error={fieldErrors.password}
           position="last"
           testID="password-input"
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-
-            if (submitted) {
-              const schema = type === "signup" ? signUpInput : signInFormInput;
-              const parsed = schema.shape.password.safeParse(value);
-              setFieldErrors((errors) => ({
-                ...errors,
-                password: parsed.success ? undefined : parsed.error.issues[0]?.message,
-              }));
-            }
-          }}
           placeholder="******"
           autoCapitalize="none"
           autoCorrect={false}
