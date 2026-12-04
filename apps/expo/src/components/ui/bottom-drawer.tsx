@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { BlurTargetView, BlurView } from "expo-blur";
 import {
   KeyboardAvoidingView,
@@ -30,6 +30,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Text } from "#/components/ui/text.tsx";
 import { AnimatedView } from "#/lib/css-interop.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
+import { usePresence } from "./use-presence";
 
 /** Bottom sheet used where the web app opens a Drawer
     (share menu, post options, new-post form). Hand-rolled gesture sheet
@@ -95,26 +96,7 @@ export const BottomDrawer = ({ open, onClose, onExitComplete, children }: Bottom
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const reduceMotionEnabled = useReducedMotion();
-  const [closing, setClosing] = useState(false);
-  const [previousOpen, setPreviousOpen] = useState(open);
-
-  if (previousOpen !== open) {
-    setPreviousOpen(open);
-    setClosing(!open && !reduceMotionEnabled);
-  } else if (closing && reduceMotionEnabled) {
-    setClosing(false);
-  }
-
-  const visible = open || closing;
-
-  const wasVisible = useRef(visible);
-  useEffect(() => {
-    if (wasVisible.current && !visible) {
-      onExitComplete?.();
-    }
-
-    wasVisible.current = visible;
-  }, [visible, onExitComplete]);
+  const { exited, visible } = usePresence(open, !reduceMotionEnabled, onExitComplete);
 
   const previousSettings = useRef({ open: false, reduceMotionEnabled });
   const translateY = useSharedValue(windowHeight);
@@ -146,12 +128,12 @@ export const BottomDrawer = ({ open, onClose, onExitComplete, children }: Bottom
       translateY.set(
         withSpring(sheetHeight.get(), SETTLE_SPRING, (finished) => {
           if (finished === true) {
-            scheduleOnRN(setClosing, false);
+            scheduleOnRN(exited);
           }
         }),
       );
     }
-  }, [open, reduceMotionEnabled, sheetHeight, translateY, windowHeight]);
+  }, [exited, open, reduceMotionEnabled, sheetHeight, translateY, windowHeight]);
 
   const pan = usePanGesture({
     activeOffsetY: [-10, 10],

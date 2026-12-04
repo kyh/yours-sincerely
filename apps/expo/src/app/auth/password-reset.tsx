@@ -1,6 +1,4 @@
-import { useRef, useState } from "react";
 import { View } from "react-native";
-import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
 import { requestPasswordResetInput } from "@repo/contract/auth/auth-schema";
 import { useMutation } from "@tanstack/react-query";
@@ -9,15 +7,13 @@ import { toast } from "sonner-native";
 import { AuthScreen } from "#/components/auth/auth-screen.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { FormField } from "#/components/auth/form-field.tsx";
+import { useValidatedForm } from "#/components/auth/use-validated-form.ts";
 import { Text } from "#/components/ui/text.tsx";
 import { orpc } from "#/lib/api.tsx";
 
 const PasswordResetScreen = () => {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const emailInput = useRef<TextInputInstance>(null);
+  const form = useValidatedForm(requestPasswordResetInput, { email: "" });
 
   const requestReset = useMutation(
     orpc.auth.requestPasswordReset.mutationOptions({
@@ -31,18 +27,11 @@ const PasswordResetScreen = () => {
       return;
     }
 
-    setSubmitted(true);
-    const parsed = requestPasswordResetInput.safeParse({ email });
+    const input = form.submit();
 
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid email");
-      emailInput.current?.focus();
-
-      return;
+    if (input !== null) {
+      requestReset.mutate(input);
     }
-
-    setError(null);
-    requestReset.mutate(parsed.data);
   };
 
   return (
@@ -67,20 +56,8 @@ const PasswordResetScreen = () => {
       ) : (
         <>
           <FormField
-            inputRef={emailInput}
+            {...form.field("email")}
             label="Email"
-            error={error ?? undefined}
-            value={email}
-            onChangeText={(value) => {
-              setEmail(value);
-
-              if (submitted) {
-                const parsed = requestPasswordResetInput.shape.email.safeParse(value);
-                setError(
-                  parsed.success ? null : (parsed.error.issues[0]?.message ?? "Invalid email"),
-                );
-              }
-            }}
             placeholder="name@example.com"
             autoCapitalize="none"
             autoComplete="email"

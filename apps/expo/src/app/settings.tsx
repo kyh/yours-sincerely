@@ -50,8 +50,7 @@ const SettingsScreen = () => {
 
   const [email, setEmail] = useSeededState(user?.email, "");
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const [isPreparingDelete, setIsPreparingDelete] = useState(false);
+  const [accountAction, setAccountAction] = useState<"signingOut" | "deletingAccount" | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const updateUser = useMutation(
@@ -89,16 +88,16 @@ const SettingsScreen = () => {
   );
 
   const confirmDeleteAccount = async () => {
-    setIsPreparingDelete(true);
+    setAccountAction("deletingAccount");
 
     try {
       await releasePushIdentity();
-      deleteAccount.mutate();
+      await ignoreRejection(deleteAccount.mutateAsync());
     } catch {
       toast.error("Could not disconnect notifications. Please try again.");
     }
 
-    setIsPreparingDelete(false);
+    setAccountAction(null);
   };
 
   const handleEmailBlur = () => {
@@ -119,7 +118,7 @@ const SettingsScreen = () => {
   };
 
   const signOut = async () => {
-    setIsSigningOut(true);
+    setAccountAction("signingOut");
 
     try {
       await releasePushIdentity();
@@ -129,7 +128,7 @@ const SettingsScreen = () => {
       toast.error("Could not clear this session. Please try again.");
     }
 
-    setIsSigningOut(false);
+    setAccountAction(null);
   };
 
   let queryStatus: ReactNode = null;
@@ -281,8 +280,8 @@ const SettingsScreen = () => {
                     onPress={() => {
                       void signOut();
                     }}
-                    loading={isSigningOut}
-                    disabled={deleteAccount.isPending || isPreparingDelete}
+                    loading={accountAction === "signingOut"}
+                    disabled={accountAction === "deletingAccount"}
                   >
                     Log out
                   </Button>
@@ -291,7 +290,7 @@ const SettingsScreen = () => {
                     onPress={() => {
                       setDeleteDialogOpen(true);
                     }}
-                    disabled={isSigningOut}
+                    disabled={accountAction === "signingOut"}
                   >
                     Delete account
                   </Button>
@@ -324,8 +323,8 @@ const SettingsScreen = () => {
             onPress={() => {
               void confirmDeleteAccount();
             }}
-            loading={deleteAccount.isPending || isPreparingDelete}
-            disabled={isSigningOut}
+            loading={accountAction === "deletingAccount"}
+            disabled={accountAction === "signingOut"}
           >
             Delete my account
           </Button>

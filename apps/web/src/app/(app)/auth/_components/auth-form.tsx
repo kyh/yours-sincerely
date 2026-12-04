@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -140,13 +139,10 @@ export const AuthForm = ({ className, type, nextPath }: AuthFormProps) => {
 };
 
 export const RequestPasswordResetForm = () => {
-  const [isSuccess, setIsSuccess] = useState(false);
-
   const requestPasswordReset = useMutation(
     orpc.auth.requestPasswordReset.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: () => {
-        setIsSuccess(true);
         toast.success("Password reset email sent successfully!");
       },
     }),
@@ -163,7 +159,7 @@ export const RequestPasswordResetForm = () => {
     requestPasswordReset.mutate(data);
   };
 
-  if (isSuccess) {
+  if (requestPasswordReset.isSuccess) {
     return (
       <div className="space-y-4 text-center">
         <div className="rounded-md bg-green-50 p-4 dark:bg-green-900/20">
