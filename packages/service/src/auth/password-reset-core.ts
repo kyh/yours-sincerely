@@ -57,7 +57,7 @@ export const createResetEmailSender: (
   (emails) =>
   async ({ resetUrl, to }) => {
     const { error } = await emails.send({
-      from: "Yours Sincerely <noreply@yourssincerely.org>",
+      from: "Yours Sincerely <noreply@notifications.yourssincerely.org>",
       html: `<p>Click the link below to reset your password. This link expires in ${RESET_TOKEN_EXPIRY_HOURS} hour.</p><p><a href="${resetUrl}">Reset password</a></p><p>If you didn't request this, you can safely ignore this email.</p>`,
       subject: "Reset your password",
       to,
