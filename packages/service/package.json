@@ -22,7 +22,7 @@
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "^8.0.0",
     "next": "catalog:",
-    "resend": "^6.41.0",
+    "resend": "^6.42.0",
     "zod": "catalog:"
   },
   "devDependencies": {
