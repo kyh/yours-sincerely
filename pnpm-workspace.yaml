@@ -8,12 +8,12 @@ catalog:
   "@capacitor/core": ^8.6.2
   "@capacitor/splash-screen": ^8.0.2
   "@kyh/tsconfig": ^1.4.0
-  "@orpc/client": 2.0.0-beta.54
-  "@orpc/contract": 2.0.0-beta.54
-  "@orpc/server": 2.0.0-beta.54
-  "@orpc/tanstack-query": 2.0.0-beta.54
+  "@orpc/client": 2.0.0-beta.55
+  "@orpc/contract": 2.0.0-beta.55
+  "@orpc/server": 2.0.0-beta.55
+  "@orpc/tanstack-query": 2.0.0-beta.55
   "@tailwindcss/postcss": ^4.3.5
-  "@tanstack/react-query": ^5.108.4
+  "@tanstack/react-query": ^5.108.6
   "@types/node": ^26.6.11
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
@@ -26,7 +26,7 @@ catalog:
   # failures — which is exactly why it goes through the catalog.
   drizzle-orm: 1.0.0-rc.6
   lucide-react: ^1.77.0
-  next: ^16.5.0
+  next: ^16.5.1
   next-themes: ^0.4.6
   react: 19.3.1
   react-dom: 19.3.1
@@ -66,6 +66,9 @@ update:
     - "@react-native-async-storage/*"
     - lottie-react-native
     - nativewind
+    - metro-*
+    # Capacitor 9 rewrites the native iOS and Android projects (`cap migrate`), checked only on a Mac.
+    - "@capacitor/*"
 
 allowBuilds:
   esbuild: true
@@ -80,12 +83,3 @@ overrides:
 # satisfies the range, which a pinned or freshly bumped range always hits.
 minimumReleaseAge: 1440
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - "@kyh/tsconfig@1.4.0"
-  - "@orpc/client@2.0.0-beta.54"
-  - "@orpc/contract@2.0.0-beta.54"
-  - "@orpc/json-schema@2.0.0-beta.54"
-  - "@orpc/openapi@2.0.0-beta.54"
-  - "@orpc/server@2.0.0-beta.54"
-  - "@orpc/shared@2.0.0-beta.54"
-  - "@orpc/tanstack-query@2.0.0-beta.54"

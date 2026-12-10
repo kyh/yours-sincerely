@@ -41,11 +41,11 @@
     "@repo/contract": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-cli": "catalog:",
-    "knip": "^6.50.0",
-    "oxfmt": "^0.81.0",
+    "knip": "^6.53.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "catalog:",
     "ultracite": "8.3.2",
     "zod": "catalog:"
@@ -60,5 +60,5 @@
   "engines": {
     "node": "26.x"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.28.0"
 }
