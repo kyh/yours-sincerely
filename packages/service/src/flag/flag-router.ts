@@ -54,7 +54,6 @@ export const flagRouter = {
         content: true,
         createdAt: true,
         createdBy: true,
-        flagCount: true,
         id: true,
         userId: true,
       },
@@ -65,13 +64,13 @@ export const flagRouter = {
       throw postNotFound();
     }
 
-    const minted = context.user === null;
-    const userId = await createUserIfNotExists(context);
-
     await enforceRateLimits(context.db, [
       { key: rateLimitIpKey(context.clientIp), name: "reportPostPerIp" },
-      { key: userId, name: "reportPostPerUser" },
+      { key: context.user?.id, name: "reportPostPerUser" },
     ]);
+
+    const minted = context.user === null;
+    const userId = await createUserIfNotExists(context);
 
     const report = {
       comment: input.details ?? null,
@@ -92,9 +91,14 @@ export const flagRouter = {
       postNotFound,
     );
 
+    const counted = await context.db.query.post.findFirst({
+      columns: { flagCount: true },
+      where: { id: input.postId },
+    });
+
     const message = buildReportEmail({
       origin: env.RESET_LINK_ORIGIN,
-      post: reported,
+      post: { ...reported, flagCount: counted?.flagCount ?? 0 },
       report: input,
       reporter: { email: context.user?.email ?? null, id: userId, minted },
       to: env.REPORT_EMAIL_TO,
