@@ -66,6 +66,10 @@ DROP VIEW IF EXISTS "public"."Feed";
 -- STABLE expression stays an index range on `Post_feed_idx`.
 -- `feed-expiry.test.ts` pins this literal to the constant.
 --
+-- `status = 'PUBLISHED'` keeps out letters the moderation check held for review
+-- (`createPost`); `postVisibleTo` applies the same rule to permalinks, except that
+-- an author still sees their own held letter there.
+--
 -- `security_invoker` so the view executes as its caller and not as its owner.
 CREATE VIEW "public"."Feed" WITH (security_invoker = true) AS
 SELECT
@@ -90,5 +94,6 @@ SELECT
   p."commentCount" AS "commentCount"
 FROM "public"."Post" p
 WHERE p."flagCount" <= 3
+  AND p."status" = 'PUBLISHED'
   AND p."createdAt" > (now() AT TIME ZONE 'UTC') - interval '21 days'
   AND p."parentId" IS NULL;

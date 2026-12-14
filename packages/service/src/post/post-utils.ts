@@ -1,4 +1,4 @@
-import { and, eq, lte, notExists, sql } from "@repo/db";
+import { and, eq, lte, notExists, or, sql } from "@repo/db";
 import type { Db } from "@repo/db/drizzle-client";
 import { block } from "@repo/db/drizzle-schema";
 import type { AnyColumn } from "drizzle-orm";
@@ -23,20 +23,32 @@ export const notBlockedBy = (database: Db, viewerId: string | undefined, authorI
           .where(and(eq(block.blockerId, viewerId), eq(block.blockingId, authorId))),
       );
 
+const visibleByStatus = (
+  viewerId: string | undefined,
+  row: { status: AnyColumn; userId: AnyColumn },
+) =>
+  viewerId === undefined
+    ? eq(row.status, "PUBLISHED")
+    : or(eq(row.status, "PUBLISHED"), eq(row.userId, viewerId));
+
 /** Whether `post.getPost` would serve this post to this viewer. Every read that
     shows or points at a post applies this one rule, so a notification can never
-    lead to a letter that answers NOT_FOUND.
+    lead to a letter that answers NOT_FOUND. A letter the moderation check held
+    is served to its author alone, so holding it does not look like losing it.
 
     Expiry is deliberately NOT part of it: a letter leaves the feed after 21 days
     but stays readable at its permalink. Share links do not die. */
 export const postVisibleTo = (
   database: Db,
   viewerId: string | undefined,
-  row: { flagCount: AnyColumn; userId: AnyColumn },
+  row: { flagCount: AnyColumn; status: AnyColumn; userId: AnyColumn },
 ) => {
   const unflagged = visibleByFlags(row.flagCount);
 
-  return and(unflagged, notBlockedBy(database, viewerId, row.userId)) ?? unflagged;
+  return (
+    and(unflagged, visibleByStatus(viewerId, row), notBlockedBy(database, viewerId, row.userId)) ??
+    unflagged
+  );
 };
 
 /** How far back `getPostsByUser` will look. It is a public endpoint, so it must

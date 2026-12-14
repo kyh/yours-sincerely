@@ -11,6 +11,7 @@ const optionalSetting = z
   .optional();
 
 export const envSchema = z.object({
+  ANTHROPIC_API_KEY: optionalSetting,
   EXPO_ACCESS_TOKEN: optionalSetting,
   RESEND_API_KEY: optionalSetting,
   RESET_LINK_ORIGIN: optionalSetting
@@ -20,6 +21,7 @@ export const envSchema = z.object({
 });
 
 export const env = envSchema.parse({
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   EXPO_ACCESS_TOKEN: process.env.EXPO_ACCESS_TOKEN,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESET_LINK_ORIGIN: process.env.RESET_LINK_ORIGIN,
@@ -31,3 +33,10 @@ export const RESET_EMAIL_MODE = resetEmailModeOf(
 );
 
 export const RESET_EMAIL_WARNING = resetEmailWarningOf(RESET_EMAIL_MODE);
+
+/** Logged once at boot: a production server without a key publishes every
+    letter unchecked, which is legal but should not happen by accident. */
+export const MODERATION_WARNING =
+  env.ANTHROPIC_API_KEY === undefined && process.env.NODE_ENV === "production"
+    ? "ANTHROPIC_API_KEY is not set: new letters publish without the moderation check"
+    : null;

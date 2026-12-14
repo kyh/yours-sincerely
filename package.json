@@ -37,6 +37,7 @@
   "devDependencies": {
     "@interfere/landmines": "0.1.1",
     "@kyh/tsconfig": "catalog:",
+    "@opentelemetry/api": "^1.10.0",
     "@orpc/client": "catalog:",
     "@repo/contract": "workspace:*",
     "@types/node": "catalog:",

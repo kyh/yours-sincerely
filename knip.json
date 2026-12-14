@@ -5,7 +5,8 @@
   "ignoreBinaries": ["ffmpeg"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/legacy-session-fixture/*.ts"]
+      "entry": ["scripts/legacy-session-fixture/*.ts"],
+      "ignoreDependencies": ["@opentelemetry/api"]
     },
     "apps/expo": {
       "entry": ["modules/*/src/*.web.ts"],

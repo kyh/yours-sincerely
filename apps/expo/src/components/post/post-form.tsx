@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextInput, useWindowDimensions, View } from "react-native";
 import { POST_EXPIRY_DAYS } from "@repo/contract/post/post-content";
 import { ANONYMOUS_DISPLAY_NAME, resolveDisplayName } from "@repo/contract/user/user-display";
-import { createPostInput } from "@repo/contract/post/post-schema";
+import { HELD_POST_MESSAGE, createPostInput } from "@repo/contract/post/post-schema";
 import type { CreatePostInput } from "@repo/contract/post/post-schema";
 import { useMutation } from "@tanstack/react-query";
 import { addDays, format } from "date-fns";
@@ -76,13 +76,22 @@ export const PostForm = ({
       onError: (err) => {
         toast.error(err.message);
       },
-      onSuccess: () => {
+      onSuccess: (data) => {
         void ignoreRejection(clearPostDraft());
         setContent("");
         setError(null);
         setExpiry(addDays(new Date(), POST_EXPIRY_DAYS));
         void ignoreRejection(afterPostCreated());
         onSuccess?.();
+
+        if (data.post?.status === "HELD") {
+          setTimeout(() => {
+            toast.info(HELD_POST_MESSAGE);
+          }, 500);
+
+          return;
+        }
+
         void ignoreRejection(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
         setTimeout(() => {
           toast.success("Your love letter has been published");
