@@ -1,3 +1,4 @@
+import { adminRouter } from "./admin/admin-router.ts";
 import { authRouter } from "./auth/auth-router.ts";
 import { blockRouter } from "./block/block-router.ts";
 import { flagRouter } from "./flag/flag-router.ts";
@@ -12,6 +13,7 @@ import { userRouter } from "./user/user-router.ts";
 /** Checked against `@repo/contract`: a router missing from here, or one wired to
     the wrong key, is a type error rather than a 404 in production. */
 export const appRouter = os.router({
+  admin: adminRouter,
   auth: authRouter,
   block: blockRouter,
   flag: flagRouter,

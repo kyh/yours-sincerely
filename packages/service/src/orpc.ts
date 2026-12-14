@@ -64,3 +64,24 @@ export const requireUser = base.middleware(async ({ context, next }) => {
     },
   });
 });
+
+/**
+ * Requires a session whose user has `role = 'ADMIN'`. Pairs with the `admin`
+ * contract. An anonymous call answers 401 like `requireUser`; anyone else signed
+ * in answers 403. Apply it on the implementer for the same reason.
+ */
+export const requireAdmin = base.middleware(async ({ context, next }) => {
+  if (!context.user) {
+    throw new ORPCError("UNAUTHORIZED");
+  }
+
+  if (context.user.role !== "ADMIN") {
+    throw new ORPCError("FORBIDDEN");
+  }
+
+  return await next({
+    context: {
+      user: context.user,
+    },
+  });
+});

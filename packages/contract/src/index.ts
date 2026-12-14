@@ -4,6 +4,7 @@ import type {
   RouterContractClient,
 } from "@orpc/contract";
 
+import { adminContract } from "./admin/admin-contract.ts";
 import { authContract } from "./auth/auth-contract.ts";
 import { blockContract } from "./block/block-contract.ts";
 import { flagContract } from "./flag/flag-contract.ts";
@@ -17,6 +18,7 @@ import { userContract } from "./user/user-contract.ts";
 /** The whole wire API. `@repo/service` implements it; clients type against it
     without importing a line of server code. */
 export const contract = {
+  admin: adminContract,
   auth: authContract,
   block: blockContract,
   flag: flagContract,
