@@ -9,7 +9,7 @@ const IDENTITY_SCOPE: MutationScope = { id: "identity" };
 
 /**
  * For the mutations the contract declares with `mintingBase`: createPost,
- * createLike, createFlag, createBlock. Without a cookie, two in flight would each mint one,
+ * createLike, createFlag, reportPost, createBlock. Without a cookie, two in flight would each mint one,
  * the browser would keep whichever Set-Cookie lands last, and the other write
  * would belong to nobody. One shared TanStack scope runs them one at a time, so
  * every write after the first carries its cookie. Expo's lock over

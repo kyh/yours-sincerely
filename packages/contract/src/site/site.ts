@@ -16,5 +16,3 @@ const mailto = (subject: string) =>
 /** The subject carries the account id so support mail can be traced to it. */
 export const supportMailto = (userId?: string | null) =>
   mailto(`Support: ${userId ?? "anonymous"}`);
-
-export const reportPostMailto = (postId: string) => mailto(`Report YS Post: ${postId}`);

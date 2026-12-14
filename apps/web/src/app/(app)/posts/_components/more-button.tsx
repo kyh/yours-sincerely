@@ -12,20 +12,19 @@ import {
   AlertDialogTitle,
 } from "@repo/ui/components/alert-dialog";
 import { postMenuActions } from "@repo/contract/post/post-menu";
-import { reportPostMailto } from "@repo/contract/site/site";
 import {
   ResponsiveMenu,
   ResponsiveMenuContent,
   ResponsiveMenuItem,
-  ResponsiveMenuLinkItem,
   ResponsiveMenuTrigger,
 } from "@repo/ui/components/responsive-menu";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BanIcon, FlagIcon, MoreVerticalIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
+import { BanIcon, FlagIcon, MoreVerticalIcon, Trash2Icon } from "lucide-react";
 
 import type { FeedPost } from "@repo/contract";
-import { afterBlocksChanged, afterPostDeleted, afterPostFlagged } from "#/lib/query-policies.ts";
+import { afterBlocksChanged, afterPostDeleted } from "#/lib/query-policies.ts";
+import { ReportDialog } from "./report-dialog.tsx";
 import { useIdentityScope } from "./use-identity-scope.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
@@ -35,7 +34,7 @@ interface Props {
   onDeleted?: () => void;
 }
 
-type Overlay = "menu" | "delete" | "block";
+type Overlay = "menu" | "report" | "delete" | "block";
 
 export const MoreButton = ({ post, onDeleted }: Props) => {
   const queryClient = useQueryClient();
@@ -72,18 +71,6 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
 
   const identityScope = useIdentityScope();
 
-  const flagMutation = useMutation(
-    orpc.flag.createFlag.mutationOptions({
-      onError: (error) => toast.error(error.message),
-      onSuccess: () => {
-        closeOverlay("menu");
-        toast.success("You have flagged this post, we will be reviewing it shortly");
-        void afterPostFlagged(queryClient);
-      },
-      scope: identityScope,
-    }),
-  );
-
   const blockMutation = useMutation(
     orpc.block.createBlock.mutationOptions({
       onError: (error) => toast.error(error.message),
@@ -100,6 +87,7 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
 
   const confirmations = (
     <>
+      <ReportDialog postId={post.id} {...overlayState("report")} />
       <AlertDialog {...overlayState("delete")}>
         <AlertDialogContent finalFocus={triggerRef}>
           <AlertDialogHeader>
@@ -164,10 +152,16 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
           description="Options for this post"
           drawerListClassName="mt-4 flex flex-col font-medium *:border *:border-transparent"
         >
-          <ResponsiveMenuLinkItem href={reportPostMailto(post.id)}>
-            <FlagIcon aria-hidden="true" className="size-4" />
-            Report Post
-          </ResponsiveMenuLinkItem>
+          {actions.includes("report") && (
+            <ResponsiveMenuItem
+              onClick={() => {
+                setOverlay("report");
+              }}
+            >
+              <FlagIcon aria-hidden="true" className="size-4" />
+              Report Post
+            </ResponsiveMenuItem>
+          )}
           {actions.includes("delete") && (
             <ResponsiveMenuItem
               onClick={() => {
@@ -176,18 +170,6 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
             >
               <Trash2Icon aria-hidden="true" className="size-4" />
               Delete Post
-            </ResponsiveMenuItem>
-          )}
-          {actions.includes("flag") && (
-            <ResponsiveMenuItem
-              closeOnClick={false}
-              loading={flagMutation.isPending}
-              onClick={() => {
-                flagMutation.mutate({ postId: post.id });
-              }}
-            >
-              <TriangleAlertIcon aria-hidden="true" className="size-4" />
-              Mark as inappropriate
             </ResponsiveMenuItem>
           )}
           {actions.includes("block") && (

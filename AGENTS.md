@@ -34,7 +34,7 @@ Everything is committed except `node_modules`, `.env` and `.env.database`, inclu
 
 `POSTGRES_URL` fails closed the same way. Only tests fall back, to a URL nothing listens on; anything else without it throws `Missing POSTGRES_URL`, development included, because local Supabase has no fixed port to guess. Any URL passes the build — postgres.js connects lazily, and CI's build uses an unreachable one.
 
-Every other key in `.env.example` may stay empty: a missing one disables its feature rather than crashing boot. `packages/service/AGENTS.md` says what each does when empty (reset mail, `RESET_LINK_ORIGIN`).
+Every other key in `.env.example` may stay empty: a missing one disables its feature rather than crashing boot. `packages/service/AGENTS.md` says what each does when empty (reset and report mail, `REPORT_EMAIL_TO`, `RESET_LINK_ORIGIN`).
 
 ## Login
 
@@ -160,7 +160,7 @@ On Android it is the opposite: `apps/mobile/android/app/build.gradle` declares `
 
 - **TypeScript is split across two catalogs.** The default catalog is on v7; Expo sits on `catalog:expo` (`~6.0.3`), the version Expo SDK 58 blesses. Next shells out to the local `tsc` CLI, so `next build` still type-checks on TS 7. The other Expo pins are in `apps/expo/AGENTS.md`.
 - **`lightningcss` is pinned** via `overrides` in `pnpm-workspace.yaml` (pnpm 12 reads overrides there, not from `package.json`).
-- **Every env var `next build` reads must be in `build.env` in `turbo.json`.** Turbo's strict env mode strips undeclared system variables, and Vercel supplies env as system variables; `.env` (loaded inside the task by `dotenv`) hides the gap locally. A missing `COOKIE_SECRET` or `POSTGRES_URL` fails the Vercel build; a missing optional var builds silently without it, outside the cache key. The build loads `packages/service` at module level: `COOKIE_SECRET`, `COOKIE_SECRET_LEGACY` (`auth/session.ts`), `POSTGRES_URL` (`db/src/drizzle-client.ts`), `EXPO_ACCESS_TOKEN`, `RESEND_API_KEY`, `RESET_LINK_ORIGIN` (`env.ts`). Do not move them back to `globalEnv`: there they bust every typecheck and test cache.
+- **Every env var `next build` reads must be in `build.env` in `turbo.json`.** Turbo's strict env mode strips undeclared system variables, and Vercel supplies env as system variables; `.env` (loaded inside the task by `dotenv`) hides the gap locally. A missing `COOKIE_SECRET` or `POSTGRES_URL` fails the Vercel build; a missing optional var builds silently without it, outside the cache key. The build loads `packages/service` at module level: `COOKIE_SECRET`, `COOKIE_SECRET_LEGACY` (`auth/session.ts`), `POSTGRES_URL` (`db/src/drizzle-client.ts`), `EXPO_ACCESS_TOKEN`, `REPORT_EMAIL_TO`, `RESEND_API_KEY`, `RESET_LINK_ORIGIN` (`env.ts`). Do not move them back to `globalEnv`: there they bust every typecheck and test cache.
 - **The RPC wire can change freely until the Expo app is in the stores.** Until then, every client ships with the server: the web app, and the legacy Capacitor app that loads it live. A store build keeps the `@orpc/client` it was built with. After release, an oRPC bump that changes the wire (as beta.34 did, by dropping `inferable` from error bodies) must keep answering old builds. From that bump on, clients send a version header, and the server serves the old shape to any call without one.
 
 ## Stack and structure
