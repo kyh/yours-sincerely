@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 
-import { and, eq, inArray, like } from "@repo/db";
+import { and, eq, inArray } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
-import { flag, post, rateLimit, user } from "@repo/db/drizzle-schema";
-import { inSequence } from "@repo/contract/in-sequence";
+import { flag, post, user } from "@repo/db/drizzle-schema";
 
 import { callerFor, createCaller } from "../test-support/router-caller.test-utils.ts";
 import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
-import { enforceRateLimits, RATE_LIMITS, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
 
 after(async () => {
   await db.$client.end();
@@ -126,30 +124,3 @@ test(
     assert.equal(await db.$count(user), before);
   },
 );
-
-test("a report refused by the per-IP limit mints nobody", { skip: dbSuiteSkip }, async () => {
-  const fixture = await createFixture();
-  const ip = "203.0.113.77";
-
-  try {
-    await inSequence(
-      Array.from({ length: RATE_LIMITS.reportPostPerIp.limit }, (_, index) => index),
-      async () => {
-        await enforceRateLimits(db, [{ key: rateLimitIpKey(ip), name: "reportPostPerIp" }]);
-      },
-    );
-
-    const before = await db.$count(user);
-
-    await assert.rejects(
-      createCaller(null, ip).flag.reportPost({ postId: fixture.postId, reason: "spam" }),
-      /Too many attempts/u,
-    );
-
-    assert.equal(await db.$count(user), before);
-    assert.equal(await db.$count(flag, eq(flag.postId, fixture.postId)), 0);
-  } finally {
-    await db.delete(rateLimit).where(like(rateLimit.bucket, "reportPostPerIp:%"));
-    await fixture.cleanup();
-  }
-});

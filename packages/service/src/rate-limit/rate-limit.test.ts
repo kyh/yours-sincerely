@@ -4,7 +4,8 @@ import { after, test } from "node:test";
 
 import { eq, like } from "@repo/db";
 import { db } from "@repo/db/drizzle-client";
-import { rateLimit, user } from "@repo/db/drizzle-schema";
+import { flag, post, rateLimit, user } from "@repo/db/drizzle-schema";
+import { inSequence } from "@repo/contract/in-sequence";
 
 import { createUserIfNotExists } from "../auth/auth-utils.ts";
 import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
@@ -127,6 +128,47 @@ test(
       );
     } finally {
       await db.delete(user).where(eq(user.displayName, displayName));
+    }
+  },
+);
+
+test(
+  "a report refused per IP is refused before it mints anyone",
+  { skip: dbSuiteSkip },
+  async () => {
+    const clientIp = `test-${randomUUID()}`;
+    const authorId = randomUUID();
+    const postId = randomUUID();
+
+    await db.insert(user).values({ displayName: "Author", id: authorId });
+    await db.insert(post).values({
+      content: "A letter",
+      createdBy: "Author",
+      id: postId,
+      updatedAt: new Date().toISOString(),
+      userId: authorId,
+    });
+
+    try {
+      await inSequence(
+        Array.from({ length: RATE_LIMITS.reportPostPerIp.limit }, (_, index) => index),
+        async () => {
+          await enforceRateLimits(db, [{ key: rateLimitIpKey(clientIp), name: "reportPostPerIp" }]);
+        },
+      );
+
+      const before = await db.$count(user);
+
+      await assert.rejects(
+        createCaller(null, clientIp).flag.reportPost({ postId, reason: "spam" }),
+        TOO_MANY,
+      );
+
+      assert.equal(await db.$count(user), before);
+      assert.equal(await db.$count(flag, eq(flag.postId, postId)), 0);
+    } finally {
+      await db.delete(post).where(eq(post.id, postId));
+      await db.delete(user).where(eq(user.id, authorId));
     }
   },
 );
