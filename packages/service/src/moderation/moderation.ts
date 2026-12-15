@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { getVercelOidcToken } from "@vercel/oidc";
 
-import { env } from "../env.ts";
+import { env, MODERATION_ENABLED } from "../env.ts";
 import {
   MODERATION_SYSTEM_PROMPT,
   moderatePostCore,
@@ -10,21 +11,23 @@ import {
   verdictFromResponse,
 } from "./moderation-core.ts";
 
-const MODERATION_MODEL = "claude-haiku-5-5";
+const AI_GATEWAY_URL = "https://ai-gateway.vercel.sh";
+
+const MODERATION_MODEL = "anthropic/claude-haiku-5.5";
 
 const MODERATION_TIMEOUT_MS = 4000;
 
-const client =
-  env.ANTHROPIC_API_KEY === undefined
-    ? undefined
-    : new Anthropic({
-        apiKey: env.ANTHROPIC_API_KEY,
-        maxRetries: 0,
-        timeout: MODERATION_TIMEOUT_MS,
-      });
+const gatewayToken = async () => env.AI_GATEWAY_API_KEY ?? (await getVercelOidcToken());
 
-const classifyWith = (anthropic: Anthropic) => async (content: string) => {
-  const response = await anthropic.messages.parse({
+const classify = async (content: string) => {
+  const gateway = new Anthropic({
+    apiKey: await gatewayToken(),
+    baseURL: AI_GATEWAY_URL,
+    maxRetries: 0,
+    timeout: MODERATION_TIMEOUT_MS,
+  });
+
+  const response = await gateway.messages.parse({
     max_tokens: 512,
     messages: [{ content: moderationUserMessage(content), role: "user" }],
     model: MODERATION_MODEL,
@@ -36,10 +39,11 @@ const classifyWith = (anthropic: Anthropic) => async (content: string) => {
   return verdictFromResponse(response);
 };
 
-/** Publish or hold a new letter. Never throws; fails open. See `moderatePostCore`. */
+/** Publish or hold a new letter, asking Claude Haiku through the Vercel AI
+    Gateway. Never throws; fails open. See `moderatePostCore`. */
 export const moderatePost = async (content: string) =>
   await moderatePostCore(content, {
-    classify: client === undefined ? undefined : classifyWith(client),
+    classify: MODERATION_ENABLED ? classify : undefined,
     logError: (line) => {
       console.error(line);
     },

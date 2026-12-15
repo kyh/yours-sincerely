@@ -10,7 +10,7 @@
     "build": {
       "dependsOn": ["^topo"],
       "env": [
-        "ANTHROPIC_API_KEY",
+        "AI_GATEWAY_API_KEY",
         "COOKIE_SECRET",
         "COOKIE_SECRET_LEGACY",
         "EXPO_ACCESS_TOKEN",

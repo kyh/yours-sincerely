@@ -702,6 +702,9 @@ importers:
       '@repo/db':
         specifier: workspace:*
         version: link:../db
+      '@vercel/oidc':
+        specifier: ^5.0.2
+        version: 5.0.2
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
