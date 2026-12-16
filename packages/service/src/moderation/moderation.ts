@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { ContentFilterFinishReasonError } from "openai/error";
 import { zodResponseFormat } from "openai/helpers/zod";
 import { getVercelOidcToken } from "@vercel/oidc";
 
@@ -27,24 +28,35 @@ const classify = async (content: string) => {
     timeout: MODERATION_TIMEOUT_MS,
   });
 
-  const completion = await gateway.chat.completions.parse({
-    max_completion_tokens: 1024,
-    messages: [
-      { content: MODERATION_SYSTEM_PROMPT, role: "system" },
-      { content: moderationUserMessage(content), role: "user" },
-    ],
-    model: MODERATION_MODEL,
-    reasoning_effort: "low",
-    response_format: zodResponseFormat(moderationVerdict, "moderation_verdict"),
-  });
+  try {
+    const completion = await gateway.chat.completions.parse({
+      max_completion_tokens: 1024,
+      messages: [
+        { content: MODERATION_SYSTEM_PROMPT, role: "system" },
+        { content: moderationUserMessage(content), role: "user" },
+      ],
+      model: MODERATION_MODEL,
+      reasoning_effort: "low",
+      response_format: zodResponseFormat(moderationVerdict, "moderation_verdict"),
+    });
 
-  const [choice] = completion.choices;
+    const [choice] = completion.choices;
 
-  if (choice === undefined) {
-    throw new Error("moderation answer had no choices");
+    if (choice === undefined) {
+      throw new Error("moderation answer had no choices");
+    }
+
+    return verdictFromChoice(choice);
+  } catch (error) {
+    if (error instanceof ContentFilterFinishReasonError) {
+      return verdictFromChoice({
+        finish_reason: "content_filter",
+        message: { parsed: null, refusal: null },
+      });
+    }
+
+    throw error;
   }
-
-  return verdictFromChoice(choice);
 };
 
 /** Publish or hold a new letter, asking an OpenAI model through the Vercel AI
