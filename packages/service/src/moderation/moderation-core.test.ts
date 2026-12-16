@@ -6,7 +6,7 @@ import {
   moderatePostCore,
   moderationUserMessage,
   moderationVerdict,
-  verdictFromResponse,
+  verdictFromChoice,
 } from "./moderation-core.ts";
 import type { ModerationVerdict } from "./moderation-core.ts";
 
@@ -113,20 +113,34 @@ test("a failing classifier fails open and logs why", async () => {
   assert.match(logged[0] ?? "", /timed out/u);
 });
 
-test("a refusal holds the letter; an unparsed answer throws so the check fails open", () => {
-  assert.deepEqual(verdictFromResponse({ parsed_output: null, stop_reason: "refusal" }), {
+test("a refusal or content filter holds the letter; an unparsed answer throws so the check fails open", () => {
+  const held = {
     allowed: false,
     category: "other",
     reason: "The moderation model declined to read this letter.",
-  });
+  };
+
+  assert.deepEqual(
+    verdictFromChoice({ finish_reason: "stop", message: { parsed: null, refusal: "I can't" } }),
+    held,
+  );
+  assert.deepEqual(
+    verdictFromChoice({
+      finish_reason: "content_filter",
+      message: { parsed: null, refusal: null },
+    }),
+    held,
+  );
 
   const verdict: ModerationVerdict = { allowed: true, category: "none", reason: "Fine" };
   assert.deepEqual(
-    verdictFromResponse({ parsed_output: verdict, stop_reason: "end_turn" }),
+    verdictFromChoice({ finish_reason: "stop", message: { parsed: verdict, refusal: null } }),
     verdict,
   );
 
-  assert.throws(() => verdictFromResponse({ parsed_output: null, stop_reason: "max_tokens" }));
+  assert.throws(() =>
+    verdictFromChoice({ finish_reason: "length", message: { parsed: null, refusal: null } }),
+  );
 });
 
 test("the letter reaches the model fenced as data", () => {

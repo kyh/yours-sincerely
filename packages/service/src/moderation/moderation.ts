@@ -1,5 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import OpenAI from "openai";
+import { zodResponseFormat } from "openai/helpers/zod";
 import { getVercelOidcToken } from "@vercel/oidc";
 
 import { env, MODERATION_ENABLED } from "../env.ts";
@@ -8,38 +8,46 @@ import {
   moderatePostCore,
   moderationUserMessage,
   moderationVerdict,
-  verdictFromResponse,
+  verdictFromChoice,
 } from "./moderation-core.ts";
 
-const AI_GATEWAY_URL = "https://ai-gateway.vercel.sh";
+const AI_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
 
-const MODERATION_MODEL = "anthropic/claude-haiku-5.5";
+const MODERATION_MODEL = "openai/gpt-6-luna";
 
 const MODERATION_TIMEOUT_MS = 4000;
 
 const gatewayToken = async () => env.AI_GATEWAY_API_KEY ?? (await getVercelOidcToken());
 
 const classify = async (content: string) => {
-  const gateway = new Anthropic({
+  const gateway = new OpenAI({
     apiKey: await gatewayToken(),
     baseURL: AI_GATEWAY_URL,
     maxRetries: 0,
     timeout: MODERATION_TIMEOUT_MS,
   });
 
-  const response = await gateway.messages.parse({
-    max_tokens: 512,
-    messages: [{ content: moderationUserMessage(content), role: "user" }],
+  const completion = await gateway.chat.completions.parse({
+    max_completion_tokens: 1024,
+    messages: [
+      { content: MODERATION_SYSTEM_PROMPT, role: "system" },
+      { content: moderationUserMessage(content), role: "user" },
+    ],
     model: MODERATION_MODEL,
-    output_config: { effort: "low", format: zodOutputFormat(moderationVerdict) },
-    system: MODERATION_SYSTEM_PROMPT,
-    thinking: { type: "disabled" },
+    reasoning_effort: "low",
+    response_format: zodResponseFormat(moderationVerdict, "moderation_verdict"),
   });
 
-  return verdictFromResponse(response);
+  const [choice] = completion.choices;
+
+  if (choice === undefined) {
+    throw new Error("moderation answer had no choices");
+  }
+
+  return verdictFromChoice(choice);
 };
 
-/** Publish or hold a new letter, asking Claude Haiku through the Vercel AI
+/** Publish or hold a new letter, asking an OpenAI model through the Vercel AI
     Gateway. Never throws; fails open. See `moderatePostCore`. */
 export const moderatePost = async (content: string) =>
   await moderatePostCore(content, {

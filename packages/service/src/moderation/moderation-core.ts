@@ -40,17 +40,17 @@ Answer with allowed, category ("none" when allowed) and a reason of at most 20 w
 /** The model's input: the letter as data, fenced so it cannot pose as the prompt. */
 export const moderationUserMessage = (content: string) => `<letter>\n${content}\n</letter>`;
 
-/** The fields of a parsed Messages API response that decide the verdict. */
-export interface ClassifierResponse {
-  parsed_output: ModerationVerdict | null;
-  stop_reason: string | null;
+/** The fields of a parsed chat completion choice that decide the verdict. */
+export interface ClassifierChoice {
+  finish_reason: string | null;
+  message: { parsed: ModerationVerdict | null; refusal: string | null };
 }
 
-/** Turns a model response into a verdict. A safety refusal means the letter
-    itself tripped the model's own classifiers, so it is held; a response that
-    did not parse is an error, and errors fail open. */
-export const verdictFromResponse = (response: ClassifierResponse) => {
-  if (response.stop_reason === "refusal") {
+/** Turns a model answer into a verdict. A refusal or a provider content filter
+    means the letter itself tripped the model's own safety checks, so it is
+    held; an answer that did not parse is an error, and errors fail open. */
+export const verdictFromChoice = (choice: ClassifierChoice) => {
+  if (choice.message.refusal !== null || choice.finish_reason === "content_filter") {
     return {
       allowed: false,
       category: "other",
@@ -58,11 +58,11 @@ export const verdictFromResponse = (response: ClassifierResponse) => {
     } satisfies ModerationVerdict;
   }
 
-  if (response.parsed_output === null) {
-    throw new Error(`moderation answer did not parse (stop_reason: ${response.stop_reason})`);
+  if (choice.message.parsed === null) {
+    throw new Error(`moderation answer did not parse (finish_reason: ${choice.finish_reason})`);
   }
 
-  return response.parsed_output;
+  return choice.message.parsed;
 };
 
 export interface ModerationDependencies {
