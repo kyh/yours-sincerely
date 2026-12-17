@@ -27,16 +27,18 @@ const takesText = (element: Element | null) => {
   return element instanceof HTMLElement && element.isContentEditable;
 };
 
-/** A keyboard is open while a text field has focus and the page has shrunk well below its tallest. */
-export const keyboardOpen = (view: { editing: boolean; height: number; tallest: number }) =>
-  view.editing && view.height < view.tallest * KEYBOARD_SHRINK;
+/** A keyboard is open while a text field has focus and the page has shrunk well below its resting height. */
+export const keyboardOpen = (view: { editing: boolean; height: number; resting: number }) =>
+  view.editing && view.height < view.resting * KEYBOARD_SHRINK;
 
-const tallestAtWidth = new Map<number, number>();
+const restingHeightAtWidth = new Map<number, number>();
 
 const measure = () => {
   const { innerHeight, innerWidth } = window;
 
-  tallestAtWidth.set(innerWidth, Math.max(tallestAtWidth.get(innerWidth) ?? 0, innerHeight));
+  if (!takesText(document.activeElement) || !restingHeightAtWidth.has(innerWidth)) {
+    restingHeightAtWidth.set(innerWidth, innerHeight);
+  }
 };
 
 const subscribe = (onChange: () => void) => {
@@ -61,7 +63,7 @@ const read = () =>
   keyboardOpen({
     editing: takesText(document.activeElement),
     height: window.innerHeight,
-    tallest: tallestAtWidth.get(window.innerWidth) ?? window.innerHeight,
+    resting: restingHeightAtWidth.get(window.innerWidth) ?? window.innerHeight,
   });
 
 const readOnServer = () => false;
