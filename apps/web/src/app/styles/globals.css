@@ -83,8 +83,8 @@ body {
   z-index: 1;
 }
 
-@media (max-width: 767px) and (min-aspect-ratio: 3/4) and (pointer: coarse) {
-  .area-nav {
+@media (max-width: 767px) {
+  .area-nav[data-keyboard-open] {
     display: none;
   }
 }
