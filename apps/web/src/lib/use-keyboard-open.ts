@@ -31,15 +31,12 @@ const takesText = (element: Element | null) => {
 export const keyboardOpen = (view: { editing: boolean; height: number; tallest: number }) =>
   view.editing && view.height < view.tallest * KEYBOARD_SHRINK;
 
-const seen = { tallest: 0, width: 0 };
+const tallestAtWidth = new Map<number, number>();
 
 const measure = () => {
-  if (window.innerWidth !== seen.width) {
-    seen.width = window.innerWidth;
-    seen.tallest = 0;
-  }
+  const { innerHeight, innerWidth } = window;
 
-  seen.tallest = Math.max(seen.tallest, window.innerHeight);
+  tallestAtWidth.set(innerWidth, Math.max(tallestAtWidth.get(innerWidth) ?? 0, innerHeight));
 };
 
 const subscribe = (onChange: () => void) => {
@@ -64,7 +61,7 @@ const read = () =>
   keyboardOpen({
     editing: takesText(document.activeElement),
     height: window.innerHeight,
-    tallest: seen.tallest,
+    tallest: tallestAtWidth.get(window.innerWidth) ?? window.innerHeight,
   });
 
 const readOnServer = () => false;
