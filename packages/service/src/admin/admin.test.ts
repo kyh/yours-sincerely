@@ -210,8 +210,8 @@ test("dismissing the reports that hid a letter brings it back", { skip: dbSuiteS
   try {
     const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
     assert.deepEqual(
-      posts.map((row) => [row.flagCount, row.hidden]),
-      [[4, true]],
+      posts.map((row) => [row.flagCount, row.hidden, row.permalinkHidden]),
+      [[4, true, true]],
     );
 
     await assert.rejects(fixture.authorCaller.post.getPost({ postId: fixture.letterId }), {
@@ -222,8 +222,8 @@ test("dismissing the reports that hid a letter brings it back", { skip: dbSuiteS
 
     const restored = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
     assert.deepEqual(
-      restored.posts.map((row) => [row.flagCount, row.hidden]),
-      [[0, false]],
+      restored.posts.map((row) => [row.flagCount, row.hidden, row.permalinkHidden]),
+      [[0, false, false]],
     );
 
     const { post: visible } = await fixture.authorCaller.post.getPost({
@@ -234,6 +234,31 @@ test("dismissing the reports that hid a letter brings it back", { skip: dbSuiteS
   } finally {
     await db.delete(flag).where(inArray(flag.userId, reporterIds));
     await db.delete(user).where(inArray(user.id, reporterIds));
+    await fixture.cleanup();
+  }
+});
+
+test("a hidden comment still opens on its visible letter", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+  const commentId = randomUUID();
+
+  await db.insert(post).values({
+    content: "A comment under the letter, long enough to satisfy the content floor.",
+    createdBy: "Author",
+    flagCount: 4,
+    id: commentId,
+    parentId: fixture.letterId,
+    updatedAt: new Date().toISOString(),
+    userId: fixture.authorId,
+  });
+
+  try {
+    const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+    const comment = posts.find((row) => row.id === commentId);
+
+    assert.deepEqual([comment?.hidden, comment?.permalinkHidden], [true, false]);
+  } finally {
+    await db.delete(post).where(eq(post.id, commentId));
     await fixture.cleanup();
   }
 });

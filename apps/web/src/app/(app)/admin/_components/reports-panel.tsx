@@ -57,7 +57,9 @@ export const ReportsPanel = () => {
                 <span className="text-muted-foreground text-xs">
                   Reported by {resolveDisplayName(report.reporterName)} ·{" "}
                   <Ago date={report.createdAt} />
-                  {report.countsTowardHide === false && " · new account, doesn't count toward hide"}
+                  {!report.resolved &&
+                    report.countsTowardHide === false &&
+                    " · new account, doesn't count toward hide"}
                 </span>
                 <span>
                   {report.comment ?? <em className="text-muted-foreground">No reason given</em>}

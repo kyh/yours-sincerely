@@ -55,9 +55,13 @@ export const AdminPostCard = ({
             <span>comment</span>
           </>
         )}
-        {post.hidden ? (
-          <span className="ml-auto">Hidden by flags</span>
-        ) : (
+        {post.hidden && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>hidden by flags</span>
+          </>
+        )}
+        {!post.permalinkHidden && (
           <Link href={permalinkOf(post)} className="ml-auto hover:underline">
             Open
           </Link>

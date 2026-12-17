@@ -36,8 +36,10 @@ interface AdminPost {
   createdAt: string;
   createdBy: string | null;
   flagCount: number;
-  /** Auto-hidden by flags: out of the feed, and its permalink answers 404. */
+  /** Auto-hidden by flags: out of the feed and off its letter's page. */
   hidden: boolean;
+  /** The page `permalinkOf` opens (the letter, for a comment) answers 404. */
+  permalinkHidden: boolean;
   id: string;
   likeCount: number;
   parentId: string | null;

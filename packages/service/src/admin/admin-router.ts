@@ -30,6 +30,7 @@ const adminPostColumns = {
   createdBy: post.createdBy,
   flagCount: post.flagCount,
   hidden: sql<boolean>`${post.flagCount} > ${FLAG_HIDE_THRESHOLD}`,
+  permalinkHidden: sql<boolean>`coalesce((SELECT parent."flagCount" FROM ${post} parent WHERE parent."id" = ${post.parentId}), ${post.flagCount}) > ${FLAG_HIDE_THRESHOLD}`,
   id: post.id,
   likeCount: post.likeCount,
   parentId: post.parentId,
