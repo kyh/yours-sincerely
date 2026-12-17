@@ -38,7 +38,7 @@ export const AdminPostCard = ({
   const author = resolveDisplayName(post.createdBy);
 
   return (
-    <article className="outline-border flex flex-col gap-3 rounded-md px-3 py-3 outline -outline-offset-1">
+    <article className="outline-border flex select-text flex-col gap-3 rounded-md px-3 py-3 outline -outline-offset-1">
       <header className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <Link
           href={adminHref({ tab: "posts", userId: post.userId })}
@@ -55,11 +55,15 @@ export const AdminPostCard = ({
             <span>comment</span>
           </>
         )}
-        <Link href={permalinkOf(post)} className="ml-auto hover:underline">
-          Open
-        </Link>
+        {post.hidden ? (
+          <span className="ml-auto">Hidden by flags</span>
+        ) : (
+          <Link href={permalinkOf(post)} className="ml-auto hover:underline">
+            Open
+          </Link>
+        )}
       </header>
-      <p className="line-clamp-6 text-sm whitespace-pre-wrap">{post.content}</p>
+      <p className="text-sm whitespace-pre-wrap">{post.content}</p>
       <p className="text-muted-foreground text-xs">
         {post.likeCount} likes · {post.commentCount} comments · {post.flagCount} flags counting
         toward hide

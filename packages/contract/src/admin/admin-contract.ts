@@ -36,6 +36,8 @@ interface AdminPost {
   createdAt: string;
   createdBy: string | null;
   flagCount: number;
+  /** Auto-hidden by flags: out of the feed, and its permalink answers 404. */
+  hidden: boolean;
   id: string;
   likeCount: number;
   parentId: string | null;

@@ -5,6 +5,7 @@ import { ORPCError } from "@orpc/server";
 
 import type { ORPCContext } from "../orpc.ts";
 import { os, requireAdmin } from "../orpc.ts";
+import { FLAG_HIDE_THRESHOLD } from "../post/post-utils.ts";
 
 const admin = os.admin.use(requireAdmin);
 
@@ -28,6 +29,7 @@ const adminPostColumns = {
   createdAt: post.createdAt,
   createdBy: post.createdBy,
   flagCount: post.flagCount,
+  hidden: sql<boolean>`${post.flagCount} > ${FLAG_HIDE_THRESHOLD}`,
   id: post.id,
   likeCount: post.likeCount,
   parentId: post.parentId,
@@ -211,10 +213,13 @@ export const adminRouter = {
     return { bannedUserCount, openReportCount, postCount, userCount };
   }),
 
+  /** Dismissing judges the reports unfounded, so they stop counting toward
+      auto-hide too: the `Flag_countsTowardHide` update trigger takes them off
+      `Post.flagCount`, and a letter they hid comes back. */
   resolveReports: admin.resolveReports.handler(async ({ context, input }) => {
     const resolved = await context.db
       .update(flag)
-      .set({ resolved: true })
+      .set({ countsTowardHide: false, resolved: true })
       .where(and(eq(flag.postId, input.postId), eq(flag.resolved, false)))
       .returning({ postId: flag.postId });
 

@@ -192,3 +192,48 @@ test("the dashboard is closed to everyone else", { skip: dbSuiteSkip }, async ()
     await fixture.cleanup();
   }
 });
+
+test("dismissing the reports that hid a letter brings it back", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+  const reporterIds = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  const updatedAt = new Date().toISOString();
+
+  await db
+    .insert(user)
+    .values(
+      reporterIds.map((id) => ({ displayName: "Registered", email: `${id}@example.test`, id })),
+    );
+  await db
+    .insert(flag)
+    .values(reporterIds.map((userId) => ({ postId: fixture.letterId, updatedAt, userId })));
+
+  try {
+    const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+    assert.deepEqual(
+      posts.map((row) => [row.flagCount, row.hidden]),
+      [[4, true]],
+    );
+
+    await assert.rejects(fixture.authorCaller.post.getPost({ postId: fixture.letterId }), {
+      code: "NOT_FOUND",
+    });
+
+    await fixture.adminCaller.admin.resolveReports({ postId: fixture.letterId });
+
+    const restored = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+    assert.deepEqual(
+      restored.posts.map((row) => [row.flagCount, row.hidden]),
+      [[0, false]],
+    );
+
+    const { post: visible } = await fixture.authorCaller.post.getPost({
+      postId: fixture.letterId,
+    });
+
+    assert.equal(visible.id, fixture.letterId);
+  } finally {
+    await db.delete(flag).where(inArray(flag.userId, reporterIds));
+    await db.delete(user).where(inArray(user.id, reporterIds));
+    await fixture.cleanup();
+  }
+});
