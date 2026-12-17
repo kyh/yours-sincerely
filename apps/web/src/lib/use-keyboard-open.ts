@@ -35,27 +35,31 @@ const restingHeightAtWidth = new Map<number, number>();
 
 const measure = () => {
   const { innerHeight, innerWidth } = window;
+  const resting = restingHeightAtWidth.get(innerWidth);
 
-  if (!takesText(document.activeElement) || !restingHeightAtWidth.has(innerWidth)) {
-    restingHeightAtWidth.set(innerWidth, innerHeight);
-  }
+  restingHeightAtWidth.set(
+    innerWidth,
+    takesText(document.activeElement) && resting !== undefined
+      ? Math.max(resting, innerHeight)
+      : innerHeight,
+  );
 };
 
 const subscribe = (onChange: () => void) => {
-  const handle = () => {
+  const onResize = () => {
     measure();
     onChange();
   };
 
   measure();
-  window.addEventListener("resize", handle);
-  document.addEventListener("focusin", handle);
-  document.addEventListener("focusout", handle);
+  window.addEventListener("resize", onResize);
+  document.addEventListener("focusin", onChange);
+  document.addEventListener("focusout", onChange);
 
   return () => {
-    window.removeEventListener("resize", handle);
-    document.removeEventListener("focusin", handle);
-    document.removeEventListener("focusout", handle);
+    window.removeEventListener("resize", onResize);
+    document.removeEventListener("focusin", onChange);
+    document.removeEventListener("focusout", onChange);
   };
 };
 
