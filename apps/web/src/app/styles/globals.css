@@ -83,6 +83,19 @@ body {
   z-index: 1;
 }
 
+@media (max-width: 767px) {
+  body:has(
+      :is(
+        input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]),
+        textarea,
+        [contenteditable="true"]
+      ):focus
+    )
+    .area-nav {
+    display: none;
+  }
+}
+
 .area-nav::after {
   --size: 30px;
 
