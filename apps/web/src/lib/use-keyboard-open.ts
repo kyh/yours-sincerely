@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** How far the page must shrink below its tallest height at this width to count as a keyboard. */
-export const KEYBOARD_SHRINK = 0.85;
+const KEYBOARD_SHRINK = 0.85;
 
 const NON_TEXT_INPUTS = new Set([
   "button",
@@ -16,8 +15,7 @@ const NON_TEXT_INPUTS = new Set([
   "submit",
 ]);
 
-/** Whether an element takes typed text, so focusing it raises an on-screen keyboard. */
-export const takesText = (element: Element | null) => {
+const takesText = (element: Element | null) => {
   if (element instanceof HTMLTextAreaElement) {
     return true;
   }
