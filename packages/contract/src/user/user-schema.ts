@@ -9,7 +9,7 @@ export const updateUserInput = z
     email: emailAddress.optional(),
   })
   .refine((input) => input.email !== undefined || input.displayName !== undefined, {
-    message: "At least one profile field is required",
+    error: "At least one profile field is required",
   });
 
 export type UpdateUserInput = z.infer<typeof updateUserInput>;
