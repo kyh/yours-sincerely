@@ -696,6 +696,9 @@ importers:
       '@repo/db':
         specifier: workspace:*
         version: link:../db
+      '@vercel/oidc':
+        specifier: ^5.0.2
+        version: 5.0.2
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -711,6 +714,9 @@ importers:
       next:
         specifier: 'catalog:'
         version: 16.5.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      openai:
+        specifier: ^7.74.1
+        version: 7.74.1(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
       resend:
         specifier: ^6.42.0
         version: 6.42.0
@@ -5771,6 +5777,33 @@ packages:
   open@8.4.2:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
+
+  openai@7.74.1:
+    resolution: {integrity: sha512-2XXU2YPPmhc9MxX6C9qmQa7WjhbTRjh3Ix1j70Etcng51iwXu3G85NT5xLgfQq+vugkn4MZd66T0kUA8cgdxFA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
+      ws:
+        optional: true
+      zod:
+        optional: true
 
   ora@3.4.0:
     resolution: {integrity: sha512-eNwHudNbO1folBP3JsZ19v9azXWtQZjICdr3Q0TDPIaeBQ3mXLrh54wM+er0+hSp+dWKf+Z8KM58CYzEyIYxYg==}
@@ -11687,6 +11720,12 @@ snapshots:
       define-lazy-prop: 2.0.0
       is-docker: 2.2.1
       is-wsl: 2.2.0
+
+  openai@7.74.1(undici@7.30.5)(ws@8.23.1)(zod@4.6.7):
+    optionalDependencies:
+      undici: 7.30.5
+      ws: 8.23.1
+      zod: 4.6.7
 
   ora@3.4.0:
     dependencies:

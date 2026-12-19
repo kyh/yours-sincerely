@@ -22,6 +22,11 @@ export const userRole = pgEnum("UserRole", ["USER", "ADMIN"]);
 export const notificationKind = pgEnum("NotificationKind", ["COMMENT"]);
 export const pushPlatform = pgEnum("PushPlatform", ["ios", "android"]);
 
+/** `HELD` is a letter the moderation check kept back for review: saved, served
+    to its author alone, never to the feed. Mirrored by the `PostStatus` type in
+    `@repo/contract/post/post-schema`, which this package cannot import. */
+export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD"]);
+
 export const user = pgTable(
   "User",
   {
@@ -78,7 +83,11 @@ export const post = pgTable(
       .$defaultFn(() => randomUUID()),
     /** Real `Like` rows for this post. NOT including `baseLikeCount`. */
     likeCount: integer().default(0).notNull(),
+    /** Why the moderation check held the post (`category: reason`); null when it
+        published. Admin-only: it never goes on the wire. */
+    moderationNote: text(),
     parentId: text(),
+    status: postStatus().default("PUBLISHED").notNull(),
     updatedAt: timestamp({ mode: "string", precision: 3 })
       .notNull()
       .$defaultFn(isoNow)

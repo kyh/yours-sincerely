@@ -168,7 +168,13 @@ test("mutations hand back only the keys they mean to", { skip: dbSuiteSkip }, as
     });
 
     assert.ok(created);
-    assert.deepEqual(Object.keys(created).toSorted(), ["createdBy", "id", "parentId", "userId"]);
+    assert.deepEqual(Object.keys(created).toSorted(), [
+      "createdBy",
+      "id",
+      "parentId",
+      "status",
+      "userId",
+    ]);
 
     assert.deepEqual(await fixture.caller.post.deletePost({ postId: created.id }), {
       post: { id: created.id },

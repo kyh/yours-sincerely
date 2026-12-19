@@ -35,6 +35,16 @@ export const caller = createRouterClient(appRouter, { context: createContext });
 
 export const orpc = createTanstackQueryUtils(caller);
 
+/**
+ * Calls procedures as a signed-out visitor, whatever cookie the request carries.
+ * For responses a shared cache keeps and serves to everyone (the share cards):
+ * reading as the requester would cache what only they may see, such as their own
+ * held letter, or a blocker's "not found".
+ */
+export const publicCaller = createRouterClient(appRouter, {
+  context: async () => await createORPCContext({ clientIp: undefined, headers: new Headers() }),
+});
+
 export const HydrateClient = (props: { children: React.ReactNode }) => {
   const queryClient = getQueryClient();
 
