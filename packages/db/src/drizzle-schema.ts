@@ -223,7 +223,7 @@ export const flag = pgTable(
   "Flag",
   {
     comment: text(),
-    // WARNING: nullable on purpose (NULL = not yet judged) and set only by the setFlagCountsTowardHide trigger, never the app; read sql/080-reconcile.sql first.
+    // WARNING: nullable on purpose (NULL = not yet judged); the app never sets it true (admin.resolveReports only clears it); read sql/080-reconcile.sql first.
     countsTowardHide: boolean(),
     createdAt: timestamp({ mode: "string", precision: 3 })
       .default(sql`CURRENT_TIMESTAMP`)
