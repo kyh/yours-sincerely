@@ -9,7 +9,6 @@
     },
     "apps/expo": {
       "entry": ["modules/*/src/*.web.ts"],
-      "ignoreDependencies": ["expo-updates"],
       "includeEntryExports": false
     },
     "apps/web": {
