@@ -24,7 +24,7 @@
     "expo-server-sdk": "^8.0.0",
     "next": "catalog:",
     "openai": "^7.74.1",
-    "resend": "^6.42.0",
+    "resend": "^6.48.0",
     "zod": "catalog:"
   },
   "devDependencies": {
