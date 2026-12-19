@@ -83,6 +83,12 @@ body {
   z-index: 1;
 }
 
+@media (max-width: 767px) {
+  .area-nav[data-keyboard-open] {
+    display: none;
+  }
+}
+
 .area-nav::after {
   --size: 30px;
 

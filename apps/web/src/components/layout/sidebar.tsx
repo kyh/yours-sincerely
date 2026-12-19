@@ -7,6 +7,7 @@ import { noop, useQuery } from "@tanstack/react-query";
 import type { AnimationItem } from "lottie-web/build/player/lottie_light";
 
 import { useCurrentYear } from "#/lib/use-current-year.ts";
+import { useKeyboardOpen } from "#/lib/use-keyboard-open.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
 
@@ -78,6 +79,7 @@ export const Sidebar = () => {
   });
 
   const unreadCount = user === null ? 0 : (unread.data?.count ?? 0);
+  const keyboardOpen = useKeyboardOpen();
 
   const iconClassName = "block size-6 dark:invert";
   const [homeIconRef, handleHomeMouseEnter] = useLottieIcon("/icons/home-icon.json");
@@ -85,7 +87,7 @@ export const Sidebar = () => {
   const [userIconRef, handleUserMouseEnter] = useLottieIcon("/icons/user-icon.json");
 
   return (
-    <section className="area-nav">
+    <section className="area-nav" data-keyboard-open={keyboardOpen ? "" : undefined}>
       <nav className="bg-background flex w-full items-start justify-around gap-1 px-2 pb-2 md:-ml-4 md:w-auto md:flex-col md:px-0 md:py-5">
         <Link
           href="/"
