@@ -5,7 +5,7 @@ import { ORPCError } from "@orpc/server";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { Resend } from "resend";
 
-import { env, RESET_EMAIL_MODE } from "../env.ts";
+import { env, EMAIL_MODE } from "../env.ts";
 import { os, requireUser } from "../orpc.ts";
 import { rethrowPgError, UNIQUE_VIOLATION } from "../pg-error.ts";
 import { enforceRateLimits, rateLimitEmailKey, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
@@ -43,7 +43,7 @@ const authed = os.auth.use(requireUser);
 
 export const authRouter = {
   requestPasswordReset: os.auth.requestPasswordReset.handler(async ({ context, input }) => {
-    if (RESET_EMAIL_MODE.kind === "off") {
+    if (EMAIL_MODE.kind === "off") {
       throw new ORPCError("PRECONDITION_FAILED", {
         message: "This site can't send email right now, so a password can't be reset by email.",
       });
@@ -58,8 +58,8 @@ export const authRouter = {
       address: input.email,
       appUrl: env.RESET_LINK_ORIGIN,
       send:
-        RESET_EMAIL_MODE.kind === "resend"
-          ? createResetEmailSender(new Resend(RESET_EMAIL_MODE.apiKey).emails)
+        EMAIL_MODE.kind === "resend"
+          ? createResetEmailSender(new Resend(EMAIL_MODE.apiKey).emails)
           : createResetLogSender(console.info),
     });
 

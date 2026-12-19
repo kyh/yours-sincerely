@@ -14,6 +14,7 @@
         "COOKIE_SECRET_LEGACY",
         "EXPO_ACCESS_TOKEN",
         "POSTGRES_URL",
+        "REPORT_EMAIL_TO",
         "RESEND_API_KEY",
         "RESET_LINK_ORIGIN"
       ]

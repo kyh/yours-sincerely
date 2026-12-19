@@ -22,6 +22,17 @@ export const userRole = pgEnum("UserRole", ["USER", "ADMIN"]);
 export const notificationKind = pgEnum("NotificationKind", ["COMMENT"]);
 export const pushPlatform = pgEnum("PushPlatform", ["ios", "android"]);
 
+/** `FLAG_REASONS` in `@repo/contract/flag/flag-schema`; a service test checks the two match. */
+export const flagReason = pgEnum("FlagReason", [
+  "harassment",
+  "hate",
+  "self_harm",
+  "sexual",
+  "personal_info",
+  "spam",
+  "other",
+]);
+
 export const user = pgTable(
   "User",
   {
@@ -223,12 +234,16 @@ export const flag = pgTable(
   "Flag",
   {
     comment: text(),
+    /** Where the reporter can be reached, when they chose to leave it. */
+    contactEmail: text(),
     // WARNING: nullable on purpose (NULL = not yet judged) and set only by the setFlagCountsTowardHide trigger, never the app; read sql/080-reconcile.sql first.
     countsTowardHide: boolean(),
     createdAt: timestamp({ mode: "string", precision: 3 })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     postId: text().notNull(),
+    /** Set by a report (`flag.reportPost`); NULL on a bare flag and on every flag older than reports. */
+    reason: flagReason(),
     resolved: boolean().default(false).notNull(),
     updatedAt: timestamp({ mode: "string", precision: 3 })
       .notNull()

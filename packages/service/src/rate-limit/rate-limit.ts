@@ -24,6 +24,8 @@ export const RATE_LIMITS = {
   anonymousIdentityPerIp: { limit: 60, windowSeconds: 60 * 60 },
   passwordResetPerEmail: { limit: 5, windowSeconds: 60 * 60 },
   passwordResetPerIp: { limit: 20, windowSeconds: 60 * 60 },
+  reportPostPerIp: { limit: 30, windowSeconds: 60 * 60 },
+  reportPostPerUser: { limit: 10, windowSeconds: 60 * 60 },
   signInPerEmail: { limit: 10, windowSeconds: 15 * 60 },
   signInPerIp: { limit: 60, windowSeconds: 15 * 60 },
   signUpPerIp: { limit: 20, windowSeconds: 60 * 60 },
