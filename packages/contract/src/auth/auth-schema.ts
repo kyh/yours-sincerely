@@ -49,6 +49,6 @@ export const setPasswordFormInput = z
     password: newPassword,
   })
   .refine((form) => form.password === form.confirmPassword, {
-    message: "Passwords don't match",
+    error: "Passwords don't match",
     path: ["confirmPassword"],
   });

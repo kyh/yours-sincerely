@@ -49,8 +49,15 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
             {monthLabels.map((label) => (
               <SvgText
                 key={`${label.x}-${label.text}`}
-                x={Math.min((BLOCK_SIZE + BLOCK_MARGIN) * label.x, width - FONT_SIZE * 3)}
-                y={FONT_SIZE}
+                transform={[
+                  {
+                    translateX: Math.min(
+                      (BLOCK_SIZE + BLOCK_MARGIN) * label.x,
+                      width - FONT_SIZE * 3,
+                    ),
+                  },
+                  { translateY: FONT_SIZE },
+                ]}
                 fontSize={FONT_SIZE}
                 fill={colors.foreground}
               >
@@ -67,7 +74,9 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
                 day === undefined ? null : (
                   <Rect
                     key={day.date}
-                    y={textHeight + (BLOCK_SIZE + BLOCK_MARGIN) * dayIndex}
+                    transform={[
+                      { translateY: textHeight + (BLOCK_SIZE + BLOCK_MARGIN) * dayIndex },
+                    ]}
                     width={BLOCK_SIZE}
                     height={BLOCK_SIZE}
                     rx={BLOCK_RADIUS}
@@ -91,7 +100,7 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
             {LEGEND_LEVELS.map((level) => (
               <Rect
                 key={level}
-                x={(BLOCK_SIZE + BLOCK_MARGIN) * level}
+                transform={[{ translateX: (BLOCK_SIZE + BLOCK_MARGIN) * level }]}
                 width={BLOCK_SIZE}
                 height={BLOCK_SIZE}
                 rx={BLOCK_RADIUS}

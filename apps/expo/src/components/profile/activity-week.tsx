@@ -32,7 +32,14 @@ export const ActivityWeek = ({ data, theme }: Props) => {
     >
       {width > 0 && (
         <Svg width={width} height={100}>
-          <Rect fill={theme.level0} width={width} height={16} rx={8} ry={8} y={84} />
+          <Rect
+            fill={theme.level0}
+            width={width}
+            height={16}
+            rx={8}
+            ry={8}
+            transform={[{ translateY: 84 }]}
+          />
           <G transform={[{ translateX: width * 0.055 }]}>
             {DEFAULT_WEEKDAY_LABELS.map((day, index) => {
               const { count, level } = data[day];
@@ -61,8 +68,7 @@ export const ActivityWeek = ({ data, theme }: Props) => {
             {DEFAULT_WEEKDAY_LABELS.map((day, index) => (
               <SvgText
                 key={day}
-                x={index * step}
-                y={96}
+                transform={[{ translateX: index * step }, { translateY: 96 }]}
                 fontSize={12}
                 fill={colors.mutedForeground}
               >
