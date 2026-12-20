@@ -93,7 +93,7 @@ test(
   },
 );
 
-test("createPost answers with the status it stored", { skip: dbSuiteSkip }, async () => {
+test("createPost stores the status but never tells the writer", { skip: dbSuiteSkip }, async () => {
   const writerId = randomUUID();
   await db.insert(user).values({ displayName: "Writer", id: writerId });
 
@@ -104,11 +104,17 @@ test("createPost answers with the status it stored", { skip: dbSuiteSkip }, asyn
       content: "A perfectly ordinary love letter",
     });
 
-    assert.equal(created?.status, "PUBLISHED");
+    assert.ok(created);
+    assert.equal(Object.hasOwn(created, "status"), false);
 
-    if (created !== undefined) {
-      await db.delete(post).where(inArray(post.id, [created.id]));
-    }
+    const stored = await db.query.post.findFirst({
+      columns: { status: true },
+      where: { id: created.id },
+    });
+
+    assert.equal(stored?.status, "PUBLISHED");
+
+    await db.delete(post).where(inArray(post.id, [created.id]));
   } finally {
     await db.delete(user).where(inArray(user.id, [writerId]));
   }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { POST_EXPIRY_DAYS } from "@repo/contract/post/post-content";
 import { resolveDisplayName } from "@repo/contract/user/user-display";
-import { HELD_POST_MESSAGE, createPostInput } from "@repo/contract/post/post-schema";
+import { createPostInput } from "@repo/contract/post/post-schema";
 import { Button } from "@repo/ui/components/button";
 import {
   ResponsiveDialog,
@@ -80,7 +80,7 @@ export const PostForm = ({ placeholder, parentId, onSuccess, textareaRef }: Post
       onError: (err) => {
         toast.error(err.message);
       },
-      onSuccess: (data, variables) => {
+      onSuccess: (_data, variables) => {
         void refreshQuietly(queryClient);
         localStorage.removeItem(draftKey);
         form.reset({
@@ -90,15 +90,6 @@ export const PostForm = ({ placeholder, parentId, onSuccess, textareaRef }: Post
         });
         setExpiry(addDays(new Date(), POST_EXPIRY_DAYS));
         onSuccess?.();
-
-        if (data.post?.status === "HELD") {
-          setTimeout(() => {
-            toast.info(HELD_POST_MESSAGE);
-          }, 500);
-
-          return;
-        }
-
         setTimeout(() => {
           toast.success("Your love letter has been published");
         }, 500);

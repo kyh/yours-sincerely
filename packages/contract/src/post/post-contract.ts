@@ -1,7 +1,7 @@
 import { type } from "@orpc/contract";
 
 import { mintingBase, protectedBase, publicBase } from "../base.ts";
-import type { FeedCursor, PostStatus } from "./post-schema.ts";
+import type { FeedCursor } from "./post-schema.ts";
 import {
   createPostInput,
   deletePostInput,
@@ -51,7 +51,6 @@ interface CreatedPost {
   createdBy: string | null;
   id: string;
   parentId: string | null;
-  status: PostStatus;
   userId: string;
 }
 

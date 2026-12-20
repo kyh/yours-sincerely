@@ -125,7 +125,12 @@ export const postRouter = {
     }
 
     return {
-      post: created,
+      post: created && {
+        createdBy: created.createdBy,
+        id: created.id,
+        parentId: created.parentId,
+        userId: created.userId,
+      },
     };
   }),
 

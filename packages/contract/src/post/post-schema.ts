@@ -34,12 +34,10 @@ export const FEED_PAGE_SIZE = 5;
 
 /** `HELD`: the moderation check kept a new letter back for review. It is saved
     and its author can still open it, but nobody else sees it until an admin
-    publishes it. Mirrors the `PostStatus` enum in `@repo/db`. */
+    publishes it. Server-side only: createPost never tells the writer, so a
+    held letter looks published to them. Mirrors the `PostStatus` enum in
+    `@repo/db`. */
 export type PostStatus = "PUBLISHED" | "HELD";
-
-/** What both clients tell a writer whose new letter was held. No celebration:
-    it is saved, but nobody else can read it yet. */
-export const HELD_POST_MESSAGE = "Your letter is saved and will be shared once it's reviewed";
 
 export const createPostInput = z.object({
   content: z
