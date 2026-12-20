@@ -59,6 +59,6 @@ export const reportPostInput = z
     reason: z.enum(FLAG_REASONS, "Choose what's wrong with this letter"),
   })
   .refine((report) => report.reason !== "other" || report.details !== undefined, {
-    message: "Tell us what's wrong with this letter",
+    error: "Tell us what's wrong with this letter",
     path: ["details"],
   });
