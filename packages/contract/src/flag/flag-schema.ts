@@ -43,22 +43,20 @@ export const REPORT_DETAILS_MAX = 1000;
 const blankToUndefined = (value: string | undefined) =>
   value === undefined || value === "" ? undefined : value;
 
-/** A report: a flag that says why, and is emailed to whoever moderates.
-    Details are optional unless the reason is "other", which says nothing alone.
-    The contact address is optional too: reporting must never need an identity. */
-export const reportPostInput = z
-  .object({
-    contactEmail: z
-      .string()
-      .trim()
-      .pipe(z.union([z.literal(""), z.email("Enter a valid email, or leave it blank")]))
-      .optional()
-      .transform(blankToUndefined),
-    details: z.string().trim().max(REPORT_DETAILS_MAX).optional().transform(blankToUndefined),
-    postId: z.string(),
-    reason: z.enum(FLAG_REASONS, "Choose what's wrong with this letter"),
-  })
-  .refine((report) => report.reason !== "other" || report.details !== undefined, {
-    error: "Tell us what's wrong with this letter",
-    path: ["details"],
-  });
+/** A report: a flag, optionally saying why, emailed to whoever moderates.
+    Every field but the post is optional, so a report is never refused for
+    what it leaves out; blanks are dropped, not stored. */
+export const reportPostInput = z.object({
+  contactEmail: z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(""), z.email("Enter a valid email, or leave it blank")]))
+    .optional()
+    .transform(blankToUndefined),
+  details: z.string().trim().max(REPORT_DETAILS_MAX).optional().transform(blankToUndefined),
+  postId: z.string(),
+  reason: z
+    .union([z.literal(""), z.enum(FLAG_REASONS)])
+    .optional()
+    .transform((reason) => (reason === "" ? undefined : reason)),
+});

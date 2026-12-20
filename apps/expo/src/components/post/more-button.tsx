@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Pressable, useWindowDimensions } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { postMenuActions } from "@repo/contract/post/post-menu";
 import type { PostMenuAction } from "@repo/contract/post/post-menu";
 import { useMutation } from "@tanstack/react-query";
@@ -114,7 +114,9 @@ export const MoreButton = ({ post }: Props) => {
 
   const content =
     sheet.view === "report" ? (
-      <ReportForm postId={post.id} onCancel={close} onReported={close} />
+      <View className={isWide ? "p-6" : "px-2 pt-4"}>
+        <ReportForm postId={post.id} onReported={close} />
+      </View>
     ) : (
       menuItems
     );

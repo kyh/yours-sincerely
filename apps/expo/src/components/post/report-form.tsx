@@ -20,13 +20,12 @@ import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 
 interface Props {
   postId: string;
-  onCancel: () => void;
   onReported: () => void;
 }
 
-/** Web's report dialog: a reason, optional details and an optional address
-    to follow up on, validated by the schema the server parses with. */
-export const ReportForm = ({ postId, onCancel, onReported }: Props) => {
+/** Web's report dialog: an optional reason, details and address to follow
+    up on, validated by the schema the server parses with. */
+export const ReportForm = ({ postId, onReported }: Props) => {
   const { user } = useWorkspaceUser();
 
   const form = useValidatedForm(reportPostInput, {
@@ -62,7 +61,7 @@ export const ReportForm = ({ postId, onCancel, onReported }: Props) => {
   };
 
   return (
-    <View className="gap-5 p-6">
+    <View className="gap-5">
       <View className="gap-1.5">
         <Text accessibilityRole="header" className="text-foreground text-base font-medium">
           Report this letter
@@ -71,14 +70,18 @@ export const ReportForm = ({ postId, onCancel, onReported }: Props) => {
           Tell us what’s wrong. Reports are private: the writer never learns who sent one.
         </Text>
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel="What's wrong?" className="gap-1">
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel="What's wrong? (optional)"
+        className="gap-1"
+      >
         <Text
           className={cn(
             "text-foreground mb-1 text-sm font-medium",
             reason.error !== undefined && "text-destructive",
           )}
         >
-          What’s wrong?
+          What’s wrong? (optional)
         </Text>
         {FLAG_REASONS.map((option) => {
           const checked = reason.value === option;
@@ -113,7 +116,7 @@ export const ReportForm = ({ postId, onCancel, onReported }: Props) => {
       </View>
       <FormField
         {...form.field("details")}
-        label="Details"
+        label="Details (optional)"
         placeholder="Anything that helps us understand"
         maxLength={REPORT_DETAILS_MAX}
         multiline
@@ -131,14 +134,9 @@ export const ReportForm = ({ postId, onCancel, onReported }: Props) => {
         returnKeyType="send"
         onSubmitEditing={handleSubmit}
       />
-      <View className="flex-row justify-end gap-2">
-        <Button variant="outline" onPress={onCancel}>
-          Cancel
-        </Button>
-        <Button variant="destructive" onPress={handleSubmit} loading={reportPost.isPending}>
-          Send report
-        </Button>
-      </View>
+      <Button variant="destructive" onPress={handleSubmit} loading={reportPost.isPending}>
+        Send report
+      </Button>
     </View>
   );
 };

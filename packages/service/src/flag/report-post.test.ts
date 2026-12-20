@@ -124,3 +124,19 @@ test(
     assert.equal(await db.$count(user), before);
   },
 );
+
+test("an empty report is stored with no reason", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+
+  try {
+    const reporter = await callerFor(fixture.reporterId);
+    await reporter.flag.reportPost({ postId: fixture.postId });
+
+    const row = await flagOf(fixture.postId, fixture.reporterId);
+    assert.equal(row?.reason, null);
+    assert.equal(row?.comment, null);
+    assert.equal(row?.contactEmail, null);
+  } finally {
+    await fixture.cleanup();
+  }
+});

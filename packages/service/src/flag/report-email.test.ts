@@ -62,6 +62,19 @@ describe("report email", () => {
     assert.ok(email.text.includes("account reader@example.com"));
   });
 
+  it("says when no reason was given", () => {
+    const email = buildReportEmail({
+      origin: "https://yourssincerely.org",
+      post,
+      report: {},
+      reporter: { email: null, id: "reporter-1", minted: false },
+      to: "mod@example.com",
+    });
+
+    assert.equal(email.subject, "Report: No reason given (post post-1)");
+    assert.ok(email.text.includes("Details: (none)"));
+  });
+
   it("has no Reply-To without a contact address", () => {
     const email = buildReportEmail({
       origin: "https://yourssincerely.org",

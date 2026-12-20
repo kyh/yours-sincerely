@@ -75,7 +75,7 @@ export const flagRouter = {
     const report = {
       comment: input.details ?? null,
       contactEmail: input.contactEmail ?? null,
-      reason: input.reason,
+      reason: input.reason ?? null,
     };
 
     // WARNING: never set countsTowardHide here; the flag_counts_toward_hide trigger decides it.

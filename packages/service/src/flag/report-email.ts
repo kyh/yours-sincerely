@@ -21,7 +21,7 @@ export interface Reporter {
 }
 
 export interface PostReport {
-  reason: FlagReason;
+  reason?: FlagReason | undefined;
   details?: string | undefined;
   contactEmail?: string | undefined;
 }
@@ -55,7 +55,10 @@ export const buildReportEmail = (opts: {
   to: string;
 }) => {
   const { origin, post, report, reporter, to } = opts;
-  const reasonLabel = FLAG_REASON_LABELS[report.reason];
+
+  const reasonLabel =
+    report.reason === undefined ? "No reason given" : FLAG_REASON_LABELS[report.reason];
+
   const postUrl = new URL(`/posts/${encodeURIComponent(post.id)}`, origin).toString();
   const authorUrl = new URL(`/profile/${encodeURIComponent(post.userId)}`, origin).toString();
   const reporterUrl = new URL(`/profile/${encodeURIComponent(reporter.id)}`, origin).toString();

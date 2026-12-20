@@ -31,11 +31,10 @@ import { useIdentityScope } from "./use-identity-scope.ts";
 
 interface ReportFormProps {
   postId: string;
-  onCancel: () => void;
   onReported: () => void;
 }
 
-const ReportForm = ({ postId, onCancel, onReported }: ReportFormProps) => {
+const ReportForm = ({ postId, onReported }: ReportFormProps) => {
   const queryClient = useQueryClient();
   const user = useWorkspaceUser();
   const identityScope = useIdentityScope();
@@ -78,7 +77,7 @@ const ReportForm = ({ postId, onCancel, onReported }: ReportFormProps) => {
           name="reason"
           render={({ field }) => (
             <FormItem noStyles className="flex flex-col gap-2">
-              <FormLabel>What’s wrong?</FormLabel>
+              <FormLabel>What’s wrong? (optional)</FormLabel>
               <FormControl>
                 <RadioGroup
                   className="gap-2.5"
@@ -108,12 +107,12 @@ const ReportForm = ({ postId, onCancel, onReported }: ReportFormProps) => {
           name="details"
           render={({ field }) => (
             <FormItem noStyles className="flex flex-col gap-2">
-              <FormLabel>Details</FormLabel>
+              <FormLabel>Details (optional)</FormLabel>
               <FormControl>
                 <textarea
                   className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 min-h-24 w-full resize-y rounded-md border bg-transparent px-2.5 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm"
                   maxLength={REPORT_DETAILS_MAX}
-                  placeholder="Anything that helps us understand (optional unless you chose “Something else”)"
+                  placeholder="Anything that helps us understand"
                   {...field}
                 />
               </FormControl>
@@ -138,9 +137,6 @@ const ReportForm = ({ postId, onCancel, onReported }: ReportFormProps) => {
           )}
         />
         <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
           <Button type="submit" variant="destructive" loading={reportPost.isPending}>
             Send report
           </Button>
@@ -166,9 +162,6 @@ export const ReportDialog = ({ postId, open, onOpenChange }: ReportDialogProps) 
     >
       <ReportForm
         postId={postId}
-        onCancel={() => {
-          onOpenChange(false);
-        }}
         onReported={() => {
           onOpenChange(false);
         }}

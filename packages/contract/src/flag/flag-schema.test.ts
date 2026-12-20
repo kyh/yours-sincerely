@@ -25,10 +25,11 @@ test("every report reason has a label", () => {
   assert.deepEqual(Object.keys(FLAG_REASON_LABELS).toSorted(), [...FLAG_REASONS].toSorted());
 });
 
-test("a report needs only a post and a reason; blanks are dropped", () => {
+test("a report needs only a post; blanks are dropped", () => {
+  assert.deepEqual(reportPostInput.parse({ postId: "p" }), { postId: "p" });
   assert.deepEqual(
-    reportPostInput.parse({ contactEmail: "  ", details: " \n", postId: "p", reason: "spam" }),
-    { contactEmail: undefined, details: undefined, postId: "p", reason: "spam" },
+    reportPostInput.parse({ contactEmail: "  ", details: " \n", postId: "p", reason: "" }),
+    { contactEmail: undefined, details: undefined, postId: "p", reason: undefined },
   );
 });
 
@@ -52,29 +53,18 @@ test("a report keeps trimmed details and contact address", () => {
 test("a report refuses an unknown reason and a malformed contact address", () => {
   assert.equal(reportPostInput.safeParse({ postId: "p", reason: "boring" }).success, false);
   assert.equal(
-    reportPostInput.safeParse({ contactEmail: "not-an-email", postId: "p", reason: "spam" })
-      .success,
+    reportPostInput.safeParse({ contactEmail: "not-an-email", postId: "p" }).success,
     false,
   );
 });
 
-test("'something else' needs details, and says so on the details field", () => {
-  const result = reportPostInput.safeParse({ details: "  ", postId: "p", reason: "other" });
-
-  assert.equal(result.success, false);
-  assert.deepEqual(
-    result.error?.issues.map((issue) => issue.path),
-    [["details"]],
-  );
-  assert.equal(
-    reportPostInput.safeParse({ details: "x", postId: "p", reason: "other" }).success,
-    true,
-  );
+test("'something else' needs no details", () => {
+  assert.equal(reportPostInput.safeParse({ postId: "p", reason: "other" }).success, true);
 });
 
 test("report details are capped", () => {
   assert.equal(
-    reportPostInput.safeParse({ details: "x".repeat(1001), postId: "p", reason: "spam" }).success,
+    reportPostInput.safeParse({ details: "x".repeat(1001), postId: "p" }).success,
     false,
   );
 });
