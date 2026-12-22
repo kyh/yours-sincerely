@@ -1,3 +1,4 @@
+// oxlint-disable-next-line yours-sincerely/no-server-actions -- a web-only view cookie, not app data; the server sets it because Safari expires a script-set one after 7 days
 "use server";
 
 import { cookies } from "next/headers";

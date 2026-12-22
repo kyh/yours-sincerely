@@ -3,6 +3,7 @@ import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 
 import type { ContractClient } from "@repo/contract";
+import { isDevelopment } from "#/lib/env.ts";
 import { persistLegacySession } from "./persist-legacy-session.ts";
 
 const getBaseUrl = () => {
@@ -30,7 +31,7 @@ const link = new RPCLink({
       } catch (error) {
         const aborted = error instanceof Error && error.name === "AbortError";
 
-        if (!aborted && process.env.NODE_ENV === "development") {
+        if (!aborted && isDevelopment) {
           console.error(error);
         }
 

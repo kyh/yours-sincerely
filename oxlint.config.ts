@@ -14,7 +14,7 @@ const noDirectDatabase = {
 
 export default defineConfig({
   extends: [core, react, antiSlop, landmines],
-  jsPlugins: landmines.jsPlugins,
+  jsPlugins: [...landmines.jsPlugins, "./scripts/lint/yours-sincerely-plugin.ts"],
   options: { denyWarnings: true, reportUnusedDisableDirectives: "error", typeAware: true },
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
@@ -30,6 +30,10 @@ export default defineConfig({
     "packages/db/supabase",
   ],
   overrides: [
+    {
+      files: ["**/env.ts"],
+      rules: { "node/no-process-env": "off" },
+    },
     { files: nextPackages, plugins: next.plugins, rules: next.rules },
     {
       files: ["apps/expo/**"],
@@ -61,6 +65,7 @@ export default defineConfig({
   rules: {
     "anti-slop/require-safety-comment-for-type-assertion": "off",
     "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
+    "node/no-process-env": "error",
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",
@@ -74,5 +79,6 @@ export default defineConfig({
       "error",
       { considerDefaultExhaustiveForUnions: true },
     ],
+    "yours-sincerely/no-server-actions": "error",
   },
 });

@@ -7,20 +7,18 @@ import {
   WEB_HOST,
 } from "@repo/contract/site/mobile-identity";
 
+import { googleServicesFile, isStoreBuild } from "./env.ts";
+
 const defineConfig: (context: ConfigContext) => ExpoConfig = ({ config }) => {
   // WARNING: key on APP_VARIANT from eas.json, never EAS_BUILD_PROFILE, which exists only on the build server and would give production the preview identity.
-  const isStoreBuild = process.env.APP_VARIANT === "production";
-  const notificationsMode = isStoreBuild ? "production" : "development";
-  const appName = isStoreBuild ? "Yours Sincerely" : "Yours Sincerely Preview";
-  const scheme = isStoreBuild ? "yourssincerely" : "yourssincerely-preview";
+  const storeBuild = isStoreBuild();
+  const notificationsMode = storeBuild ? "production" : "development";
+  const appName = storeBuild ? "Yours Sincerely" : "Yours Sincerely Preview";
+  const scheme = storeBuild ? "yourssincerely" : "yourssincerely-preview";
 
-  const iosBundleIdentifier = isStoreBuild
-    ? MOBILE_IOS_BUNDLE_ID
-    : `${MOBILE_IOS_BUNDLE_ID}.preview`;
+  const iosBundleIdentifier = storeBuild ? MOBILE_IOS_BUNDLE_ID : `${MOBILE_IOS_BUNDLE_ID}.preview`;
 
-  const androidPackage = isStoreBuild
-    ? MOBILE_ANDROID_PACKAGE
-    : `${MOBILE_ANDROID_PACKAGE}.preview`;
+  const androidPackage = storeBuild ? MOBILE_ANDROID_PACKAGE : `${MOBILE_ANDROID_PACKAGE}.preview`;
 
   return {
     ...config,
@@ -35,7 +33,7 @@ const defineConfig: (context: ConfigContext) => ExpoConfig = ({ config }) => {
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
       ],
-      googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
+      googleServicesFile: googleServicesFile(),
       intentFilters: [
         {
           action: "VIEW",

@@ -1,12 +1,14 @@
-const testPostgresUrl = process.env.TEST_POSTGRES_URL;
-const isUnset = testPostgresUrl === undefined || testPostgresUrl === "";
+import { postgresUrl, runsInCi, testPostgresUrl } from "@repo/db/env";
 
-if (isUnset && process.env.CI !== undefined && process.env.CI !== "") {
+const testUrl = testPostgresUrl();
+const isUnset = testUrl === undefined;
+
+if (isUnset && runsInCi()) {
   throw new Error("CI must run the database suites: set TEST_POSTGRES_URL.");
 }
 
 // WARNING: the routers and fixtures write through the app's connection, so under test it must be the test database.
-if (!isUnset && process.env.POSTGRES_URL !== testPostgresUrl) {
+if (!isUnset && postgresUrl() !== testUrl) {
   throw new Error("POSTGRES_URL must equal TEST_POSTGRES_URL under test: run `pnpm test`.");
 }
 

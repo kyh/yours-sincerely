@@ -2,6 +2,7 @@ import { cookies } from "next/headers.js";
 import { SESSION_COOKIE_NAME } from "@repo/contract/auth/auth-schema";
 import { compare, hash } from "bcryptjs";
 
+import { nodeEnv, secretEnv } from "./env.ts";
 import {
   parsePushCleanupCapability,
   signPushCleanupCapability,
@@ -22,9 +23,9 @@ import {
 } from "./session-core.ts";
 
 // WARNING: raw root secrets and COOKIE_SECRET_LEGACY stay accepted for verification forever; dropping either logs out live sessions.
-const COOKIE_SECRET = resolveCookieSecret(process.env);
-const LEGACY_SECRETS = parseLegacySecrets(process.env.COOKIE_SECRET_LEGACY);
-const IS_LOCAL_ENV = isLocalEnv(process.env.NODE_ENV);
+const COOKIE_SECRET = resolveCookieSecret(secretEnv());
+const LEGACY_SECRETS = parseLegacySecrets(secretEnv().COOKIE_SECRET_LEGACY);
+const IS_LOCAL_ENV = isLocalEnv(nodeEnv());
 
 const SESSION_KEY = deriveKey(COOKIE_SECRET, SESSION_PURPOSE);
 
