@@ -2,6 +2,10 @@
   "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/styles/globals.css"],
+      "outputs": ["dist/**"]
+    },
     "dev": {
       "interactive": true,
       "passThroughEnv": ["$TURBO_EXTENDS$", "GOOGLE_SERVICES_JSON"]
