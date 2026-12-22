@@ -297,14 +297,23 @@ const runFlow = async (web: ChromiumOnce, android: AndroidOnce, name: FlowName) 
   return result.passed;
 };
 
+const isLocalDatabase = (value: string) => {
+  const url = URL.parse(value);
+
+  return (
+    url !== null &&
+    /^postgres(?:ql)?:$/u.test(url.protocol) &&
+    LOCAL_DATABASE_HOSTS.has(url.hostname) &&
+    !url.searchParams.has("host")
+  );
+};
+
 const refusalOfTarget = () => {
   if (new URL(BASE_URL).hostname !== "localhost") {
     return `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one`;
   }
 
-  const databaseHost = URL.parse(databaseUrl() ?? "")?.hostname ?? "";
-
-  if (!LOCAL_DATABASE_HOSTS.has(databaseHost)) {
+  if (!isLocalDatabase(databaseUrl() ?? "")) {
     return "POSTGRES_URL is not this machine's: flows write to the database, so e2e uses only a local one";
   }
 
