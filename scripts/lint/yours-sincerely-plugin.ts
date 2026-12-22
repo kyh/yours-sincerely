@@ -20,7 +20,6 @@ const noServerActions = defineRule({
   },
 });
 
-/** Repo-specific rules, each one a convention a review comment once had to repeat. */
 const plugin = definePlugin({
   meta: { name: "yours-sincerely" },
   rules: { "no-server-actions": noServerActions },

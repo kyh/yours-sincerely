@@ -2,7 +2,6 @@ import type { Locator, Page } from "playwright";
 
 import type { AppSession } from "../app-session.ts";
 
-/** What a flow gets: the visitor's page and API session, someone else's session, and the run's id. */
 interface FlowContext {
   readonly baseUrl: string;
   readonly page: Page;
