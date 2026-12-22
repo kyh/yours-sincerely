@@ -82,7 +82,7 @@ export const flagRouter = {
     };
 
     // WARNING: never set countsTowardHide here; the flag_counts_toward_hide trigger decides it.
-    await recordReport(context.db, input.postId, async (tx) => {
+    const status = await recordReport(context.db, input.postId, async (tx) => {
       await rethrowPgError(
         tx
           .insert(flag)
@@ -103,7 +103,7 @@ export const flagRouter = {
 
     const message = buildReportEmail({
       origin: env.RESET_LINK_ORIGIN,
-      post: { ...reported, flagCount: counted?.flagCount ?? 0 },
+      post: { ...reported, flagCount: counted?.flagCount ?? 0, status },
       report: input,
       reporter: { email: context.user?.email ?? null, id: userId, minted },
       to: env.REPORT_EMAIL_TO,

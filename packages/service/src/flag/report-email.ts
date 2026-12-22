@@ -1,5 +1,6 @@
 import { FLAG_REASON_LABELS } from "@repo/contract/flag/flag-schema";
 import type { FlagReason } from "@repo/contract/flag/flag-schema";
+import type { PostStatus } from "@repo/contract/post/post-schema";
 
 import type { EmailMessage } from "../email/email-core.ts";
 
@@ -10,6 +11,7 @@ export interface ReportedPost {
   createdBy: string | null;
   userId: string;
   flagCount: number;
+  status: PostStatus;
 }
 
 export interface Reporter {
@@ -64,11 +66,17 @@ export const buildReportEmail = (opts: {
   const reporterUrl = new URL(`/profile/${encodeURIComponent(reporter.id)}`, origin).toString();
   const author = post.createdBy ?? "Anonymous";
 
+  const hidden = post.status !== "PUBLISHED";
+
+  const reviewUrl = new URL("/admin", origin).toString();
+
+  const hiddenNote = `This letter is out of view for everyone but its writer, so its link won’t open. Its full text is below; review it at ${reviewUrl}.`;
+
   const rows: [string, string][] = [
     ["Reason", reasonLabel],
     ["Details", report.details ?? "(none)"],
     ["Reporter contact", report.contactEmail ?? "(not given)"],
-    ["Post", postUrl],
+    ["Post", hidden ? `${postUrl} (out of view, won’t open)` : postUrl],
     ["Post id", post.id],
     ["Written", post.createdAt],
     ["Author", `${author} (user ${post.userId}) ${authorUrl}`],
@@ -79,6 +87,7 @@ export const buildReportEmail = (opts: {
   const text = [
     `A letter was reported: ${reasonLabel}`,
     "",
+    ...(hidden ? [hiddenNote, ""] : []),
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
     "Letter:",
@@ -93,7 +102,9 @@ export const buildReportEmail = (opts: {
         `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
     ),
     "</table>",
-    `<p><a href="${escapeHtml(postUrl)}">Open the letter</a></p>`,
+    hidden
+      ? `<p><strong>${escapeHtml(hiddenNote)}</strong></p>`
+      : `<p><a href="${escapeHtml(postUrl)}">Open the letter</a></p>`,
     `<blockquote style="white-space:pre-wrap">${escapeHtml(post.content)}</blockquote>`,
   ].join("\n");
 

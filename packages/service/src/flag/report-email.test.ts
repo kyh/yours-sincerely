@@ -5,6 +5,7 @@ import { FLAG_REASONS } from "@repo/contract/flag/flag-schema";
 import { flagReason } from "@repo/db/drizzle-schema";
 
 import { buildReportEmail } from "./report-email.ts";
+import type { ReportedPost } from "./report-email.ts";
 
 const post = {
   content: "Dear <b>Sam</b> & co,\nsee you at 5",
@@ -12,8 +13,9 @@ const post = {
   createdBy: "Quiet Fox",
   flagCount: 2,
   id: "post-1",
+  status: "PUBLISHED",
   userId: "author-1",
-};
+} satisfies ReportedPost;
 
 describe("report email", () => {
   it("carries the reason, details, letter, links and both identities", () => {
@@ -86,6 +88,34 @@ describe("report email", () => {
 
     assert.equal(email.replyTo, undefined);
     assert.ok(email.text.includes("Reporter contact: (not given)"));
+  });
+
+  it("says the letter is out of view instead of linking to it once it is held", () => {
+    const email = buildReportEmail({
+      origin: "https://yourssincerely.org",
+      post: { ...post, flagCount: 4, status: "HELD" },
+      report: {},
+      reporter: { email: null, id: "reporter-1", minted: false },
+      to: "mod@example.com",
+    });
+
+    assert.ok(email.html.includes("out of view for everyone but its writer"));
+    assert.ok(!email.html.includes("Open the letter"));
+    assert.ok(email.text.includes("review it at https://yourssincerely.org/admin"));
+    assert.ok(email.html.includes("Dear &lt;b&gt;Sam&lt;/b&gt;"));
+  });
+
+  it("links to the letter while it is still visible", () => {
+    const email = buildReportEmail({
+      origin: "https://yourssincerely.org",
+      post: { ...post, flagCount: 3, status: "PUBLISHED" },
+      report: {},
+      reporter: { email: null, id: "reporter-1", minted: false },
+      to: "mod@example.com",
+    });
+
+    assert.ok(email.html.includes("Open the letter"));
+    assert.ok(!email.text.includes("out of view"));
   });
 });
 
