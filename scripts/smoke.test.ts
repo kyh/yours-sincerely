@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createORPCClient } from "@orpc/client";
-import { RPCLink } from "@orpc/client/fetch";
-import type { ContractClient } from "@repo/contract";
-import { SESSION_COOKIE_NAME } from "@repo/contract/auth/auth-schema";
 import { z } from "zod";
 
-const BASE_URL = (
-  process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
-).replace(/\/$/u, "");
+import { deadline, openAppSession } from "./app-session.ts";
+import { appUrl } from "./env.ts";
+
+const BASE_URL = appUrl();
 
 const BOOT_BUDGET_MS = 90_000;
 const POLL_INTERVAL_MS = 250;
@@ -22,43 +19,9 @@ const SECURITY_HEADERS = {
   "x-frame-options": "DENY",
 };
 
-const deadline = () => AbortSignal.timeout(15_000);
-
 const url = (path: string) => `${BASE_URL}${path}`;
 
-const cookies = new Map<string, string>();
-
-const rememberCookies = (response: Response) => {
-  for (const setCookie of response.headers.getSetCookie()) {
-    const [pair = ""] = setCookie.split(";");
-    const separator = pair.indexOf("=");
-    const name = pair.slice(0, separator);
-    const value = pair.slice(separator + 1);
-
-    if (value === "") {
-      cookies.delete(name);
-    } else {
-      cookies.set(name, value);
-    }
-  }
-};
-
-const cookieHeader = () => [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
-
-const link = new RPCLink({
-  fetch: async (request, init) => {
-    const response = await fetch(request, { ...init, signal: deadline() });
-
-    rememberCookies(response);
-
-    return response;
-  },
-  headers: () => ({ cookie: cookieHeader(), origin: BASE_URL }),
-  origin: BASE_URL,
-  url: "/api/orpc",
-});
-
-const client: ContractClient = createORPCClient(link);
+const { client, cookieHeader, deleteOwnUser, isSignedIn } = openAppSession(BASE_URL);
 
 const healthStatus = async () => {
   try {
@@ -108,11 +71,7 @@ describe(`smoke → ${BASE_URL}`, () => {
     { timeout: BOOT_BUDGET_MS + 30_000 },
   );
 
-  after(async () => {
-    if (cookies.has(SESSION_COOKIE_NAME)) {
-      await client.user.deleteUser();
-    }
-  });
+  after(deleteOwnUser);
 
   test("the home page renders with the security headers", async () => {
     const response = await fetch(url("/"), { signal: deadline() });
@@ -129,7 +88,7 @@ describe(`smoke → ${BASE_URL}`, () => {
 
     assert.ok(post, "post.createPost returned no row");
     assert.ok(
-      cookies.has(SESSION_COOKIE_NAME),
+      isSignedIn(),
       "the first anonymous write set no session cookie, so the author cannot own the letter",
     );
 

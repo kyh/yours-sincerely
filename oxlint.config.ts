@@ -30,6 +30,10 @@ export default defineConfig({
     "packages/db/supabase",
   ],
   overrides: [
+    {
+      files: ["**/env.ts", "apps/web/src/instrumentation.ts"],
+      rules: { "node/no-process-env": "off" },
+    },
     { files: nextPackages, plugins: next.plugins, rules: next.rules },
     {
       files: ["apps/expo/**"],
@@ -61,6 +65,7 @@ export default defineConfig({
   rules: {
     "anti-slop/require-safety-comment-for-type-assertion": "off",
     "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
+    "node/no-process-env": "error",
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",

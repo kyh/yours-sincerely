@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 import { MOBILE_ANDROID_PACKAGE } from "../packages/contract/src/site/mobile-identity.ts";
+import { setting } from "./env.ts";
 
 const webRequired = ["COOKIE_SECRET", "RESEND_API_KEY"];
 
@@ -21,7 +22,7 @@ if (!parsedTarget.success) {
 
 const releaseTarget = parsedTarget.data;
 
-const isSet = (name: string) => (process.env[name]?.trim() ?? "") !== "";
+const isSet = (name: string) => setting(name) !== undefined;
 
 const googleServicesSchema = z.object({ client: z.array(z.unknown()).catch([]) });
 
@@ -31,7 +32,7 @@ const androidPackageSchema = z.object({
   }),
 });
 
-if (process.argv.includes("--if-production") && process.env.APP_VARIANT !== "production") {
+if (process.argv.includes("--if-production") && setting("APP_VARIANT") !== "production") {
   console.log("Skipping production release validation for a non-production EAS build.");
   process.exit(0);
 }
@@ -47,9 +48,9 @@ const missing = required.filter((name) => !isSet(name));
 const forbidden = releaseTarget === "web" ? [] : easForbidden.filter((name) => isSet(name));
 const invalid: string[] = [];
 
-const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
+const googleServicesFile = setting("GOOGLE_SERVICES_JSON");
 
-if (releaseTarget !== "web" && googleServicesFile !== undefined && googleServicesFile !== "") {
+if (releaseTarget !== "web" && googleServicesFile !== undefined) {
   try {
     const { client: clients } = googleServicesSchema.parse(
       JSON.parse(readFileSync(googleServicesFile, "utf-8")),

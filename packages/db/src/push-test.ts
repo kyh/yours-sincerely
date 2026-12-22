@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
 import postgres from "postgres";
 
-const url = process.env.TEST_POSTGRES_URL;
+import { envForSchemaPushTo, testPostgresUrl } from "./env.ts";
 
-if (url === undefined || url === "") {
+const url = testPostgresUrl();
+
+if (url === undefined) {
   console.log("TEST_POSTGRES_URL is unset: no test database to push.");
   process.exit(0);
 }
@@ -23,12 +25,6 @@ if (existing.length === 0) {
 
 await sql.end();
 
-const { POSTGRES_URL_NON_POOLING: _appDatabase, ...appEnv } = process.env;
-
-// WARNING: the schema URL prefers POSTGRES_URL_NON_POOLING, which names the app's database, never this one.
-execFileSync("pnpm", ["push:apply"], {
-  env: { ...appEnv, POSTGRES_URL: url },
-  stdio: "inherit",
-});
+execFileSync("pnpm", ["push:apply"], { env: envForSchemaPushTo(url), stdio: "inherit" });
 
 console.log(`Test schema pushed to "${database}".`);
