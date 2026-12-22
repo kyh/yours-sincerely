@@ -19,14 +19,16 @@ const BASE_URL = appUrl();
 
 const VIEWPORT = { height: 900, width: 1280 };
 
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
+
 const USAGE = `pnpm e2e --list            the feature map: every flow, its route and its files
 pnpm e2e <flow> [flow...]  drive those flows: the site, or the Android app
 pnpm e2e --all             drive every flow
 
 Evidence lands in .evidence/<flow>/: before.png, after.png, a11y.txt, result.json.
-Needs a running server (pnpm dev:web) with the schema pushed; PORT or SMOKE_URL picks it.
-The mobile flows need an Android device too: pnpm e2e:android boots an emulator.
-It writes, then deletes the users it made: never aim it at production.`;
+Needs a running server (pnpm dev:web) with the schema pushed; PORT or SMOKE_URL picks
+another local one. The mobile flows need an Android device too: pnpm e2e:android boots
+an emulator. It writes, then deletes the users it made.`;
 
 const isFlowName = (name: string): name is FlowName => Object.hasOwn(FLOWS, name);
 
@@ -316,6 +318,14 @@ const main = async () => {
     process.stderr.write(`${problem}${USAGE}\n`);
 
     return values.help === true ? 0 : 2;
+  }
+
+  if (!LOCAL_HOSTS.has(new URL(BASE_URL).hostname)) {
+    process.stderr.write(
+      `${BASE_URL} is not this machine: flows write to the app they drive, so e2e drives only a local one\n`,
+    );
+
+    return 2;
   }
 
   const web = chromiumOnce();
