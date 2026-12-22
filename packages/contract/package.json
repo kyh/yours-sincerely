@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./admin/admin-schema": "./src/admin/admin-schema.ts",
     "./auth/auth-navigation": "./src/auth/auth-navigation.ts",
     "./auth/auth-schema": "./src/auth/auth-schema.ts",
     "./base": "./src/base.ts",
