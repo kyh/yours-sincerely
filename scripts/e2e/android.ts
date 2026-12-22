@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 
-import { androidHome, childEnv, LOCAL_HOSTS } from "../env.ts";
+import { androidHome, childEnv } from "../env.ts";
 import { adb, run, screencap, shell } from "./adb.ts";
 import { outlineOf, parseUiTree } from "./ui-tree.ts";
 
@@ -177,7 +177,7 @@ const startActivity = async (intent: string) => {
 export const installAndroidApp = async (baseUrl: string) => {
   const { hostname, port } = new URL(baseUrl);
 
-  if (!LOCAL_HOSTS.has(hostname)) {
+  if (hostname !== "localhost") {
     throw new Error(`mobile flows drive the local dev server, not ${baseUrl}`);
   }
 

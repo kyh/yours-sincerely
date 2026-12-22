@@ -8,7 +8,7 @@ import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
-import { appUrl, chromiumPath, LOCAL_HOSTS } from "../env.ts";
+import { appUrl, chromiumPath } from "../env.ts";
 import { installAndroidApp } from "./android.ts";
 import { FLOWS } from "./flows.ts";
 import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
@@ -318,9 +318,9 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  if (!LOCAL_HOSTS.has(new URL(BASE_URL).hostname)) {
+  if (new URL(BASE_URL).hostname !== "localhost") {
     process.stderr.write(
-      `${BASE_URL} is not this machine: flows write to the app they drive, so e2e drives only a local one\n`,
+      `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one\n`,
     );
 
     return 2;

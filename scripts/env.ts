@@ -14,9 +14,6 @@ export const setting = (name: string) => text(process.env[name]);
 export const appUrl = () =>
   (setting("SMOKE_URL") ?? `http://localhost:${setting("PORT") ?? "3000"}`).replace(/\/$/u, "");
 
-/** The hosts a script may write to: this machine. */
-export const LOCAL_HOSTS: ReadonlySet<string> = new Set(["127.0.0.1", "localhost"]);
-
 /** A Chromium for `pnpm e2e` other than the one Playwright installed, such as a system one. */
 export const chromiumPath = () => setting("E2E_CHROMIUM");
 
