@@ -2,6 +2,7 @@ import { FLAG_REASON_LABELS } from "@repo/contract/flag/flag-schema";
 import type { FlagReason } from "@repo/contract/flag/flag-schema";
 
 import type { EmailMessage } from "../email/email-core.ts";
+import { FLAG_HIDE_THRESHOLD } from "../post/post-utils.ts";
 
 export interface ReportedPost {
   id: string;
@@ -64,11 +65,15 @@ export const buildReportEmail = (opts: {
   const reporterUrl = new URL(`/profile/${encodeURIComponent(reporter.id)}`, origin).toString();
   const author = post.createdBy ?? "Anonymous";
 
+  const hidden = post.flagCount > FLAG_HIDE_THRESHOLD;
+
+  const hiddenNote = `This letter is now hidden from everyone (${String(post.flagCount)} flags), so its link won’t open. Its full text is below.`;
+
   const rows: [string, string][] = [
     ["Reason", reasonLabel],
     ["Details", report.details ?? "(none)"],
     ["Reporter contact", report.contactEmail ?? "(not given)"],
-    ["Post", postUrl],
+    ["Post", hidden ? `${postUrl} (hidden, won’t open)` : postUrl],
     ["Post id", post.id],
     ["Written", post.createdAt],
     ["Author", `${author} (user ${post.userId}) ${authorUrl}`],
@@ -79,6 +84,7 @@ export const buildReportEmail = (opts: {
   const text = [
     `A letter was reported: ${reasonLabel}`,
     "",
+    ...(hidden ? [hiddenNote, ""] : []),
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
     "Letter:",
@@ -93,7 +99,9 @@ export const buildReportEmail = (opts: {
         `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
     ),
     "</table>",
-    `<p><a href="${escapeHtml(postUrl)}">Open the letter</a></p>`,
+    hidden
+      ? `<p><strong>${escapeHtml(hiddenNote)}</strong></p>`
+      : `<p><a href="${escapeHtml(postUrl)}">Open the letter</a></p>`,
     `<blockquote style="white-space:pre-wrap">${escapeHtml(post.content)}</blockquote>`,
   ].join("\n");
 

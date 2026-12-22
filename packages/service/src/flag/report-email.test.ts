@@ -91,4 +91,31 @@ describe("report email", () => {
 
 it("the FlagReason enum and the contract's reasons are the same list", () => {
   assert.deepEqual(flagReason.enumValues, [...FLAG_REASONS]);
+  it("says the letter is hidden instead of linking to it once this report hides it", () => {
+    const email = buildReportEmail({
+      origin: "https://yourssincerely.org",
+      post: { ...post, flagCount: 4 },
+      report: {},
+      reporter: { email: null, id: "reporter-1", minted: false },
+      to: "mod@example.com",
+    });
+
+    assert.ok(email.html.includes("now hidden from everyone (4 flags)"));
+    assert.ok(!email.html.includes("Open the letter"));
+    assert.ok(email.text.includes("now hidden from everyone (4 flags)"));
+    assert.ok(email.html.includes("Dear &lt;b&gt;Sam&lt;/b&gt;"));
+  });
+
+  it("links to the letter while it is still visible", () => {
+    const email = buildReportEmail({
+      origin: "https://yourssincerely.org",
+      post: { ...post, flagCount: 3 },
+      report: {},
+      reporter: { email: null, id: "reporter-1", minted: false },
+      to: "mod@example.com",
+    });
+
+    assert.ok(email.html.includes("Open the letter"));
+    assert.ok(!email.text.includes("now hidden"));
+  });
 });
