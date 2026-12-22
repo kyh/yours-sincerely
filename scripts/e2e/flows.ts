@@ -1,8 +1,9 @@
 import type { Locator, Page } from "playwright";
 
 import type { AppSession } from "../app-session.ts";
+import type { AndroidApp } from "./android.ts";
 
-interface FlowContext {
+interface BrowserFlowContext {
   readonly baseUrl: string;
   readonly page: Page;
   readonly stamp: string;
@@ -11,17 +12,37 @@ interface FlowContext {
   readonly visitor: AppSession;
 }
 
-/** One feature an agent can reach directly, and the words on screen that show it worked. */
-export interface Flow {
+interface AndroidFlowContext {
+  readonly app: AndroidApp;
+  readonly email: string;
+  readonly password: string;
+  readonly stamp: string;
+}
+
+interface FlowBase {
   readonly files: readonly string[];
   readonly route: string;
-  readonly run: (context: FlowContext) => Promise<readonly string[]>;
-  /** Writes what the flow needs through the API and answers with the path to open. */
-  readonly start: (context: FlowContext) => Promise<string>;
   readonly summary: string;
+}
+
+/** A flow through the site, in Chromium. */
+export interface BrowserFlow extends FlowBase {
+  readonly surface?: undefined;
+  readonly run: (context: BrowserFlowContext) => Promise<readonly string[]>;
+  /** Writes what the flow needs through the API and answers with the path to open. */
+  readonly start: (context: BrowserFlowContext) => Promise<string>;
   /** A guest has no session yet; a member has just signed up. */
   readonly visitor: "guest" | "member";
 }
+
+/** A flow through the Expo app's Android release build. Its account is deleted after the run. */
+export interface AndroidFlow extends FlowBase {
+  readonly surface: "android";
+  readonly run: (context: AndroidFlowContext) => Promise<readonly string[]>;
+}
+
+/** One feature an agent can reach directly, and the words on screen that show it worked. */
+export type Flow = AndroidFlow | BrowserFlow;
 
 const SEEN_WITHIN_MS = 30_000;
 
@@ -72,6 +93,19 @@ const fillCredentials = async (page: Page, email: string, password: string) => {
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByLabel("Password").fill(password);
 };
+
+const signInOnAndroid = async ({ app, email, password }: AndroidFlowContext) => {
+  await app.tap("Open menu");
+  await app.tap("Login");
+  await app.tap("Email");
+  await app.type(email);
+  await app.tap("Password");
+  await app.type(password);
+  await app.tap("Login");
+  await app.gone("Forgot password?");
+};
+
+const EXPO = "apps/expo/src/components";
 
 const APP = "apps/web/src/app/(app)";
 const POSTS = `${APP}/posts/_components`;
@@ -244,6 +278,41 @@ export const FLOWS = {
     start: async ({ stamp, stranger }) => `/posts/${await write(stranger, letterText(stamp))}`,
     summary: "Like a letter without an account, and find it still liked after a reload",
     visitor: "guest",
+  },
+  "mobile-sign-in": {
+    files: [`${EXPO}/auth/auth-form.tsx`, "apps/expo/src/lib/session-store.ts"],
+    route: "/auth/sign-in",
+    run: async (context) => {
+      const { app, email } = context;
+
+      await signInOnAndroid(context);
+      await app.restart();
+      await app.tap("Open menu");
+      await app.tap("Settings");
+
+      return [`after a restart: ${await app.see(email)}`];
+    },
+    summary: "Sign in on the phone, and stay signed in after a restart",
+    surface: "android",
+  },
+  "mobile-write-letter": {
+    files: [`${EXPO}/post/post-form.tsx`, `${EXPO}/post/new-post-button.tsx`],
+    route: "/",
+    run: async (context) => {
+      const { app, stamp } = context;
+      const letter = letterText(stamp);
+
+      await signInOnAndroid(context);
+      await app.tap("New post");
+      await app.see("Publishing as");
+      await app.type(letter);
+      await app.tap("Publish");
+      await app.gone("Publishing as");
+
+      return [await app.see(letter)];
+    },
+    summary: "Publish a letter from the phone and see it in the feed",
+    surface: "android",
   },
   notifications: {
     files: [

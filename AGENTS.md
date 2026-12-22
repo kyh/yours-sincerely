@@ -92,11 +92,11 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 
 ## Platform matrix
 
-| Surface                  | Dev command           | Agent-verifiable at runtime?                      |
-| ------------------------ | --------------------- | ------------------------------------------------- |
-| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm e2e`, `pnpm smoke`                |
-| Native (Expo)            | `pnpm dev:expo`       | No harness; by hand on a local simulator/emulator |
-| Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own                  |
+| Surface                  | Dev command           | Agent-verifiable at runtime?            |
+| ------------------------ | --------------------- | --------------------------------------- |
+| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm e2e`, `pnpm smoke`      |
+| Native (Expo)            | `pnpm dev:expo`       | **Android** — `pnpm e2e mobile-sign-in` |
+| Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own        |
 
 `apps/mobile` is `android/`, `ios/` and a Capacitor config; it has no `src/`, no typecheck and no tests, so `pnpm verify` structurally cannot cover it. It is **not** dead code — see "Architecture decisions" below. For Expo, see `apps/expo/AGENTS.md`.
 
@@ -188,7 +188,8 @@ pnpm dev              # All packages (turbo run)
 pnpm dev:web          # Web only (dev:expo likewise)
 pnpm verify           # typecheck · lint · format · knip · test · build (static CI gate)
 pnpm smoke            # Drive a running app end-to-end (runtime CI gate)
-pnpm e2e <flow>     # Drive a feature in Chromium; evidence in .evidence/ (--list, --all)
+pnpm e2e <flow>     # Drive a feature on the site or the Android app; evidence in .evidence/ (--list, --all)
+pnpm e2e:android    # Boot an Android emulator for the mobile flows (installs the SDK parts it lacks)
 pnpm typecheck        # tsc per workspace, after next typegen and expo customize
 pnpm lint             # oxlint via the ultracite presets (lint:fix to autofix)
 pnpm format           # oxfmt --check (format:fix to write)
