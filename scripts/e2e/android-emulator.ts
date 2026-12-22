@@ -23,6 +23,9 @@ const BOOT_BUDGET_MS = 30 * 60_000;
 const POLL_MS = 3000;
 const ANSWER_WITHIN_MS = 60_000;
 
+const WIFI = "AndroidWifi";
+const WIFI_ON = "cmd wifi status | grep -q '^Wifi is enabled' && echo on";
+
 const ONLINE =
   "dumpsys connectivity | grep 'NetworkAgentInfo{' | grep -q '&VALIDATED' && echo online";
 
@@ -173,6 +176,55 @@ const until = async (
   await until(emulator, command, wanted, deadline);
 };
 
+const setUp = async (
+  emulator: ReturnType<typeof start>,
+  accelerated: boolean,
+  deadline: number,
+) => {
+  await until(emulator, "echo up", "up", deadline);
+
+  if (!accelerated) {
+    await Promise.allSettled([adb(["root"])]);
+    await until(emulator, "id -u", "0", deadline);
+    await shell(`setprop ro.hw_timeout_multiplier ${SOFTWARE_TIMEOUT_MULTIPLIER}`);
+  }
+
+  await until(emulator, "getprop sys.boot_completed", "1", deadline);
+
+  if (!accelerated) {
+    await shell(`wm density ${SOFTWARE_DENSITY}`);
+  }
+
+  await shell(
+    [
+      ...["window_animation_scale", "transition_animation_scale", "animator_duration_scale"].map(
+        (scale) => `settings put global ${scale} 0`,
+      ),
+      "settings put global hide_error_dialogs 1",
+      "settings put global captive_portal_mode 0",
+      "svc data disable",
+      "svc wifi disable; svc wifi enable",
+      "svc power stayon true",
+      "locksettings set-disabled true",
+    ].join("; "),
+  );
+  await until(emulator, WIFI_ON, "on", deadline);
+  await shell(`cmd wifi connect-network ${WIFI} open`);
+  await until(emulator, ONLINE, "online", deadline);
+};
+
+const stop = ({ pid }: ReturnType<typeof start>) => {
+  if (pid === undefined) {
+    return;
+  }
+
+  try {
+    process.kill(-pid);
+  } catch {
+    say("the emulator had already stopped");
+  }
+};
+
 const main = async () => {
   if (await answers("getprop sys.boot_completed", "1")) {
     say("a device is already up");
@@ -195,34 +247,14 @@ const main = async () => {
 
   const emulator = start(accelerated);
 
-  await until(emulator, "echo up", "up", deadline);
+  try {
+    await setUp(emulator, accelerated, deadline);
+  } catch (error) {
+    stop(emulator);
 
-  if (!accelerated) {
-    await Promise.allSettled([adb(["root"])]);
-    await until(emulator, "id -u", "0", deadline);
-    await shell(`setprop ro.hw_timeout_multiplier ${SOFTWARE_TIMEOUT_MULTIPLIER}`);
+    throw error;
   }
 
-  await until(emulator, "getprop sys.boot_completed", "1", deadline);
-
-  if (!accelerated) {
-    await shell(`wm density ${SOFTWARE_DENSITY}`);
-  }
-
-  await shell(
-    [
-      ...["window_animation_scale", "transition_animation_scale", "animator_duration_scale"].map(
-        (scale) => `settings put global ${scale} 0`,
-      ),
-      "settings put global hide_error_dialogs 1",
-      "settings put global captive_portal_mode 0",
-      "svc wifi disable; svc data disable",
-      "svc data enable; svc wifi enable",
-      "svc power stayon true",
-      "locksettings set-disabled true",
-    ].join("; "),
-  );
-  await until(emulator, ONLINE, "online", deadline);
   say("booted: pnpm e2e mobile-sign-in; adb emu kill stops it");
 };
 

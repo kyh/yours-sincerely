@@ -8,7 +8,7 @@ import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
-import { appUrl, chromiumPath } from "../env.ts";
+import { appUrl, chromiumPath, LOCAL_HOSTS } from "../env.ts";
 import { installAndroidApp } from "./android.ts";
 import { FLOWS } from "./flows.ts";
 import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
@@ -18,8 +18,6 @@ const EVIDENCE_DIR = path.resolve(import.meta.dirname, "../../.evidence");
 const BASE_URL = appUrl();
 
 const VIEWPORT = { height: 900, width: 1280 };
-
-const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 const USAGE = `pnpm e2e --list            the feature map: every flow, its route and its files
 pnpm e2e <flow> [flow...]  drive those flows: the site, or the Android app
