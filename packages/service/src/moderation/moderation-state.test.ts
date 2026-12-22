@@ -15,7 +15,12 @@ const heldByModel: Current = {
   status: "HELD",
 };
 
-const heldByReports: Current = { flagCount: 4, heldBy: "REPORTS", moderationNote: null, status: "HELD" };
+const heldByReports: Current = {
+  flagCount: 4,
+  heldBy: "REPORTS",
+  moderationNote: null,
+  status: "HELD",
+};
 const hidden: Current = { ...heldByModel, status: "HIDDEN" };
 
 const modelFlagged: ModerationEvent = { kind: "modelFlagged", note: "hate: slur" };
@@ -33,7 +38,10 @@ test("reports hold a letter only once its counting flags pass the threshold", ()
 
   assert.equal(nextModerationState(atThreshold, { kind: "reported" }), null);
   assert.deepEqual(
-    nextModerationState({ ...atThreshold, flagCount: FLAG_HIDE_THRESHOLD + 1 }, { kind: "reported" }),
+    nextModerationState(
+      { ...atThreshold, flagCount: FLAG_HIDE_THRESHOLD + 1 },
+      { kind: "reported" },
+    ),
     { heldBy: "REPORTS", moderationNote: null, status: "HELD" },
   );
 });

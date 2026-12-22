@@ -133,9 +133,7 @@ export const adminRouter = {
     const latestReport = sql`(SELECT max(${flag.createdAt}) FROM ${flag} WHERE ${flag.postId} = ${post.id})`;
 
     const rows = await selectAdminPosts(context)
-      .where(
-        input.queue === "pending" ? pendingReview(context.db) : eq(post.status, "HIDDEN"),
-      )
+      .where(input.queue === "pending" ? pendingReview(context.db) : eq(post.status, "HIDDEN"))
       .orderBy(desc(sql`greatest(${post.updatedAt}, ${latestReport})`), desc(post.id))
       .limit(limit)
       .offset(offset);

@@ -209,10 +209,7 @@ test("a held reply leaves list and badge", { skip: dbSuiteSkip }, async () => {
     assert.ok(reply);
     assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 1 });
 
-    await db
-      .update(post)
-      .set({ heldBy: "REPORTS", status: "HELD" })
-      .where(eq(post.id, reply.id));
+    await db.update(post).set({ heldBy: "REPORTS", status: "HELD" }).where(eq(post.id, reply.id));
 
     assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 0 });
     const listed = await fixture.author.notification.list({});

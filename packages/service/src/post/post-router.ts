@@ -72,7 +72,12 @@ export const postRouter = {
             })
           : undefined;
 
-      if (!inserted || !parent || parent.userId === inserted.userId || inserted.status !== "PUBLISHED") {
+      if (
+        !inserted ||
+        !parent ||
+        parent.userId === inserted.userId ||
+        inserted.status !== "PUBLISHED"
+      ) {
         return { created: inserted, reply: null };
       }
 

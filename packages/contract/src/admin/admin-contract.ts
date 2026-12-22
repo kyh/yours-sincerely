@@ -93,9 +93,7 @@ export const adminContract = {
     .output(type<{ hasMore: boolean; users: AdminUser[] }>()),
   overview: protectedBase.output(type<AdminOverview>()),
   /** Judges a hold or a report a false flag: `PUBLISHED`, every report on it dismissed. */
-  restorePost: protectedBase
-    .input(adminPostInput)
-    .output(type<{ post: { status: PostStatus } }>()),
+  restorePost: protectedBase.input(adminPostInput).output(type<{ post: { status: PostStatus } }>()),
   unbanUser: protectedBase
     .input(unbanUserInput)
     .output(type<{ user: { disabled: boolean; id: string } }>()),

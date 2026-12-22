@@ -150,10 +150,7 @@ test("a held reply leaves the permalink", { skip: dbSuiteSkip }, async () => {
   try {
     const hiddenId = fixture.replyIds.at(-1);
     assert.ok(hiddenId !== undefined);
-    await db
-      .update(post)
-      .set({ heldBy: "REPORTS", status: "HELD" })
-      .where(eq(post.id, hiddenId));
+    await db.update(post).set({ heldBy: "REPORTS", status: "HELD" }).where(eq(post.id, hiddenId));
 
     const { post: served } = await fixture.anonymous.post.getPost({ postId: fixture.letterId });
     assert.deepEqual(
