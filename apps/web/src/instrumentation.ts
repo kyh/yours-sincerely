@@ -1,4 +1,5 @@
 export const register = async () => {
+  // oxlint-disable-next-line node/no-process-env -- Next drops the import below from the edge bundle only when this read is literal
   if (process.env.NEXT_RUNTIME !== "nodejs") {
     return;
   }

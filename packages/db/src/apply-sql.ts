@@ -6,23 +6,18 @@ import { inSequence } from "@repo/contract/in-sequence";
 import postgres from "postgres";
 
 import { resolveSchemaConnectionUrl } from "./connection-url.ts";
+import { schemaDatabaseEnv } from "./env.ts";
 
 const SQL_DIR = path.join(import.meta.dirname, "..", "sql");
 
-const sql = postgres(
-  resolveSchemaConnectionUrl({
-    POSTGRES_URL: process.env.POSTGRES_URL,
-    POSTGRES_URL_NON_POOLING: process.env.POSTGRES_URL_NON_POOLING,
-  }),
-  {
-    max: 1,
-    onnotice: (notice) => {
-      if (notice.message !== undefined && notice.message !== "") {
-        console.log(`  note: ${notice.message}`);
-      }
-    },
+const sql = postgres(resolveSchemaConnectionUrl(schemaDatabaseEnv()), {
+  max: 1,
+  onnotice: (notice) => {
+    if (notice.message !== undefined && notice.message !== "") {
+      console.log(`  note: ${notice.message}`);
+    }
   },
-);
+});
 
 const main = async () => {
   const entries = await readdir(SQL_DIR);

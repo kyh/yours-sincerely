@@ -1,6 +1,8 @@
 import { MOBILE_ANDROID_PACKAGE } from "@repo/contract/site/mobile-identity";
 import { SITE, WEB_ORIGIN } from "@repo/contract/site/site";
 
+import { isDevelopment } from "#/lib/env.ts";
+
 const repository = "https://github.com/kyh/yours-sincerely";
 
 export const siteConfig = {
@@ -9,5 +11,5 @@ export const siteConfig = {
   contactEmail: "kai@kyh.io",
   playStoreUrl: `https://play.google.com/store/apps/details?id=${MOBILE_ANDROID_PACKAGE}`,
   repository,
-  url: process.env.NODE_ENV === "development" ? "http://localhost:3000" : WEB_ORIGIN,
+  url: isDevelopment ? "http://localhost:3000" : WEB_ORIGIN,
 };
