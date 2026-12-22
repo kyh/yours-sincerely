@@ -1,11 +1,9 @@
 import type { Config } from "drizzle-kit";
 
 import { resolveSchemaConnectionUrl, withLockTimeout } from "./src/connection-url.ts";
+import { connectionEnv } from "./src/env.ts";
 
-const schemaUrl = resolveSchemaConnectionUrl({
-  POSTGRES_URL: process.env.POSTGRES_URL,
-  POSTGRES_URL_NON_POOLING: process.env.POSTGRES_URL_NON_POOLING,
-});
+const schemaUrl = resolveSchemaConnectionUrl(connectionEnv());
 
 /** There is no `out`, and no `generate`/`migrate` script, because this schema is
     declared rather than accumulated: `drizzle-kit push` syncs tables, columns and

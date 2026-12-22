@@ -20,11 +20,12 @@ import {
   sessionCookieOptions,
   signSession,
 } from "./session-core.ts";
+import { sessionEnv } from "./env.ts";
 
 // WARNING: raw root secrets and COOKIE_SECRET_LEGACY stay accepted for verification forever; dropping either logs out live sessions.
-const COOKIE_SECRET = resolveCookieSecret(process.env);
-const LEGACY_SECRETS = parseLegacySecrets(process.env.COOKIE_SECRET_LEGACY);
-const IS_LOCAL_ENV = isLocalEnv(process.env.NODE_ENV);
+const COOKIE_SECRET = resolveCookieSecret(sessionEnv);
+const LEGACY_SECRETS = parseLegacySecrets(sessionEnv.COOKIE_SECRET_LEGACY);
+const IS_LOCAL_ENV = isLocalEnv(sessionEnv.NODE_ENV);
 
 const SESSION_KEY = deriveKey(COOKIE_SECRET, SESSION_PURPOSE);
 

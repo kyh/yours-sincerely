@@ -8,6 +8,7 @@ import { token as tokenTable, user } from "@repo/db/drizzle-schema";
 
 import { createCaller, runWithoutCookieScope } from "../test-support/router-caller.test-utils.ts";
 import { hashResetToken } from "./password-reset-core.ts";
+import { sessionEnv } from "./env.ts";
 import { authenticateSessionValue } from "./session.ts";
 import {
   deriveKey,
@@ -23,7 +24,7 @@ after(async () => {
   await db.$client.end();
 });
 
-const SESSION_KEY = deriveKey(resolveCookieSecret(process.env), SESSION_PURPOSE);
+const SESSION_KEY = deriveKey(resolveCookieSecret(sessionEnv), SESSION_PURPOSE);
 
 const NOW_SECONDS = Math.floor(Date.now() / 1000);
 const SESSION_RENEW_AFTER_SECONDS = 60 * 60 * 24 * 7;

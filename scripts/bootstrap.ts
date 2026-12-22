@@ -27,16 +27,6 @@ const exec = (cmd: string) => {
   execSync(cmd, { cwd: ROOT_DIR, stdio: "inherit" });
 };
 
-const commandExists = (cmd: string) => {
-  try {
-    execSync(`command -v ${cmd}`, { cwd: ROOT_DIR, stdio: "ignore" });
-
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const envFile = (name: string) => path.resolve(ROOT_DIR, name);
 
 const createEnv = () => {
@@ -99,21 +89,6 @@ const runSeed = () => {
   console.log("  ✓ Performance fixture in place (no signable accounts)");
 };
 
-const checkAgentTooling = () => {
-  console.log("\nAgent tooling...");
-
-  if (commandExists("agent-browser")) {
-    console.log("  ✓ agent-browser found");
-
-    return;
-  }
-
-  console.log(
-    `  ${DIM}○ agent-browser not found${RESET} (optional: drives the web app end-to-end)`,
-  );
-  console.log("    Install: npm i -g agent-browser && agent-browser install");
-};
-
 const main = () => {
   console.log("\n  Setting up Yours Sincerely\n");
   console.log("Configuring environment...");
@@ -121,12 +96,14 @@ const main = () => {
   startPostgres();
   pushSchema();
   runSeed();
-  checkAgentTooling();
 
   console.log(`\n  ${GREEN}Setup complete!${RESET}\n`);
   console.log(`  Start:  ${CYAN}pnpm dev:web${RESET}   (→ http://localhost:3000)`);
   console.log(
     `  Verify: ${CYAN}pnpm verify${RESET}    (typecheck · lint · format · knip · test · build)`,
+  );
+  console.log(
+    `  Prove:  ${CYAN}pnpm prove --list${RESET} (drive the web app and keep the evidence)`,
   );
   console.log(`  Login:  none seeded; sign up at ${CYAN}/auth/sign-up${RESET} (see AGENTS.md)`);
   console.log(`  Agents: read ${CYAN}AGENTS.md${RESET}\n`);

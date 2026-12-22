@@ -7,7 +7,7 @@
       "Bash(pnpm db:push)",
       "Bash(pnpm db:reset)",
       "Bash(pnpm db:seed)",
-      "Bash(agent-browser *)",
+      "Bash(pnpm prove *)",
       "Bash(pnpm bootstrap *)",
       "Bash(pnpm verify *)",
       "Bash(pnpm dev *)",

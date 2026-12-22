@@ -1,16 +1,16 @@
 import { WEB_ORIGIN } from "@repo/contract/site/site";
 import Constants from "expo-constants";
 
+import { apiPort, apiUrl } from "./env";
+
 /**
  * Dev builds talk to the local web dev server (`pnpm dev:web`) over LAN —
  * the host is derived from the Metro server URI. Production builds hit
  * the live site.
  */
 export const getBaseUrl = () => {
-  const override = process.env.EXPO_PUBLIC_API_URL;
-
-  if (override !== undefined && override !== "") {
-    return override;
+  if (apiUrl !== undefined) {
+    return apiUrl;
   }
 
   if (!__DEV__) {
@@ -23,7 +23,5 @@ export const getBaseUrl = () => {
     return WEB_ORIGIN;
   }
 
-  const port = process.env.EXPO_PUBLIC_API_PORT ?? "3000";
-
-  return `http://${host}:${port}`;
+  return `http://${host}:${apiPort}`;
 };

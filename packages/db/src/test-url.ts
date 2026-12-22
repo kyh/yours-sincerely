@@ -1,6 +1,8 @@
-const url = process.env.POSTGRES_URL;
+import { connectionEnv } from "./env.ts";
 
-if (url === undefined || url === "") {
+const url = connectionEnv().POSTGRES_URL;
+
+if (url === undefined) {
   throw new Error("Missing POSTGRES_URL");
 }
 

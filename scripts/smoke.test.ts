@@ -7,9 +7,9 @@ import type { ContractClient } from "@repo/contract";
 import { SESSION_COOKIE_NAME } from "@repo/contract/auth/auth-schema";
 import { z } from "zod";
 
-const BASE_URL = (
-  process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
-).replace(/\/$/u, "");
+import { appUrl } from "./env.ts";
+
+const BASE_URL = appUrl().replace(/\/$/u, "");
 
 const BOOT_BUDGET_MS = 90_000;
 const POLL_INTERVAL_MS = 250;

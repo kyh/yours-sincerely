@@ -43,7 +43,7 @@ Sessions are a signed cookie: `base64({user, iat})` signed with `COOKIE_SECRET` 
 
 ## Env
 
-`src/env.ts` parses the optional keys; `auth/session.ts` reads the cookie secrets and `packages/db` reads `POSTGRES_URL`, each at module level, so every one of them is in `build.env` in `turbo.json` (root `AGENTS.md`, "Tracked constraints").
+`src/env.ts` parses the optional keys; `src/auth/env.ts` reads the cookie secrets and `packages/db` reads `POSTGRES_URL`, each at module level, so every one of them is in `build.env` in `turbo.json` (root `AGENTS.md`, "Tracked constraints").
 
 Without `RESEND_API_KEY`, `auth.requestPasswordReset` writes the reset link to the server's log instead of sending it when `NODE_ENV` is not `production` (so a local reset can be followed headlessly; set `RESET_LINK_ORIGIN` to the local origin to click it), and in production sends and logs nothing, since a logged link is a live login: it returns `PRECONDITION_FAILED` up front, and the server warns once at boot that it sends no email (`resetEmailModeOf` in `src/auth/password-reset-core.ts`, `apps/web/src/instrumentation.ts`). `RESET_LINK_ORIGIN` is the exception to "empty disables": empty (or malformed) means the production origin, so emailed links from a local or preview deploy open production unless it is set.
 
