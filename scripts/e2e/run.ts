@@ -199,7 +199,21 @@ const driveAndroid = async (android: AndroidOnce, name: FlowName, flow: AndroidF
   const visitor = openAppSession(BASE_URL);
 
   try {
-    const { app, open, outline, readErrors, screenshot, stop } = await android.app();
+    const setup = await attempt<InstalledApp | null>(android.app, null);
+
+    if (setup.value === null) {
+      return await record(dir, {
+        consoleErrors: [],
+        durationMs: Math.round(performance.now() - startedAt),
+        error: setup.error,
+        flow: name,
+        passed: false,
+        seen: [],
+        url: null,
+      });
+    }
+
+    const { app, open, outline, readErrors, screenshot, stop } = setup.value;
     const credentials = credentialsOf(stamp);
 
     const ran = await attempt<readonly string[]>(async () => {
@@ -237,16 +251,35 @@ const driveAndroid = async (android: AndroidOnce, name: FlowName, flow: AndroidF
   }
 };
 
-const drive = async (browser: Browser, android: AndroidOnce, name: FlowName) => {
+const chromiumOnce = () => {
+  let launched: Browser | null = null;
+
+  return {
+    browser: async () => {
+      const executablePath = chromiumPath();
+
+      launched ??= await chromium.launch(executablePath === undefined ? {} : { executablePath });
+
+      return launched;
+    },
+    close: async () => {
+      await launched?.close();
+    },
+  };
+};
+
+type ChromiumOnce = ReturnType<typeof chromiumOnce>;
+
+const drive = async (web: ChromiumOnce, android: AndroidOnce, name: FlowName) => {
   const flow: Flow = FLOWS[name];
 
   return flow.surface === "android"
     ? await driveAndroid(android, name, flow)
-    : await driveBrowser(browser, name, flow);
+    : await driveBrowser(await web.browser(), name, flow);
 };
 
-const runFlow = async (browser: Browser, android: AndroidOnce, name: FlowName) => {
-  const result = await drive(browser, android, name);
+const runFlow = async (web: ChromiumOnce, android: AndroidOnce, name: FlowName) => {
+  const result = await drive(web, android, name);
   const mark = result.passed ? "✓" : "✗";
 
   process.stdout.write(`${mark} ${name} (${result.durationMs} ms) → .evidence/${name}/\n`);
@@ -285,20 +318,19 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  const executablePath = chromiumPath();
-  const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
+  const web = chromiumOnce();
   const android = androidOnce();
 
   try {
     const passed: boolean[] = [];
 
     await inSequence(names.filter(isFlowName), async (name) => {
-      passed.push(await runFlow(browser, android, name));
+      passed.push(await runFlow(web, android, name));
     });
 
     return passed.every(Boolean) ? 0 : 1;
   } finally {
-    await browser.close();
+    await web.close();
     await android.uninstall();
   }
 };

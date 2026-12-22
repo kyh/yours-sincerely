@@ -11,7 +11,7 @@ const NATIVE_DIR = path.join(EXPO_DIR, "android");
 const E2E_BUILD = path.join(import.meta.dirname, "android-overlay/init.gradle");
 const APK_DIR = path.join(NATIVE_DIR, "app/build/outputs/apk/release");
 
-const DEVICE_PORT = 3000;
+const DEVICE_PORT = 47_300;
 const DEVICE_ORIGIN = `http://localhost:${DEVICE_PORT}`;
 
 const ANY_WORDS = "";
@@ -58,7 +58,7 @@ const build = async () => {
       ["exec", "expo", "prebuild", "--platform", "android", "--no-install", "--no-clean"],
       {
         cwd: EXPO_DIR,
-        env: childEnv({ CI: "1" }),
+        env: childEnv({ CI: "1", GOOGLE_SERVICES_JSON: "" }),
       },
     );
     await run(
@@ -75,7 +75,11 @@ const build = async () => {
       ],
       {
         cwd: NATIVE_DIR,
-        env: childEnv({ ANDROID_HOME: androidHome(), EXPO_PUBLIC_API_URL: DEVICE_ORIGIN }),
+        env: childEnv({
+          ANDROID_HOME: androidHome(),
+          EXPO_PUBLIC_API_URL: DEVICE_ORIGIN,
+          GOOGLE_SERVICES_JSON: "",
+        }),
       },
     );
   } catch (error) {
@@ -242,6 +246,7 @@ export const installAndroidApp = async (baseUrl: string) => {
       await shell(`am force-stop ${applicationId}`);
     },
     uninstall: async () => {
+      await adb(["reverse", "--remove", `tcp:${DEVICE_PORT}`]);
       await adb(["uninstall", applicationId]);
     },
   };

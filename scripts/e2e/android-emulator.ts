@@ -179,6 +179,12 @@ const main = async () => {
 
   await install();
 
+  const listed = await adb(["devices"]);
+
+  if (/^\S+\t/mu.test(listed)) {
+    throw new Error(`a device is attached but not ready; wait for it or detach it:\n${listed}`);
+  }
+
   const accelerated = await isAccelerated();
   const deadline = performance.now() + BOOT_BUDGET_MS;
 

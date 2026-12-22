@@ -1,5 +1,6 @@
 // Makes the release build an e2e build: its own application id, so it never replaces or clears the
-// developer's app, and http allowed, so it can reach the dev server. Nothing lands in the project.
+// developer's app, and http allowed, so it can reach the dev server. Firebase is left out: its config names no app with this id.
+// Nothing lands in the project.
 def overlay = initscript.sourceFile.parentFile
 
 allprojects {
@@ -8,5 +9,6 @@ allprojects {
             buildTypes.release.applicationIdSuffix = '.e2e'
             sourceSets.release.manifest.srcFile new File(overlay, 'AndroidManifest.xml')
         }
+        tasks.matching { it.name == 'processReleaseGoogleServices' }.configureEach { enabled = false }
     }
 }
