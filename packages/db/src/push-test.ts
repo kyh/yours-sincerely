@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import postgres from "postgres";
 
-import { pushEnvFor, testPostgresUrl } from "./env.ts";
+import { envForSchemaPushTo, testPostgresUrl } from "./env.ts";
 
 const url = testPostgresUrl();
 
@@ -25,6 +25,6 @@ if (existing.length === 0) {
 
 await sql.end();
 
-execFileSync("pnpm", ["push:apply"], { env: pushEnvFor(url), stdio: "inherit" });
+execFileSync("pnpm", ["push:apply"], { env: envForSchemaPushTo(url), stdio: "inherit" });
 
 console.log(`Test schema pushed to "${database}".`);

@@ -1,15 +1,14 @@
-import { suiteEnv } from "../env.ts";
+import { postgresUrl, runsInCi, testPostgresUrl } from "@repo/db/env";
 
-const { isCi, postgresUrl, testPostgresUrl } = suiteEnv;
+const testUrl = testPostgresUrl();
+const isUnset = testUrl === undefined;
 
-const isUnset = testPostgresUrl === undefined;
-
-if (isUnset && isCi) {
+if (isUnset && runsInCi()) {
   throw new Error("CI must run the database suites: set TEST_POSTGRES_URL.");
 }
 
 // WARNING: the routers and fixtures write through the app's connection, so under test it must be the test database.
-if (!isUnset && postgresUrl !== testPostgresUrl) {
+if (!isUnset && postgresUrl() !== testUrl) {
   throw new Error("POSTGRES_URL must equal TEST_POSTGRES_URL under test: run `pnpm test`.");
 }
 

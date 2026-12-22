@@ -13,8 +13,8 @@ import {
   runWithoutCookieScope,
 } from "../test-support/router-caller.test-utils.ts";
 import { sendPasswordReset } from "./password-reset.ts";
-import { sessionEnv } from "./env.ts";
 import type { ResetEmail } from "./password-reset-core.ts";
+import { secretEnv } from "./env.ts";
 import { authenticateSessionValue } from "./session.ts";
 import {
   deriveKey,
@@ -285,7 +285,7 @@ test(
   },
 );
 
-const SESSION_KEY = deriveKey(resolveCookieSecret(sessionEnv), SESSION_PURPOSE);
+const SESSION_KEY = deriveKey(resolveCookieSecret(secretEnv()), SESSION_PURPOSE);
 const NOW_SECONDS = Math.floor(Date.now() / 1000);
 
 const findDbUser = async (userId: string) => await findSessionUser(db, userId);

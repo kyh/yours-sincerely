@@ -1,6 +1,6 @@
-import { connectionEnv } from "./env.ts";
+import { postgresUrl } from "./env.ts";
 
-const url = connectionEnv().POSTGRES_URL;
+const url = postgresUrl();
 
 if (url === undefined) {
   throw new Error("Missing POSTGRES_URL");

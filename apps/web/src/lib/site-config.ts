@@ -1,7 +1,7 @@
 import { MOBILE_ANDROID_PACKAGE } from "@repo/contract/site/mobile-identity";
 import { SITE, WEB_ORIGIN } from "@repo/contract/site/site";
 
-import { isDevelopment } from "./env.ts";
+import { isDevelopment } from "#/lib/env.ts";
 
 const repository = "https://github.com/kyh/yours-sincerely";
 

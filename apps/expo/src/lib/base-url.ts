@@ -9,8 +9,10 @@ import { apiPort, apiUrl } from "./env";
  * the live site.
  */
 export const getBaseUrl = () => {
-  if (apiUrl !== undefined) {
-    return apiUrl;
+  const override = apiUrl();
+
+  if (override !== undefined) {
+    return override;
   }
 
   if (!__DEV__) {
@@ -23,5 +25,5 @@ export const getBaseUrl = () => {
     return WEB_ORIGIN;
   }
 
-  return `http://${host}:${apiPort}`;
+  return `http://${host}:${apiPort() ?? "3000"}`;
 };

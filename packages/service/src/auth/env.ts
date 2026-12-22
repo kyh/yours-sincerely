@@ -1,9 +1,8 @@
 import type { SecretEnv } from "./session-core.ts";
 
-// WARNING: values stay raw: session-core.ts judges a missing or short secret and fails closed, so never trim or default one here.
-/** The cookie secrets and the environment that decides whether a missing one is allowed. */
-export const sessionEnv = {
-  COOKIE_SECRET: process.env.COOKIE_SECRET,
-  COOKIE_SECRET_LEGACY: process.env.COOKIE_SECRET_LEGACY,
-  NODE_ENV: process.env.NODE_ENV,
-} satisfies SecretEnv;
+// WARNING: never trim or default these: the bytes of COOKIE_SECRET are the signing key, so a tidied copy logs out every live session.
+/** The cookie secrets exactly as set. `session-core.ts` parses them and fails closed. */
+export const secretEnv = () => process.env satisfies SecretEnv;
+
+/** Which environment this build runs in, for the cookie's `secure` flag. */
+export const nodeEnv = () => process.env.NODE_ENV;

@@ -6,11 +6,11 @@ import { inSequence } from "@repo/contract/in-sequence";
 import postgres from "postgres";
 
 import { resolveSchemaConnectionUrl } from "./connection-url.ts";
-import { connectionEnv } from "./env.ts";
+import { schemaDatabaseEnv } from "./env.ts";
 
 const SQL_DIR = path.join(import.meta.dirname, "..", "sql");
 
-const sql = postgres(resolveSchemaConnectionUrl(connectionEnv()), {
+const sql = postgres(resolveSchemaConnectionUrl(schemaDatabaseEnv()), {
   max: 1,
   onnotice: (notice) => {
     if (notice.message !== undefined && notice.message !== "") {

@@ -89,6 +89,15 @@ const runSeed = () => {
   console.log("  ✓ Performance fixture in place (no signable accounts)");
 };
 
+const checkAgentTooling = () => {
+  console.log("\nAgent tooling...");
+
+  console.log(
+    `  ${DIM}○ Workflow skills and a browser agent install at user level${RESET} ` +
+      "(recommendations: .agents/skills/practices-development/SKILL.md)",
+  );
+};
+
 const main = () => {
   console.log("\n  Setting up Yours Sincerely\n");
   console.log("Configuring environment...");
@@ -96,14 +105,12 @@ const main = () => {
   startPostgres();
   pushSchema();
   runSeed();
+  checkAgentTooling();
 
   console.log(`\n  ${GREEN}Setup complete!${RESET}\n`);
   console.log(`  Start:  ${CYAN}pnpm dev:web${RESET}   (→ http://localhost:3000)`);
   console.log(
     `  Verify: ${CYAN}pnpm verify${RESET}    (typecheck · lint · format · knip · test · build)`,
-  );
-  console.log(
-    `  Prove:  ${CYAN}pnpm prove --list${RESET} (drive the web app and keep the evidence)`,
   );
   console.log(`  Login:  none seeded; sign up at ${CYAN}/auth/sign-up${RESET} (see AGENTS.md)`);
   console.log(`  Agents: read ${CYAN}AGENTS.md${RESET}\n`);

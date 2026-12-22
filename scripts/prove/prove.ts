@@ -1,25 +1,30 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { chromium } from "playwright-core";
-import type { Browser } from "playwright-core";
 
+import { inSequence } from "@repo/contract/in-sequence";
+import { chromium } from "playwright";
+import type { Browser, Page } from "playwright";
+
+import { openAppSession } from "../app-session.ts";
+import type { AppSession } from "../app-session.ts";
 import { appUrl, chromiumPath } from "../env.ts";
 import { FLOWS } from "./flows.ts";
 import type { Flow, FlowName } from "./flows.ts";
 
 const EVIDENCE_DIR = path.resolve(import.meta.dirname, "../../.evidence");
 
-const BASE_URL = appUrl().replace(/\/$/u, "");
+const BASE_URL = appUrl();
 
 const VIEWPORT = { height: 900, width: 1280 };
 
-const USAGE = `pnpm prove --list           the feature map: every flow, its route and its files
+const USAGE = `pnpm prove --list            the feature map: every flow, its route and its files
 pnpm prove <flow> [flow...]  drive those flows in Chromium
 pnpm prove --all             drive every flow
 
 Evidence lands in .evidence/<flow>/: before.png, after.png, a11y.txt, result.json.
-Needs the dev server (pnpm dev:web) and a pushed schema (pnpm db:push). It writes: never aim it at production.`;
+Needs a running server (pnpm dev:web) with the schema pushed; PORT or SMOKE_URL picks it.
+It writes, then deletes the users it made: never aim it at production.`;
 
 const isFlowName = (name: string): name is FlowName => Object.hasOwn(FLOWS, name);
 
@@ -27,6 +32,7 @@ const printMap = () => {
   const rows = Object.entries(FLOWS).map(([name, flow]) =>
     [
       `${name} — ${flow.summary}`,
+      `  as:    ${flow.visitor}`,
       `  route: ${flow.route}`,
       ...flow.files.map((file) => `  file:  ${file}`),
     ].join("\n"),
@@ -35,110 +41,120 @@ const printMap = () => {
   process.stdout.write(`${rows.join("\n\n")}\n`);
 };
 
-const launchChromium = async () => {
-  const executablePath = chromiumPath();
+const deleteUsers = async (sessions: readonly AppSession[]) => {
+  const failures: unknown[] = [];
 
-  try {
-    return await chromium.launch(executablePath === undefined ? {} : { executablePath });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+  await inSequence(sessions, async (session) => {
+    try {
+      await session.deleteOwnUser();
+    } catch (error) {
+      failures.push(error);
+    }
+  });
 
-    throw new Error(
-      `could not launch Chromium (${reason}). ` +
-        "Run `pnpm exec playwright-core install chromium-headless-shell`, " +
-        "or point PROVE_CHROMIUM at a Chromium binary.",
-      { cause: error },
-    );
+  if (failures.length > 0) {
+    throw new AggregateError(failures, "could not delete every user this flow made");
   }
 };
 
-interface Result {
-  readonly consoleErrors: readonly string[];
-  readonly durationMs: number;
-  readonly error: string | null;
-  readonly flow: FlowName;
-  readonly passed: boolean;
-  readonly seen: readonly string[];
-  readonly url: string;
-}
-
-const proveOne = async (browser: Browser, name: FlowName, flow: Flow) => {
+const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
   const dir = path.join(EVIDENCE_DIR, name);
-  const consoleErrors: string[] = [];
+  const stamp = Date.now().toString(36);
   const startedAt = performance.now();
+  const consoleErrors: string[] = [];
 
   await rm(dir, { force: true, recursive: true });
   await mkdir(dir, { recursive: true });
 
+  const stranger = openAppSession(BASE_URL);
+  const visitor = openAppSession(BASE_URL);
   const context = await browser.newContext({ viewport: VIEWPORT });
-  const page = await context.newPage();
 
-  page.on("console", (message) => {
-    if (message.type() === "error") {
-      consoleErrors.push(message.text());
-    }
-  });
-  page.on("pageerror", (error) => consoleErrors.push(error.message));
+  const settle = async (page: Page) => {
+    const flowContext = { baseUrl: BASE_URL, page, stamp, stranger, visitor };
 
-  const settle = async () => {
     try {
-      await page.goto(`${BASE_URL}${flow.route}`);
+      if (flow.visitor === "member") {
+        await visitor.client.auth.signUp({
+          email: `prove-${stamp}@example.com`,
+          password: `prove-${stamp}-password`,
+        });
+      }
+
+      const start = await flow.start(flowContext);
+
+      await context.addCookies(
+        [...visitor.cookies].map(([cookie, value]) => ({ name: cookie, url: BASE_URL, value })),
+      );
+      await page.goto(`${BASE_URL}${start}`, { waitUntil: "networkidle" });
       await page.screenshot({ caret: "initial", path: path.join(dir, "before.png") });
 
-      const seen = await flow.run({ baseUrl: BASE_URL, page, stamp: Date.now().toString(36) });
-
-      return { error: null, seen };
+      return { error: null, seen: await flow.run(flowContext) };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error), seen: [] };
     }
   };
 
-  const outcome = await settle();
+  const cleanUp = async () => {
+    const browserCookies = await context.cookies(BASE_URL);
 
-  await page.screenshot({ caret: "initial", path: path.join(dir, "after.png") });
-  await writeFile(path.join(dir, "a11y.txt"), await page.locator("body").ariaSnapshot());
+    const browserSession = openAppSession(
+      BASE_URL,
+      browserCookies.map((cookie) => [cookie.name, cookie.value] as const),
+    );
 
-  const result = {
-    consoleErrors,
-    durationMs: Math.round(performance.now() - startedAt),
-    error: outcome.error,
-    flow: name,
-    passed: outcome.error === null,
-    seen: outcome.seen,
-    url: page.url(),
-  } satisfies Result;
+    await context.close();
+    await deleteUsers([browserSession, visitor, stranger]);
+  };
 
-  await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
-  await context.close();
+  try {
+    const page = await context.newPage();
 
-  return result;
+    page.on("console", (message) => {
+      if (message.type() === "error") {
+        consoleErrors.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => consoleErrors.push(error.message));
+
+    const { error, seen } = await settle(page);
+
+    await page.screenshot({ caret: "initial", fullPage: true, path: path.join(dir, "after.png") });
+    await writeFile(path.join(dir, "a11y.txt"), await page.locator("body").ariaSnapshot());
+
+    const result = {
+      consoleErrors,
+      durationMs: Math.round(performance.now() - startedAt),
+      error,
+      flow: name,
+      passed: error === null,
+      seen,
+      url: page.url(),
+    };
+
+    await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
+
+    return result;
+  } finally {
+    await cleanUp();
+  }
 };
 
-const proveAll = async (
-  browser: Browser,
-  names: readonly FlowName[],
-  done: readonly Result[] = [],
-) => {
-  const [name, ...rest] = names;
-
-  if (name === undefined) {
-    return done;
-  }
-
-  const result = await proveOne(browser, name, FLOWS[name]);
+const prove = async (browser: Browser, name: FlowName) => {
+  const result = await drive(browser, name, FLOWS[name]);
   const mark = result.passed ? "✓" : "✗";
 
   process.stdout.write(`${mark} ${name} (${result.durationMs} ms) → .evidence/${name}/\n`);
 
-  if (!result.passed) {
-    process.stdout.write(`  ${String(result.error)}\n`);
+  if (result.error !== null) {
+    process.stdout.write(`  ${result.error}\n`);
   }
 
   if (result.consoleErrors.length > 0) {
     process.stdout.write(`  console errors: ${result.consoleErrors.length} (see result.json)\n`);
   }
 
-  return await proveAll(browser, rest, [...done, result]);
+  return result.passed;
 };
 
 const main = async () => {
@@ -164,12 +180,17 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  const browser = await launchChromium();
+  const executablePath = chromiumPath();
+  const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
 
   try {
-    const results = await proveAll(browser, names.filter(isFlowName));
+    const passed: boolean[] = [];
 
-    return results.every((result) => result.passed) ? 0 : 1;
+    await inSequence(names.filter(isFlowName), async (name) => {
+      passed.push(await prove(browser, name));
+    });
+
+    return passed.every(Boolean) ? 0 : 1;
   } finally {
     await browser.close();
   }

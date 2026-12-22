@@ -11,14 +11,14 @@ import { googleServicesFile, isStoreBuild } from "./env.ts";
 
 const defineConfig: (context: ConfigContext) => ExpoConfig = ({ config }) => {
   // WARNING: key on APP_VARIANT from eas.json, never EAS_BUILD_PROFILE, which exists only on the build server and would give production the preview identity.
-  const isStore = isStoreBuild();
-  const notificationsMode = isStore ? "production" : "development";
-  const appName = isStore ? "Yours Sincerely" : "Yours Sincerely Preview";
-  const scheme = isStore ? "yourssincerely" : "yourssincerely-preview";
+  const storeBuild = isStoreBuild();
+  const notificationsMode = storeBuild ? "production" : "development";
+  const appName = storeBuild ? "Yours Sincerely" : "Yours Sincerely Preview";
+  const scheme = storeBuild ? "yourssincerely" : "yourssincerely-preview";
 
-  const iosBundleIdentifier = isStore ? MOBILE_IOS_BUNDLE_ID : `${MOBILE_IOS_BUNDLE_ID}.preview`;
+  const iosBundleIdentifier = storeBuild ? MOBILE_IOS_BUNDLE_ID : `${MOBILE_IOS_BUNDLE_ID}.preview`;
 
-  const androidPackage = isStore ? MOBILE_ANDROID_PACKAGE : `${MOBILE_ANDROID_PACKAGE}.preview`;
+  const androidPackage = storeBuild ? MOBILE_ANDROID_PACKAGE : `${MOBILE_ANDROID_PACKAGE}.preview`;
 
   return {
     ...config,

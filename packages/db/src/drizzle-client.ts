@@ -3,9 +3,9 @@ import postgres from "postgres";
 
 import { resolveRuntimeConnectionUrl } from "./connection-url.ts";
 import { relations } from "./drizzle-relations.ts";
-import { connectionEnv } from "./env.ts";
+import { runtimeDatabaseEnv } from "./env.ts";
 
-const client = postgres(resolveRuntimeConnectionUrl(connectionEnv()), {
+const client = postgres(resolveRuntimeConnectionUrl(runtimeDatabaseEnv()), {
   idle_timeout: 5,
   max: 10,
   prepare: false,

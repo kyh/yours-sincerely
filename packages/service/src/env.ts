@@ -31,12 +31,3 @@ export const RESET_EMAIL_MODE = resetEmailModeOf(
 );
 
 export const RESET_EMAIL_WARNING = resetEmailWarningOf(RESET_EMAIL_MODE);
-
-const presentOrUnset = (value: string | undefined) => optionalSetting.parse(value);
-
-/** What the database suites run on; read only by `test-support/`. */
-export const suiteEnv = {
-  isCi: presentOrUnset(process.env.CI) !== undefined,
-  postgresUrl: presentOrUnset(process.env.POSTGRES_URL),
-  testPostgresUrl: presentOrUnset(process.env.TEST_POSTGRES_URL),
-};

@@ -1,9 +1,9 @@
 import type { Config } from "drizzle-kit";
 
 import { resolveSchemaConnectionUrl, withLockTimeout } from "./src/connection-url.ts";
-import { connectionEnv } from "./src/env.ts";
+import { schemaDatabaseEnv } from "./src/env.ts";
 
-const schemaUrl = resolveSchemaConnectionUrl(connectionEnv());
+const schemaUrl = resolveSchemaConnectionUrl(schemaDatabaseEnv());
 
 /** There is no `out`, and no `generate`/`migrate` script, because this schema is
     declared rather than accumulated: `drizzle-kit push` syncs tables, columns and
