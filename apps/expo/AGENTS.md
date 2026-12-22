@@ -4,7 +4,7 @@ The iOS/Android native app, the one that ships. Root `AGENTS.md` holds everythin
 
 ## Verifying
 
-`pnpm typecheck` plus `pnpm -F @repo/expo test` is the static gate; neither bundles the app, so test what you touched on Android:
+`pnpm typecheck`, `pnpm -F @repo/expo test` and `pnpm -F @repo/expo build` are the static gates, and CI runs all three. The build bundles the JavaScript for both platforms, then `scripts/check-bundle.ts` fails when a color class used in `src` has no color in a bundle: Expo finds the Tailwind setup by file name (`postcss.config.json`, `.js` or `.mjs`), and skips any other name without an error, leaving every `className` doing nothing. It compiles no native code and never starts the app, so test what you touched on Android:
 
 ```sh
 pnpm e2e:android                              # an emulator, unless adb already reaches a device
