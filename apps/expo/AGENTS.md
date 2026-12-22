@@ -4,7 +4,16 @@ The iOS/Android native app, the one that ships. Root `AGENTS.md` holds everythin
 
 ## Verifying
 
-`pnpm typecheck` plus `pnpm -F @repo/expo test` is the static gate; a runtime check needs Xcode simulators or an Android emulator on the machine. `docs/phone-testing.md` §3 is the recipe that works headlessly (direct `xcodebuild` with `CODE_SIGN_IDENTITY=-`, `simctl` deep links, `adb` on the emulator) and doubles as the Capacitor→Expo session-migration fixture.
+`pnpm typecheck`, `pnpm -F @repo/expo test` and `pnpm -F @repo/expo build` are the static gates, and CI runs all three. The build bundles the JavaScript for both platforms, then `scripts/check-bundle.ts` fails when a color class used in `src` has no color in a bundle (it takes the token names from the web's `packages/ui/src/styles/globals.css`, so a token missing from `src/styles.css` fails too): Expo finds the Tailwind setup by file name (`postcss.config.json`, `.js` or `.mjs`), and skips any other name without an error, leaving every `className` doing nothing. It compiles no native code and never starts the app, so test what you touched on Android:
+
+```sh
+pnpm e2e:android                              # an emulator, unless adb already reaches a device
+pnpm e2e mobile-sign-in mobile-write-letter   # against pnpm dev:web
+```
+
+`scripts/e2e/android.ts` runs `expo prebuild` (the `android/` it writes is ignored), builds the **release** app with Gradle (needs a JDK) and drives it by the words on screen: no Metro and no dev client, so it fails where the shipped app would. It installs the preview identity under an id of its own (`scripts/e2e/android-overlay`) and is uninstalled after the run, so neither the store app nor a preview build on a plugged-in phone is touched. Without hardware acceleration (a cloud session) `pnpm e2e:android` falls back to software emulation: the same Android, about fifteen minutes to boot and ten to fifteen a flow, plus half an hour for the first build, holding about 5 GB of memory. The script turns off Android's own internet check, which a sandbox blocks and which would make the app show itself offline. The flows expect a phone-width screen: from 768dp the composer is inline and has no New post button.
+
+iOS has no harness and needs Xcode simulators. `docs/phone-testing.md` §3 is the recipe that works headlessly (direct `xcodebuild` with `CODE_SIGN_IDENTITY=-`, `simctl` deep links, `adb` on the emulator) and doubles as the Capacitor→Expo session-migration fixture.
 
 The app types against `@repo/contract` and may not import `@repo/service` or `@repo/db` (lint enforces it): server code would bundle `next/headers`, bcrypt and postgres into Metro.
 
