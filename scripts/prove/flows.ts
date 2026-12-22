@@ -227,11 +227,10 @@ export const FLOWS = {
     files: [`${POSTS}/like-button.tsx`, "packages/contract/src/like/like-cache.ts"],
     route: "/posts/<id>",
     run: async ({ page }) => {
-      const saved = page.waitForResponse((response) => response.url().endsWith("/like/createLike"));
-
-      await page.getByRole("button", { name: "click to like" }).click();
-
-      const response = await saved;
+      const [response] = await Promise.all([
+        page.waitForResponse((candidate) => candidate.url().endsWith("/like/createLike")),
+        page.getByRole("button", { name: "click to like" }).click(),
+      ]);
 
       if (!response.ok()) {
         throw new Error(`like.createLike answered HTTP ${response.status()}`);
