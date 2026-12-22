@@ -10,5 +10,9 @@ allprojects {
             sourceSets.release.manifest.srcFile new File(overlay, 'AndroidManifest.xml')
         }
         tasks.matching { it.name == 'processReleaseGoogleServices' }.configureEach { enabled = false }
+        // Untracked by the bundle task, so an earlier bundle for another server would be reused.
+        tasks.matching { it.name == 'createBundleReleaseJsAndAssets' }.configureEach {
+            inputs.property('apiUrl', System.getenv('EXPO_PUBLIC_API_URL') ?: '')
+        }
     }
 }
