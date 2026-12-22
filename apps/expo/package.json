@@ -6,7 +6,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "build": "expo export --platform android --platform ios --no-bytecode && node scripts/check-bundle.ts",
+    "build": "expo export --platform android --platform ios --no-bytecode --no-minify && node scripts/check-bundle.ts",
     "clean": "git clean -xdf .cache .expo .turbo android dist ios node_modules",
     "dev": "pnpm with-env expo start",
     "dev:android": "pnpm with-env expo start --android",
