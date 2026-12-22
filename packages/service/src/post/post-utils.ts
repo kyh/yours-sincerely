@@ -1,14 +1,7 @@
-import { and, eq, lte, notExists, or, sql } from "@repo/db";
+import { and, eq, notExists, or, sql } from "@repo/db";
 import type { Db } from "@repo/db/drizzle-client";
 import { block } from "@repo/db/drizzle-schema";
 import type { AnyColumn } from "drizzle-orm";
-
-/** More than this many COUNTING flags auto-hides a post. Mirrors the literal
-    `flagCount <= 3` in the Feed view (`sql/090-views.sql`), which cannot import it. */
-export const FLAG_HIDE_THRESHOLD = 3;
-
-// WARNING: Post.flagCount is the one definition of a flag that counts; never re-derive "established" or count raw Flag rows here.
-const visibleByFlags = (flagCount: AnyColumn) => lte(flagCount, FLAG_HIDE_THRESHOLD);
 
 /** The viewer has not blocked this author. A correlated NOT EXISTS rather than
     the viewer's whole block list fetched on a separate round-trip and passed back
@@ -29,26 +22,24 @@ const visibleByStatus = (
 ) =>
   viewerId === undefined
     ? eq(row.status, "PUBLISHED")
-    : or(eq(row.status, "PUBLISHED"), eq(row.userId, viewerId));
+    : (or(eq(row.status, "PUBLISHED"), eq(row.userId, viewerId)) ?? eq(row.status, "PUBLISHED"));
 
 /** Whether `post.getPost` would serve this post to this viewer. Every read that
     shows or points at a post applies this one rule, so a notification can never
-    lead to a letter that answers NOT_FOUND. A letter the moderation check held
-    is served to its author alone, so holding it does not look like losing it.
+    lead to a letter that answers NOT_FOUND. A letter out of `PUBLISHED` (held by
+    the model or by reports, or hidden by an admin) is served to its author
+    alone, so moderating it never looks like losing it.
 
     Expiry is deliberately NOT part of it: a letter leaves the feed after 21 days
     but stays readable at its permalink. Share links do not die. */
 export const postVisibleTo = (
   database: Db,
   viewerId: string | undefined,
-  row: { flagCount: AnyColumn; status: AnyColumn; userId: AnyColumn },
+  row: { status: AnyColumn; userId: AnyColumn },
 ) => {
-  const unflagged = visibleByFlags(row.flagCount);
+  const published = visibleByStatus(viewerId, row);
 
-  return (
-    and(unflagged, visibleByStatus(viewerId, row), notBlockedBy(database, viewerId, row.userId)) ??
-    unflagged
-  );
+  return and(published, notBlockedBy(database, viewerId, row.userId)) ?? published;
 };
 
 /** How far back `getPostsByUser` will look. It is a public endpoint, so it must

@@ -10,10 +10,10 @@ import { ADMIN_TABS, adminHref } from "./admin-view.ts";
 
 const countFor = (
   tab: AdminTab,
-  overview: { openReportCount: number; postCount: number; userCount: number },
+  overview: { postCount: number; reviewCount: number; userCount: number },
 ) => {
-  if (tab === "reports") {
-    return overview.openReportCount;
+  if (tab === "review") {
+    return overview.reviewCount;
   }
 
   return tab === "users" ? overview.userCount : overview.postCount;

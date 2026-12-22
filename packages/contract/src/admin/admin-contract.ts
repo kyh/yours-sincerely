@@ -1,19 +1,22 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase } from "../base.ts";
+import type { FlagReason } from "../flag/flag-schema.ts";
+import type { ModerationSource, PostStatus } from "../post/post-schema.ts";
 import {
   adminPostInput,
   banUserInput,
   listPostsInput,
-  listReportsInput,
+  listReviewInput,
   listUsersInput,
   unbanUserInput,
 } from "./admin-schema.ts";
 
 interface AdminOverview {
   bannedUserCount: number;
-  openReportCount: number;
   postCount: number;
+  /** Letters in the `pending` review queue. */
+  reviewCount: number;
   userCount: number;
 }
 
@@ -36,27 +39,35 @@ interface AdminPost {
   createdAt: string;
   createdBy: string | null;
   flagCount: number;
-  /** Auto-hidden by flags: out of the feed and off its letter's page. */
+  /** Who took it out of view; null while it is published. */
+  heldBy: ModerationSource | null;
+  /** Out of the feed and off its letter's page for everyone but its author. */
   hidden: boolean;
   /** The page `permalinkOf` opens (the letter, for a comment) answers 404. */
   permalinkHidden: boolean;
   id: string;
   likeCount: number;
+  /** The model's `category: reason` when it held the letter. */
+  moderationNote: string | null;
   parentId: string | null;
+  status: PostStatus;
   userId: string;
 }
 
 /** One `Flag` row. `comment` is the reporter's own words. */
 interface AdminReport {
   comment: string | null;
+  /** Where the reporter asked to be reached. */
+  contactEmail: string | null;
   countsTowardHide: boolean | null;
   createdAt: string;
   reporterId: string;
+  reason: FlagReason | null;
   reporterName: string | null;
   resolved: boolean;
 }
 
-interface ReportedPost {
+interface ReviewItem {
   post: AdminPost;
   reports: AdminReport[];
 }
@@ -72,14 +83,19 @@ export const adminContract = {
   listPosts: protectedBase
     .input(listPostsInput)
     .output(type<{ hasMore: boolean; posts: AdminPost[] }>()),
-  listReports: protectedBase
-    .input(listReportsInput)
-    .output(type<{ hasMore: boolean; reportedPosts: ReportedPost[] }>()),
+  /** Hides a letter after review: `HIDDEN`, its open reports closed as upheld. */
+  hidePost: protectedBase.input(adminPostInput).output(type<{ post: { status: PostStatus } }>()),
+  listReview: protectedBase
+    .input(listReviewInput)
+    .output(type<{ hasMore: boolean; items: ReviewItem[] }>()),
   listUsers: protectedBase
     .input(listUsersInput)
     .output(type<{ hasMore: boolean; users: AdminUser[] }>()),
   overview: protectedBase.output(type<AdminOverview>()),
-  resolveReports: protectedBase.input(adminPostInput).output(type<{ resolvedCount: number }>()),
+  /** Judges a hold or a report a false flag: `PUBLISHED`, every report on it dismissed. */
+  restorePost: protectedBase
+    .input(adminPostInput)
+    .output(type<{ post: { status: PostStatus } }>()),
   unbanUser: protectedBase
     .input(unbanUserInput)
     .output(type<{ user: { disabled: boolean; id: string } }>()),

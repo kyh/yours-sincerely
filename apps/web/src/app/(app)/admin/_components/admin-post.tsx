@@ -6,8 +6,14 @@ import { resolveDisplayName } from "@repo/contract/user/user-display";
 import { formatDistanceToNowStrict } from "date-fns";
 
 import type { RouterOutputs } from "@repo/contract";
+import type { ModerationSource, PostStatus } from "@repo/contract/post/post-schema";
 import { adminHref, permalinkOf } from "./admin-view.ts";
-import { BanToggle, DeletePostButton } from "./moderation-actions.tsx";
+import {
+  BanToggle,
+  DeletePostButton,
+  HidePostButton,
+  RestorePostButton,
+} from "./moderation-actions.tsx";
 
 type AdminPost = RouterOutputs["admin"]["listPosts"]["posts"][number];
 
@@ -20,6 +26,25 @@ export const Ago = ({ date }: { date: string }) => {
     </time>
   );
 };
+
+const HELD_BY_LABELS = {
+  ADMIN: "by you",
+  MODEL: "by the model",
+  REPORTS: "by reports",
+} as const satisfies Record<ModerationSource, string>;
+
+const StatusBadge = ({
+  heldBy,
+  status,
+}: {
+  heldBy: ModerationSource | null;
+  status: PostStatus;
+}) => (
+  <span className="bg-muted text-foreground rounded-full px-2 py-0.5 text-xs font-medium">
+    {status === "HIDDEN" ? "Hidden" : "Held"}
+    {heldBy !== null && ` ${HELD_BY_LABELS[heldBy]}`}
+  </span>
+);
 
 export const BannedBadge = () => (
   <span className="bg-destructive/10 text-destructive rounded-full px-2 py-0.5 text-xs font-medium">
@@ -55,10 +80,10 @@ export const AdminPostCard = ({
             <span>comment</span>
           </>
         )}
-        {post.hidden && (
+        {post.status !== "PUBLISHED" && (
           <>
             <span aria-hidden="true">·</span>
-            <span>hidden by flags</span>
+            <StatusBadge heldBy={post.heldBy} status={post.status} />
           </>
         )}
         {!post.permalinkHidden && (
@@ -72,8 +97,16 @@ export const AdminPostCard = ({
         {post.likeCount} likes · {post.commentCount} comments · {post.flagCount} flags counting
         toward hide
       </p>
+      {post.moderationNote !== null && (
+        <p className="bg-muted/50 rounded-md p-2 text-xs">
+          <span className="text-muted-foreground">Model: </span>
+          {post.moderationNote}
+        </p>
+      )}
       {children}
       <footer className="flex flex-wrap justify-end gap-2">
+        {post.status !== "PUBLISHED" && <RestorePostButton postId={post.id} />}
+        {post.status !== "HIDDEN" && <HidePostButton postId={post.id} />}
         <DeletePostButton postId={post.id} />
         <BanToggle
           displayName={author}

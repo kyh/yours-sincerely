@@ -49,32 +49,30 @@ const createFixture = async () => {
 };
 
 test(
-  "a report shows up in the open queue and leaves it once resolved",
+  "a report puts a showing letter in the pending queue until it is reviewed",
   { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
 
     try {
-      const open = await fixture.adminCaller.admin.listReports({ status: "open" });
-      const entry = open.reportedPosts.find((row) => row.post.id === fixture.letterId);
+      const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+      const entry = pending.items.find((row) => row.post.id === fixture.letterId);
       assert.ok(entry);
-      assert.equal(entry.post.userId, fixture.authorId);
       assert.deepEqual(
-        entry.reports.map((report) => [report.comment, report.reporterName]),
-        [["spam", "Reporter"]],
+        [entry.post.userId, entry.post.status, entry.post.hidden],
+        [fixture.authorId, "PUBLISHED", false],
+      );
+      assert.deepEqual(
+        entry.reports.map((report) => [report.comment, report.reporterName, report.resolved]),
+        [["spam", "Reporter", false]],
       );
 
-      const { resolvedCount } = await fixture.adminCaller.admin.resolveReports({
-        postId: fixture.letterId,
+      assert.deepEqual(await fixture.adminCaller.admin.restorePost({ postId: fixture.letterId }), {
+        post: { status: "PUBLISHED" },
       });
 
-      assert.equal(resolvedCount, 1);
-
-      const reopened = await fixture.adminCaller.admin.listReports({ status: "open" });
-      assert.ok(reopened.reportedPosts.every((row) => row.post.id !== fixture.letterId));
-
-      const resolved = await fixture.adminCaller.admin.listReports({ status: "resolved" });
-      assert.ok(resolved.reportedPosts.some((row) => row.post.id === fixture.letterId));
+      const reviewed = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+      assert.ok(reviewed.items.every((row) => row.post.id !== fixture.letterId));
     } finally {
       await fixture.cleanup();
     }
@@ -187,53 +185,143 @@ test("the dashboard is closed to everyone else", { skip: dbSuiteSkip }, async ()
 
     const overview = await fixture.adminCaller.admin.overview();
     assert.ok(overview.userCount >= 3);
-    assert.ok(overview.openReportCount >= 1);
+    assert.ok(overview.reviewCount >= 1);
   } finally {
     await fixture.cleanup();
   }
 });
 
-test("dismissing the reports that hid a letter brings it back", { skip: dbSuiteSkip }, async () => {
-  const fixture = await createFixture();
-  const reporterIds = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
-  const updatedAt = new Date().toISOString();
+const registeredReporters = async (count: number) => {
+  const ids = Array.from({ length: count }, () => randomUUID());
 
   await db
     .insert(user)
-    .values(
-      reporterIds.map((id) => ({ displayName: "Registered", email: `${id}@example.test`, id })),
-    );
-  await db
-    .insert(flag)
-    .values(reporterIds.map((userId) => ({ postId: fixture.letterId, updatedAt, userId })));
+    .values(ids.map((id) => ({ displayName: "Registered", email: `${id}@example.test`, id })));
+
+  const callers = await Promise.all(ids.map(async (id) => await callerFor(id)));
+
+  const cleanup = async () => {
+    await db.delete(flag).where(inArray(flag.userId, ids));
+    await db.delete(user).where(inArray(user.id, ids));
+  };
+
+  return { callers, cleanup };
+};
+
+test(
+  "reports past the threshold hold a letter, and restoring it is a fresh start",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const reporters = await registeredReporters(5);
+    const [late, ...first] = reporters.callers;
+    assert.ok(late);
+
+    try {
+      await Promise.all(
+        first.map(async (caller) => await caller.flag.createFlag({ postId: fixture.letterId })),
+      );
+
+      const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+      assert.deepEqual(
+        posts.map((row) => [row.flagCount, row.status, row.heldBy, row.hidden]),
+        [[4, "HELD", "REPORTS", true]],
+      );
+
+      const { post: forAuthor } = await fixture.authorCaller.post.getPost({
+        postId: fixture.letterId,
+      });
+
+      assert.equal(forAuthor.id, fixture.letterId);
+
+      await assert.rejects(late.post.getPost({ postId: fixture.letterId }), { code: "NOT_FOUND" });
+
+      const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+      const entry = pending.items.find((row) => row.post.id === fixture.letterId);
+      assert.equal(entry?.reports.length, 5);
+
+      await fixture.adminCaller.admin.restorePost({ postId: fixture.letterId });
+
+      const restored = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+      assert.deepEqual(
+        restored.posts.map((row) => [row.flagCount, row.status, row.heldBy, row.hidden]),
+        [[0, "PUBLISHED", null, false]],
+      );
+
+      await late.flag.createFlag({ postId: fixture.letterId });
+
+      const { post: forReader } = await late.post.getPost({ postId: fixture.letterId });
+      assert.equal(forReader.id, fixture.letterId);
+    } finally {
+      await reporters.cleanup();
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
+  "keeping a letter hidden closes its reports and moves it to the hidden queue",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+
+    try {
+      assert.deepEqual(await fixture.adminCaller.admin.hidePost({ postId: fixture.letterId }), {
+        post: { status: "HIDDEN" },
+      });
+
+      const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+      assert.ok(pending.items.every((row) => row.post.id !== fixture.letterId));
+
+      const hidden = await fixture.adminCaller.admin.listReview({ queue: "hidden" });
+      const entry = hidden.items.find((row) => row.post.id === fixture.letterId);
+      assert.deepEqual(
+        [entry?.post.heldBy, entry?.reports.map((report) => report.resolved)],
+        ["ADMIN", [true]],
+      );
+
+      const { post: forAuthor } = await fixture.authorCaller.post.getPost({
+        postId: fixture.letterId,
+      });
+
+      assert.equal(forAuthor.id, fixture.letterId);
+
+      await fixture.adminCaller.admin.restorePost({ postId: fixture.letterId });
+
+      const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+      assert.deepEqual(
+        posts.map((row) => [row.status, row.heldBy]),
+        [["PUBLISHED", null]],
+      );
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test("a letter the model held waits in the pending queue", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+  const heldId = randomUUID();
+
+  await db.insert(post).values({
+    content: "A letter the model held, long enough to satisfy the content floor.",
+    createdBy: "Author",
+    heldBy: "MODEL",
+    id: heldId,
+    moderationNote: "harassment: insults a named person",
+    status: "HELD",
+    updatedAt: new Date().toISOString(),
+    userId: fixture.authorId,
+  });
 
   try {
-    const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
+    const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+    const entry = pending.items.find((row) => row.post.id === heldId);
     assert.deepEqual(
-      posts.map((row) => [row.flagCount, row.hidden, row.permalinkHidden]),
-      [[4, true, true]],
+      [entry?.post.heldBy, entry?.post.moderationNote, entry?.reports],
+      ["MODEL", "harassment: insults a named person", []],
     );
-
-    await assert.rejects(fixture.authorCaller.post.getPost({ postId: fixture.letterId }), {
-      code: "NOT_FOUND",
-    });
-
-    await fixture.adminCaller.admin.resolveReports({ postId: fixture.letterId });
-
-    const restored = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
-    assert.deepEqual(
-      restored.posts.map((row) => [row.flagCount, row.hidden, row.permalinkHidden]),
-      [[0, false, false]],
-    );
-
-    const { post: visible } = await fixture.authorCaller.post.getPost({
-      postId: fixture.letterId,
-    });
-
-    assert.equal(visible.id, fixture.letterId);
   } finally {
-    await db.delete(flag).where(inArray(flag.userId, reporterIds));
-    await db.delete(user).where(inArray(user.id, reporterIds));
     await fixture.cleanup();
   }
 });
@@ -245,9 +333,10 @@ test("a hidden comment still opens on its visible letter", { skip: dbSuiteSkip }
   await db.insert(post).values({
     content: "A comment under the letter, long enough to satisfy the content floor.",
     createdBy: "Author",
-    flagCount: 4,
+    heldBy: "REPORTS",
     id: commentId,
     parentId: fixture.letterId,
+    status: "HELD",
     updatedAt: new Date().toISOString(),
     userId: fixture.authorId,
   });

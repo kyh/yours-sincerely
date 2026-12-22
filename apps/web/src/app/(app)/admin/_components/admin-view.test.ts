@@ -3,10 +3,10 @@ import test from "node:test";
 
 import { adminHref, parseAdminView, permalinkOf } from "./admin-view.ts";
 
-test("an unknown or missing tab opens the report queue", () => {
-  assert.deepEqual(parseAdminView({}), { tab: "reports" });
-  assert.deepEqual(parseAdminView({ tab: "nope" }), { tab: "reports" });
-  assert.deepEqual(parseAdminView({ tab: ["users", "posts"] }), { tab: "reports" });
+test("an unknown or missing tab opens the review queue", () => {
+  assert.deepEqual(parseAdminView({}), { tab: "review" });
+  assert.deepEqual(parseAdminView({ tab: "nope" }), { tab: "review" });
+  assert.deepEqual(parseAdminView({ tab: ["users", "posts"] }), { tab: "review" });
 });
 
 test("the posts tab keeps its writer filter only when one is named", () => {
@@ -17,7 +17,7 @@ test("the posts tab keeps its writer filter only when one is named", () => {
 
 test("a view round-trips through its href", () => {
   const views = [
-    { tab: "reports" },
+    { tab: "review" },
     { tab: "users" },
     { tab: "posts" },
     { tab: "posts", userId: "a b&c" },

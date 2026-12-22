@@ -15,9 +15,9 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BanIcon, CheckIcon, Trash2Icon, UndoIcon } from "lucide-react";
+import { BanIcon, CheckIcon, EyeOffIcon, Trash2Icon, UndoIcon } from "lucide-react";
 
-import { afterBanChanged, afterPostRemoved, afterReportsResolved } from "#/lib/query-policies.ts";
+import { afterBanChanged, afterModerationChanged, afterPostRemoved } from "#/lib/query-policies.ts";
 import { orpc } from "#/orpc/browser.ts";
 
 export const DeletePostButton = ({ postId }: { postId: string }) => {
@@ -176,15 +176,17 @@ export const BanToggle = ({
   return disabled ? <UnbanUserButton {...props} /> : <BanUserButton {...props} />;
 };
 
-export const DismissReportsButton = ({ postId }: { postId: string }) => {
+/** Publishes a held or hidden letter for everyone and clears its reports, so
+    the same reports can't hold it again. */
+export const RestorePostButton = ({ postId }: { postId: string }) => {
   const queryClient = useQueryClient();
 
-  const dismiss = useMutation(
-    orpc.admin.resolveReports.mutationOptions({
+  const restore = useMutation(
+    orpc.admin.restorePost.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
-        toast.success("Reports dismissed");
-        await afterReportsResolved(queryClient);
+        toast.success("Letter restored");
+        await afterModerationChanged(queryClient);
       },
     }),
   );
@@ -194,13 +196,44 @@ export const DismissReportsButton = ({ postId }: { postId: string }) => {
       type="button"
       size="sm"
       variant="secondary"
-      loading={dismiss.isPending}
+      loading={restore.isPending}
       onClick={() => {
-        dismiss.mutate({ postId });
+        restore.mutate({ postId });
       }}
     >
       <CheckIcon aria-hidden="true" />
-      Dismiss
+      Restore
+    </Button>
+  );
+};
+
+/** Keeps a letter out of view for everyone but its writer, and closes its
+    reports. */
+export const HidePostButton = ({ postId }: { postId: string }) => {
+  const queryClient = useQueryClient();
+
+  const hide = useMutation(
+    orpc.admin.hidePost.mutationOptions({
+      onError: (error) => toast.error(error.message),
+      onSuccess: async () => {
+        toast.success("Letter hidden");
+        await afterModerationChanged(queryClient);
+      },
+    }),
+  );
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      loading={hide.isPending}
+      onClick={() => {
+        hide.mutate({ postId });
+      }}
+    >
+      <EyeOffIcon aria-hidden="true" />
+      Keep hidden
     </Button>
   );
 };

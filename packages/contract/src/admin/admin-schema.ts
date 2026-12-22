@@ -12,13 +12,15 @@ const search = z
   .optional()
   .transform((query) => (query === undefined || query === "" ? undefined : query));
 
-export const REPORT_STATUSES = ["open", "resolved"] as const;
+/** `pending`: held by the model or by reports, or reported and still showing,
+    waiting for an admin. `hidden`: reviewed and kept hidden. */
+export const REVIEW_QUEUES = ["pending", "hidden"] as const;
 
-export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export type ReviewQueue = (typeof REVIEW_QUEUES)[number];
 
-export const listReportsInput = z.object({
+export const listReviewInput = z.object({
   page,
-  status: z.enum(REPORT_STATUSES).default("open"),
+  queue: z.enum(REVIEW_QUEUES).default("pending"),
 });
 
 export const listUsersInput = z.object({

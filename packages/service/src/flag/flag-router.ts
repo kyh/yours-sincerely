@@ -7,6 +7,7 @@ import { afterResponse } from "../after-response.ts";
 import { deliverEmail } from "../email/email-core.ts";
 import type { EmailMessage } from "../email/email-core.ts";
 import { EMAIL_MODE, env } from "../env.ts";
+import { holdIfReported } from "../moderation/apply-moderation.ts";
 import { os } from "../orpc.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
@@ -41,6 +42,8 @@ export const flagRouter = {
       FOREIGN_KEY_VIOLATION,
       postNotFound,
     );
+
+    await holdIfReported(context.db, input.postId);
 
     // WARNING: return only the key; the row would tell an identity minter which identities carry moderation authority.
     return {
@@ -90,6 +93,8 @@ export const flagRouter = {
       FOREIGN_KEY_VIOLATION,
       postNotFound,
     );
+
+    await holdIfReported(context.db, input.postId);
 
     const counted = await context.db.query.post.findFirst({
       columns: { flagCount: true },

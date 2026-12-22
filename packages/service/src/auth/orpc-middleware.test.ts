@@ -72,11 +72,12 @@ describe("procedure authorization", () => {
 const adminPaths = [
   "admin/banUser",
   "admin/deletePost",
+  "admin/hidePost",
   "admin/listPosts",
-  "admin/listReports",
+  "admin/listReview",
   "admin/listUsers",
   "admin/overview",
-  "admin/resolveReports",
+  "admin/restorePost",
   "admin/unbanUser",
 ];
 

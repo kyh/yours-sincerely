@@ -1,11 +1,11 @@
 import { ADMIN_PAGE_SIZE } from "@repo/contract/admin/admin-schema";
-import { and, desc, eq, ilike, inArray, or, sql } from "@repo/db";
+import { and, desc, eq, exists, ilike, inArray, ne, or, sql } from "@repo/db";
 import { flag, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
 import type { ORPCContext } from "../orpc.ts";
 import { os, requireAdmin } from "../orpc.ts";
-import { FLAG_HIDE_THRESHOLD } from "../post/post-utils.ts";
+import { applyModeration } from "../moderation/apply-moderation.ts";
 
 const admin = os.admin.use(requireAdmin);
 
@@ -29,13 +29,27 @@ const adminPostColumns = {
   createdAt: post.createdAt,
   createdBy: post.createdBy,
   flagCount: post.flagCount,
-  hidden: sql<boolean>`${post.flagCount} > ${FLAG_HIDE_THRESHOLD}`,
-  permalinkHidden: sql<boolean>`coalesce((SELECT parent."flagCount" FROM ${post} parent WHERE parent."id" = ${post.parentId}), ${post.flagCount}) > ${FLAG_HIDE_THRESHOLD}`,
+  heldBy: post.heldBy,
+  hidden: sql<boolean>`${post.status} <> 'PUBLISHED'`,
+  permalinkHidden: sql<boolean>`coalesce((SELECT parent."status" FROM ${post} parent WHERE parent."id" = ${post.parentId}), ${post.status}) <> 'PUBLISHED'`,
   id: post.id,
   likeCount: post.likeCount,
+  moderationNote: post.moderationNote,
   parentId: post.parentId,
+  status: post.status,
   userId: post.userId,
 };
+
+const openReportOn = (database: ORPCContext["db"]) =>
+  exists(
+    database
+      .select({ open: sql`1` })
+      .from(flag)
+      .where(and(eq(flag.postId, post.id), eq(flag.resolved, false))),
+  );
+
+const pendingReview = (database: ORPCContext["db"]) =>
+  or(eq(post.status, "HELD"), and(ne(post.status, "HIDDEN"), openReportOn(database)));
 
 const selectAdminPosts = (context: ORPCContext) =>
   context.db.select(adminPostColumns).from(post).innerJoin(user, eq(user.id, post.userId));
@@ -89,6 +103,10 @@ export const adminRouter = {
     return { post: deleted };
   }),
 
+  hidePost: admin.hidePost.handler(async ({ context, input }) => ({
+    post: { status: await applyModeration(context.db, input.postId, { kind: "adminHid" }) },
+  })),
+
   listPosts: admin.listPosts.handler(async ({ context, input }) => {
     const { limit, offset } = pageWindow(input.page);
 
@@ -108,64 +126,51 @@ export const adminRouter = {
     return { hasMore, posts };
   }),
 
-  /** One entry per reported letter, newest report first, carrying every report
-      on it in the asked-for state. */
-  listReports: admin.listReports.handler(async ({ context, input }) => {
+  /** The review queue, newest activity first: each letter with every report on
+      it, open or closed, so the admin sees the whole story. */
+  listReview: admin.listReview.handler(async ({ context, input }) => {
     const { limit, offset } = pageWindow(input.page);
-    const resolved = input.status === "resolved";
+    const latestReport = sql`(SELECT max(${flag.createdAt}) FROM ${flag} WHERE ${flag.postId} = ${post.id})`;
 
-    const grouped = await context.db
-      .select({ postId: flag.postId })
-      .from(flag)
-      .where(eq(flag.resolved, resolved))
-      .groupBy(flag.postId)
-      .orderBy(desc(sql`max(${flag.createdAt})`), desc(flag.postId))
+    const rows = await selectAdminPosts(context)
+      .where(
+        input.queue === "pending" ? pendingReview(context.db) : eq(post.status, "HIDDEN"),
+      )
+      .orderBy(desc(sql`greatest(${post.updatedAt}, ${latestReport})`), desc(post.id))
       .limit(limit)
       .offset(offset);
 
-    const { hasMore, rows } = toPage(grouped);
-    const postIds = rows.map((row) => row.postId);
+    const { hasMore, rows: posts } = toPage(rows);
+    const postIds = posts.map((row) => row.id);
 
-    if (postIds.length === 0) {
-      return { hasMore, reportedPosts: [] };
-    }
-
-    const [posts, reports] = await Promise.all([
-      selectAdminPosts(context).where(inArray(post.id, postIds)),
-      context.db
-        .select({
-          comment: flag.comment,
-          countsTowardHide: flag.countsTowardHide,
-          createdAt: flag.createdAt,
-          postId: flag.postId,
-          reporterId: flag.userId,
-          reporterName: user.displayName,
-          resolved: flag.resolved,
-        })
-        .from(flag)
-        .innerJoin(user, eq(user.id, flag.userId))
-        .where(and(inArray(flag.postId, postIds), eq(flag.resolved, resolved)))
-        .orderBy(desc(flag.createdAt)),
-    ]);
-
-    const postsById = new Map(posts.map((row) => [row.id, row]));
-
-    const reportedPosts = postIds.flatMap((postId) => {
-      const reportedPost = postsById.get(postId);
-
-      return reportedPost === undefined
+    const reports =
+      postIds.length === 0
         ? []
-        : [
-            {
-              post: reportedPost,
-              reports: reports
-                .filter((report) => report.postId === postId)
-                .map(({ postId: _postId, ...report }) => report),
-            },
-          ];
-    });
+        : await context.db
+            .select({
+              comment: flag.comment,
+              contactEmail: flag.contactEmail,
+              countsTowardHide: flag.countsTowardHide,
+              createdAt: flag.createdAt,
+              postId: flag.postId,
+              reason: flag.reason,
+              reporterId: flag.userId,
+              reporterName: user.displayName,
+              resolved: flag.resolved,
+            })
+            .from(flag)
+            .innerJoin(user, eq(user.id, flag.userId))
+            .where(inArray(flag.postId, postIds))
+            .orderBy(desc(flag.createdAt));
 
-    return { hasMore, reportedPosts };
+    const items = posts.map((reviewed) => ({
+      post: reviewed,
+      reports: reports
+        .filter((report) => report.postId === reviewed.id)
+        .map(({ postId: _postId, ...report }) => report),
+    }));
+
+    return { hasMore, items };
   }),
 
   listUsers: admin.listUsers.handler(async ({ context, input }) => {
@@ -204,28 +209,19 @@ export const adminRouter = {
   }),
 
   overview: admin.overview.handler(async ({ context }) => {
-    const [userCount, bannedUserCount, postCount, openReportCount] = await Promise.all([
+    const [userCount, bannedUserCount, postCount, reviewCount] = await Promise.all([
       context.db.$count(user),
       context.db.$count(user, eq(user.disabled, true)),
       context.db.$count(post),
-      context.db.$count(flag, eq(flag.resolved, false)),
+      context.db.$count(post, pendingReview(context.db)),
     ]);
 
-    return { bannedUserCount, openReportCount, postCount, userCount };
+    return { bannedUserCount, postCount, reviewCount, userCount };
   }),
 
-  /** Dismissing judges the reports unfounded, so they stop counting toward
-      auto-hide too: the `Flag_countsTowardHide` update trigger takes them off
-      `Post.flagCount`, and a letter they hid comes back. */
-  resolveReports: admin.resolveReports.handler(async ({ context, input }) => {
-    const resolved = await context.db
-      .update(flag)
-      .set({ countsTowardHide: false, resolved: true })
-      .where(and(eq(flag.postId, input.postId), eq(flag.resolved, false)))
-      .returning({ postId: flag.postId });
-
-    return { resolvedCount: resolved.length };
-  }),
+  restorePost: admin.restorePost.handler(async ({ context, input }) => ({
+    post: { status: await applyModeration(context.db, input.postId, { kind: "adminRestored" }) },
+  })),
 
   unbanUser: admin.unbanUser.handler(async ({ context, input }) => {
     const target = await findTarget(context, input.userId);

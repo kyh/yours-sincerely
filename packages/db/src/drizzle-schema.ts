@@ -22,10 +22,16 @@ export const userRole = pgEnum("UserRole", ["USER", "ADMIN"]);
 export const notificationKind = pgEnum("NotificationKind", ["COMMENT"]);
 export const pushPlatform = pgEnum("PushPlatform", ["ios", "android"]);
 
-/** `HELD` is a letter the moderation check kept back for review: saved, served
-    to its author alone, never to the feed. Mirrored by the `PostStatus` type in
-    `@repo/contract/post/post-schema`, which this package cannot import. */
-export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD"]);
+/** Where a letter is in moderation. `HELD` waits for an admin's review, `HIDDEN`
+    is one an admin reviewed and kept hidden; both are served to their author
+    alone, never to the feed. Every change goes through `nextModerationState` in
+    `@repo/service`. Mirrored by `PostStatus` in `@repo/contract/post/post-schema`,
+    which this package cannot import. */
+export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD", "HIDDEN"]);
+
+/** Who took a letter out of view: the model at `createPost`, reports past the
+    threshold, or an admin. Mirrored by `ModerationSource` in the contract. */
+export const moderationSource = pgEnum("ModerationSource", ["MODEL", "REPORTS", "ADMIN"]);
 
 /** `FLAG_REASONS` in `@repo/contract/flag/flag-schema`; a service test checks the two match. */
 export const flagReason = pgEnum("FlagReason", [
@@ -86,16 +92,19 @@ export const post = pgTable(
     /** Flags that COUNT toward auto-hide — i.e. `Flag."countsTowardHide"` only,
         never a raw count of `Flag` rows. A raw count here would silently undo the
         censorship fix in `sql/010-flagger.sql` and let four cookieless requests
-        hide any post again. */
+        hide any post again. Past the threshold the service holds the post
+        (`status`); this count alone hides nothing. */
     flagCount: integer().default(0).notNull(),
     id: text()
       .primaryKey()
       .notNull()
       .$defaultFn(() => randomUUID()),
+    /** Who took the post out of view; null while it is `PUBLISHED`. Admin-only. */
+    heldBy: moderationSource(),
     /** Real `Like` rows for this post. NOT including `baseLikeCount`. */
     likeCount: integer().default(0).notNull(),
-    /** Why the moderation check held the post (`category: reason`); null when it
-        published. Admin-only: it never goes on the wire. */
+    /** Why the model held the post (`category: reason`); null otherwise.
+        Admin-only: it never goes on the wire. */
     moderationNote: text(),
     parentId: text(),
     status: postStatus().default("PUBLISHED").notNull(),
@@ -245,7 +254,7 @@ export const flag = pgTable(
     comment: text(),
     /** Where the reporter can be reached, when they chose to leave it. */
     contactEmail: text(),
-    // WARNING: nullable on purpose (NULL = not yet judged); the app never sets it true (admin.resolveReports only clears it); read sql/080-reconcile.sql first.
+    // WARNING: nullable on purpose (NULL = not yet judged); the app never sets it true (admin.restorePost only clears it); read sql/080-reconcile.sql first.
     countsTowardHide: boolean(),
     createdAt: timestamp({ mode: "string", precision: 3 })
       .default(sql`CURRENT_TIMESTAMP`)

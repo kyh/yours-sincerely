@@ -48,12 +48,6 @@ DROP VIEW IF EXISTS "public"."Feed";
 -- the seeded fixture, and page 50 cost exactly what page 1 cost. The counters on
 -- "Post" do that work incrementally instead.
 --
--- `flagCount <= 3` is exactly the old `HAVING COUNT(*) > 3` exclusion, except over
--- the established-flagger rule in `010-flagger.sql` rather than raw Flag rows.
--- Reverting it to a raw count re-opens the four-cookieless-requests censorship
--- hole; `FLAG_HIDE_THRESHOLD` in `packages/service/src/post/post-utils.ts` mirrors the
--- 3 for the permalink path.
---
 -- Deliberately NO `ORDER BY`: `getFeed` orders, and the view's own ORDER BY forced
 -- the whole window to be sorted a second time. `Post_feed_idx` serves the ordering
 -- getFeed asks for.
@@ -66,9 +60,12 @@ DROP VIEW IF EXISTS "public"."Feed";
 -- STABLE expression stays an index range on `Post_feed_idx`.
 -- `feed-expiry.test.ts` pins this literal to the constant.
 --
--- `status = 'PUBLISHED'` keeps out letters the moderation check held for review
--- (`createPost`); `postVisibleTo` applies the same rule to permalinks, except that
--- an author still sees their own held letter there.
+-- `status = 'PUBLISHED'` is the whole moderation rule. The model, reports past
+-- the threshold (counting only the established flaggers of `010-flagger.sql`, so
+-- four cookieless requests still hide nothing) and admins all move a letter out of
+-- `PUBLISHED` through `nextModerationState`; `082-moderation-sync.sql` carried
+-- over the letters the old `flagCount <= 3` filter hid. `postVisibleTo` applies
+-- the same rule to permalinks, except that an author still sees their own letter.
 --
 -- `security_invoker` so the view executes as its caller and not as its owner.
 CREATE VIEW "public"."Feed" WITH (security_invoker = true) AS
@@ -93,7 +90,6 @@ SELECT
   COALESCE(p."baseLikeCount", 0) + p."likeCount" AS "likeCount",
   p."commentCount" AS "commentCount"
 FROM "public"."Post" p
-WHERE p."flagCount" <= 3
-  AND p."status" = 'PUBLISHED'
+WHERE p."status" = 'PUBLISHED'
   AND p."createdAt" > (now() AT TIME ZONE 'UTC') - interval '21 days'
   AND p."parentId" IS NULL;

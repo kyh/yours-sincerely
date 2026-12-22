@@ -8,7 +8,7 @@ import { fetchOrNotFound, HydrateClient, orpc } from "#/orpc/server.tsx";
 import { AdminTabs } from "./_components/admin-tabs.tsx";
 import { parseAdminView } from "./_components/admin-view.ts";
 import { PostsPanel } from "./_components/posts-panel.tsx";
-import { ReportsPanel } from "./_components/reports-panel.tsx";
+import { ReviewPanel } from "./_components/review-panel.tsx";
 import { UsersPanel } from "./_components/users-panel.tsx";
 
 export const metadata: Metadata = {
@@ -36,9 +36,9 @@ const Page = async ({ searchParams }: PageProps<"/admin">) => {
 
   const view = parseAdminView(await searchParams);
 
-  if (view.tab === "reports") {
+  if (view.tab === "review") {
     await fetchOrNotFound(
-      orpc.admin.listReports.queryOptions({ input: { page: 0, status: "open" } }),
+      orpc.admin.listReview.queryOptions({ input: { page: 0, queue: "pending" } }),
     );
   } else if (view.tab === "users") {
     await fetchOrNotFound(
@@ -55,7 +55,7 @@ const Page = async ({ searchParams }: PageProps<"/admin">) => {
       <PageHeader title="Admin" />
       <PageContent className="flex flex-col gap-6">
         <AdminTabs active={view.tab} />
-        {view.tab === "reports" && <ReportsPanel />}
+        {view.tab === "review" && <ReviewPanel />}
         {view.tab === "users" && <UsersPanel />}
         {view.tab === "posts" && <PostsPanel key={view.userId ?? ""} userId={view.userId} />}
       </PageContent>

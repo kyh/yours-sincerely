@@ -13,7 +13,6 @@ import { PUSH_TOKEN_MAX_IDLE_DAYS } from "@repo/contract/push/push-schema";
 import { ORPCError } from "@orpc/server";
 
 import { signPushCleanupCapability } from "./auth/push-cleanup-capability.ts";
-import { FLAG_HIDE_THRESHOLD } from "./post/post-utils.ts";
 import { findLivePushTokens } from "./push/expo-push.ts";
 import { callerFor, runWithoutCookieScope } from "./test-support/router-caller.test-utils.ts";
 import { dbSuiteSkip } from "./test-support/db-suite.test-utils.ts";
@@ -198,7 +197,7 @@ test(
   },
 );
 
-test("a reply flagged into hiding leaves list and badge", { skip: dbSuiteSkip }, async () => {
+test("a held reply leaves list and badge", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
@@ -212,7 +211,7 @@ test("a reply flagged into hiding leaves list and badge", { skip: dbSuiteSkip },
 
     await db
       .update(post)
-      .set({ flagCount: FLAG_HIDE_THRESHOLD + 1 })
+      .set({ heldBy: "REPORTS", status: "HELD" })
       .where(eq(post.id, reply.id));
 
     assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 0 });
@@ -224,7 +223,7 @@ test("a reply flagged into hiding leaves list and badge", { skip: dbSuiteSkip },
 });
 
 test(
-  "a letter flagged into hiding takes its notifications off list and badge",
+  "a held letter keeps its author's notifications, since they can still open it",
   { skip: dbSuiteSkip },
   async () => {
     const fixture = await createFixture();
@@ -238,16 +237,14 @@ test(
 
       await db
         .update(post)
-        .set({ flagCount: FLAG_HIDE_THRESHOLD + 1 })
+        .set({ heldBy: "REPORTS", status: "HELD" })
         .where(eq(post.id, fixture.letterId));
 
-      await assert.rejects(
-        fixture.author.post.getPost({ postId: fixture.letterId }),
-        (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
-      );
-      assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 0 });
+      const { post: held } = await fixture.author.post.getPost({ postId: fixture.letterId });
+      assert.equal(held.id, fixture.letterId);
+      assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 1 });
       const listed = await fixture.author.notification.list({});
-      assert.equal(listed.notifications.length, 0);
+      assert.equal(listed.notifications.length, 1);
     } finally {
       await fixture.cleanup();
     }

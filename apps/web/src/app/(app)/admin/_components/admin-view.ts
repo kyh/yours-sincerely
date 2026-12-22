@@ -1,9 +1,9 @@
-export type AdminView = { tab: "reports" } | { tab: "users" } | { tab: "posts"; userId?: string };
+export type AdminView = { tab: "review" } | { tab: "users" } | { tab: "posts"; userId?: string };
 
 export type AdminTab = AdminView["tab"];
 
 export const ADMIN_TABS: { label: string; tab: AdminTab }[] = [
-  { label: "Reports", tab: "reports" },
+  { label: "Review", tab: "review" },
   { label: "Users", tab: "users" },
   { label: "Posts", tab: "posts" },
 ];
@@ -12,7 +12,7 @@ const single = (value: string | string[] | undefined) =>
   Array.isArray(value) || value === "" ? undefined : value;
 
 /** Which panel `/admin` shows, from its search params. Anything unknown is the
-    report queue. */
+    review queue. */
 export const parseAdminView = (params: Record<string, string | string[] | undefined>) => {
   const tab = single(params.tab);
 
@@ -26,11 +26,11 @@ export const parseAdminView = (params: Record<string, string | string[] | undefi
     return (userId === undefined ? { tab } : { tab, userId }) satisfies AdminView;
   }
 
-  return { tab: "reports" } satisfies AdminView;
+  return { tab: "review" } satisfies AdminView;
 };
 
 export const adminHref = (view: AdminView) => {
-  if (view.tab === "reports") {
+  if (view.tab === "review") {
     return "/admin" as const;
   }
 

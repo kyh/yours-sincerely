@@ -45,10 +45,9 @@ export const postRouter = {
           .insert(post)
           .values({
             content: input.content,
+            ...moderation,
             createdBy: resolveDisplayName(input.createdBy),
-            moderationNote: moderation.moderationNote,
             parentId: input.parentId,
-            status: moderation.status,
             userId,
           })
           .returning({
@@ -73,7 +72,7 @@ export const postRouter = {
             })
           : undefined;
 
-      if (!inserted || !parent || parent.userId === inserted.userId || inserted.status === "HELD") {
+      if (!inserted || !parent || parent.userId === inserted.userId || inserted.status !== "PUBLISHED") {
         return { created: inserted, reply: null };
       }
 

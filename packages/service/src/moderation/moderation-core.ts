@@ -1,5 +1,6 @@
-import type { PostStatus } from "@repo/contract/post/post-schema";
 import { z } from "zod";
+
+import { nextModerationState, PUBLISHED_STATE } from "./moderation-state.ts";
 
 const MODERATION_CATEGORIES = [
   "none",
@@ -71,12 +72,6 @@ export interface ModerationDependencies {
   logError: (message: string) => void;
 }
 
-type ModerationOutcome =
-  | { moderationNote: null; status: Extract<PostStatus, "PUBLISHED"> }
-  | { moderationNote: string; status: Extract<PostStatus, "HELD"> };
-
-const PUBLISHED: ModerationOutcome = { moderationNote: null, status: "PUBLISHED" };
-
 /** The longest note stored on a held post; the model is asked for 20 words. */
 export const MODERATION_NOTE_MAX_LENGTH = 500;
 
@@ -89,24 +84,23 @@ export const MODERATION_NOTE_MAX_LENGTH = 500;
  */
 export const moderatePostCore = async (content: string, deps: ModerationDependencies) => {
   if (deps.classify === undefined) {
-    return PUBLISHED;
+    return PUBLISHED_STATE;
   }
 
   try {
     const verdict = await deps.classify(content);
 
     if (verdict.allowed) {
-      return PUBLISHED;
+      return PUBLISHED_STATE;
     }
 
     const category = verdict.category === "none" ? "other" : verdict.category;
+    const note = `${category}: ${verdict.reason.trim()}`.slice(0, MODERATION_NOTE_MAX_LENGTH);
 
-    const outcome: ModerationOutcome = {
-      moderationNote: `${category}: ${verdict.reason.trim()}`.slice(0, MODERATION_NOTE_MAX_LENGTH),
-      status: "HELD",
-    };
-
-    return outcome;
+    return (
+      nextModerationState({ ...PUBLISHED_STATE, flagCount: 0 }, { kind: "modelFlagged", note }) ??
+      PUBLISHED_STATE
+    );
   } catch (error) {
     deps.logError(
       `[moderation] check failed, publishing unmoderated: ${
@@ -114,6 +108,6 @@ export const moderatePostCore = async (content: string, deps: ModerationDependen
       }`,
     );
 
-    return PUBLISHED;
+    return PUBLISHED_STATE;
   }
 };

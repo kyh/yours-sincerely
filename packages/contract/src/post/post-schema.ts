@@ -32,12 +32,14 @@ export const MAX_DISPLAY_NAME_LENGTH = 50;
 
 export const FEED_PAGE_SIZE = 5;
 
-/** `HELD`: the moderation check kept a new letter back for review. It is saved
-    and its author can still open it, but nobody else sees it until an admin
-    publishes it. Server-side only: createPost never tells the writer, so a
-    held letter looks published to them. Mirrors the `PostStatus` enum in
-    `@repo/db`. */
-export type PostStatus = "PUBLISHED" | "HELD";
+/** Where a letter is in moderation. `HELD` waits for an admin's review and
+    `HIDDEN` is one an admin reviewed and kept hidden. Either way it is saved
+    and its author can still open it, but nobody else sees it. Server and admin
+    only: the writer is never told. Mirrors the `PostStatus` enum in `@repo/db`. */
+export type PostStatus = "PUBLISHED" | "HELD" | "HIDDEN";
+
+/** Who took a letter out of view. Mirrors `ModerationSource` in `@repo/db`. */
+export type ModerationSource = "MODEL" | "REPORTS" | "ADMIN";
 
 export const createPostInput = z.object({
   content: z

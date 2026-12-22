@@ -28,6 +28,7 @@ test("without a classifier every letter publishes", async () => {
   const { deps, logged } = fakeDeps(undefined);
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
+    heldBy: null,
     moderationNote: null,
     status: "PUBLISHED",
   });
@@ -45,6 +46,7 @@ test("an allowed letter publishes with no note", async () => {
   );
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
+    heldBy: null,
     moderationNote: null,
     status: "PUBLISHED",
   });
@@ -64,6 +66,7 @@ test("a disallowed letter is held with its category and reason", async () => {
   });
 
   assert.deepEqual(await moderatePostCore("Call Sam on 555-0100", deps), {
+    heldBy: "MODEL",
     moderationNote: "personal_info: Shares a phone number.",
     status: "HELD",
   });
@@ -81,6 +84,7 @@ test("a hold that names no category is filed under other", async () => {
   );
 
   assert.deepEqual(await moderatePostCore("…", deps), {
+    heldBy: "MODEL",
     moderationNote: "other: Unsafe",
     status: "HELD",
   });
@@ -106,6 +110,7 @@ test("a failing classifier fails open and logs why", async () => {
   const { deps, logged } = fakeDeps(async () => await Promise.reject(new Error("timed out")));
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
+    heldBy: null,
     moderationNote: null,
     status: "PUBLISHED",
   });
