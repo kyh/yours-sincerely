@@ -7,7 +7,7 @@ const read = (pattern: string) =>
   globSync(pattern, { cwd: root }).map((file) => readFileSync(path.join(root, file), "utf-8"));
 
 const tokens = [
-  ...read("src/styles.css")
+  ...read("../../packages/ui/src/styles/globals.css")
     .join("")
     .matchAll(/^\s*--color-(?<name>[\w-]+):/gmu),
 ].map(({ groups }) => groups?.name ?? "");
