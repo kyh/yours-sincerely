@@ -8,10 +8,12 @@ import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
-import { appUrl, chromiumPath } from "../env.ts";
+import { appUrl, chromiumPath, databaseUrl } from "../env.ts";
 import { installAndroidApp } from "./android.ts";
 import { FLOWS } from "./flows.ts";
 import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
+
+const LOCAL_DATABASE_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 const EVIDENCE_DIR = path.resolve(import.meta.dirname, "../../.evidence");
 
@@ -295,6 +297,22 @@ const runFlow = async (web: ChromiumOnce, android: AndroidOnce, name: FlowName) 
   return result.passed;
 };
 
+const refusalOfTarget = () => {
+  if (new URL(BASE_URL).hostname !== "localhost") {
+    return `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one`;
+  }
+
+  const database = URL.parse(databaseUrl() ?? "");
+  // WARNING: postgres.js connects to a `host` parameter over the URL's own host
+  const overrides = database?.searchParams.getAll("host").filter((host) => host !== "") ?? [];
+
+  if (![database?.hostname ?? "", ...overrides].every((host) => LOCAL_DATABASE_HOSTS.has(host))) {
+    return "POSTGRES_URL is not this machine's: flows write to the database, so e2e uses only a local one";
+  }
+
+  return null;
+};
+
 const main = async () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -318,10 +336,10 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  if (new URL(BASE_URL).hostname !== "localhost") {
-    process.stderr.write(
-      `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one\n`,
-    );
+  const refusal = refusalOfTarget();
+
+  if (refusal !== null) {
+    process.stderr.write(`${refusal}\n`);
 
     return 2;
   }
