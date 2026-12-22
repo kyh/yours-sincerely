@@ -21,6 +21,7 @@ const heldByReports: Current = {
   moderationNote: null,
   status: "HELD",
 };
+
 const hidden: Current = { ...heldByModel, status: "HIDDEN" };
 
 const modelFlagged: ModerationEvent = { kind: "modelFlagged", note: "hate: slur" };
