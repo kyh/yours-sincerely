@@ -11,6 +11,7 @@ import { adminHref, permalinkOf } from "./admin-view.ts";
 import {
   BanToggle,
   DeletePostButton,
+  DismissReportsButton,
   HidePostButton,
   RestorePostButton,
 } from "./moderation-actions.tsx";
@@ -107,9 +108,8 @@ export const AdminPostCard = ({
       )}
       {children}
       <footer className="flex flex-wrap justify-end gap-2">
-        {(post.status !== "PUBLISHED" || hasOpenReports) && (
-          <RestorePostButton postId={post.id} showing={post.status === "PUBLISHED"} />
-        )}
+        {post.status !== "PUBLISHED" && <RestorePostButton postId={post.id} />}
+        {post.status === "PUBLISHED" && hasOpenReports && <DismissReportsButton postId={post.id} />}
         {post.status !== "HIDDEN" && <HidePostButton postId={post.id} />}
         <DeletePostButton postId={post.id} />
         <BanToggle

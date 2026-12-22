@@ -84,6 +84,10 @@ export const adminContract = {
     .input(listPostsInput)
     .output(type<{ hasMore: boolean; posts: AdminPost[] }>()),
   /** Hides a letter after review: `HIDDEN`, its open reports closed as upheld. */
+  /** Dismisses a showing letter's reports; CONFLICT once it is held or hidden. */
+  dismissReports: protectedBase
+    .input(adminPostInput)
+    .output(type<{ post: { status: PostStatus } }>()),
   hidePost: protectedBase.input(adminPostInput).output(type<{ post: { status: PostStatus } }>()),
   listReview: protectedBase
     .input(listReviewInput)

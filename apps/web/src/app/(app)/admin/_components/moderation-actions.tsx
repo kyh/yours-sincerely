@@ -177,16 +177,15 @@ export const BanToggle = ({
 };
 
 /** Publishes a held or hidden letter for everyone and clears its reports, so
-    the same reports can't hold it again. On a letter that is still showing it
-    only clears the reports. */
-export const RestorePostButton = ({ postId, showing }: { postId: string; showing: boolean }) => {
+    the same reports can't hold it again. */
+export const RestorePostButton = ({ postId }: { postId: string }) => {
   const queryClient = useQueryClient();
 
   const restore = useMutation(
     orpc.admin.restorePost.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
-        toast.success(showing ? "Reports dismissed" : "Letter restored");
+        toast.success("Letter restored");
         await afterModerationChanged(queryClient);
       },
     }),
@@ -203,7 +202,41 @@ export const RestorePostButton = ({ postId, showing }: { postId: string; showing
       }}
     >
       <CheckIcon aria-hidden="true" />
-      {showing ? "Dismiss reports" : "Restore"}
+      Restore
+    </Button>
+  );
+};
+
+/** Clears the reports on a letter that is still showing. Refused if it was
+    held or hidden since the queue loaded, which refreshes the queue. */
+export const DismissReportsButton = ({ postId }: { postId: string }) => {
+  const queryClient = useQueryClient();
+
+  const dismiss = useMutation(
+    orpc.admin.dismissReports.mutationOptions({
+      onError: async (error) => {
+        toast.error(error.message);
+        await afterModerationChanged(queryClient);
+      },
+      onSuccess: async () => {
+        toast.success("Reports dismissed");
+        await afterModerationChanged(queryClient);
+      },
+    }),
+  );
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="secondary"
+      loading={dismiss.isPending}
+      onClick={() => {
+        dismiss.mutate({ postId });
+      }}
+    >
+      <CheckIcon aria-hidden="true" />
+      Dismiss reports
     </Button>
   );
 };

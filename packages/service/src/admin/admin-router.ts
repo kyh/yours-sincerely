@@ -103,6 +103,10 @@ export const adminRouter = {
     return { post: deleted };
   }),
 
+  dismissReports: admin.dismissReports.handler(async ({ context, input }) => ({
+    post: { status: await applyModeration(context.db, input.postId, { kind: "adminDismissed" }) },
+  })),
+
   hidePost: admin.hidePost.handler(async ({ context, input }) => ({
     post: { status: await applyModeration(context.db, input.postId, { kind: "adminHid" }) },
   })),

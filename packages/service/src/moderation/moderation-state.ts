@@ -20,6 +20,7 @@ export interface ModerationState {
 export type ModerationEvent =
   | { kind: "modelFlagged"; note: string }
   | { kind: "reported" }
+  | { kind: "adminDismissed" }
   | { kind: "adminHid" }
   | { kind: "adminRestored" };
 
@@ -38,6 +39,7 @@ export const PUBLISHED_STATE: ModerationState = {
  *   never undoes a review.
  * - `adminHid`: PUBLISHED or HELD → HIDDEN, keeping who first held it.
  * - `adminRestored`: HELD or HIDDEN → PUBLISHED.
+ * - `adminDismissed`: no change; it only judges a showing letter's reports.
  */
 export const nextModerationState: (
   current: ModerationState & { flagCount: number },
@@ -63,6 +65,10 @@ export const nextModerationState: (
           moderationNote: current.moderationNote,
           status: "HIDDEN",
         };
+  }
+
+  if (event.kind === "adminDismissed") {
+    return null;
   }
 
   return current.status === "PUBLISHED" ? null : PUBLISHED_STATE;

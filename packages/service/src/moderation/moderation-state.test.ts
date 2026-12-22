@@ -80,3 +80,9 @@ test("restoring publishes a held or hidden letter and clears why it was held", (
 
   assert.equal(nextModerationState(published, { kind: "adminRestored" }), null);
 });
+
+test("dismissing reports never changes a letter's state", () => {
+  for (const current of [published, heldByModel, heldByReports, hidden]) {
+    assert.equal(nextModerationState(current, { kind: "adminDismissed" }), null);
+  }
+});

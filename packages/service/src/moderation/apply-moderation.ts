@@ -19,6 +19,9 @@ const postNotFound = () => new ORPCError("NOT_FOUND", { message: "Post not found
  *   (the `Flag_countsTowardHide` update trigger takes them off `flagCount`), so
  *   only new reports can hold it again, and `082-moderation-sync.sql` never
  *   re-holds it.
+ * - `adminDismissed` does the same as `adminRestored` to the reports, only on
+ *   a letter that is still showing: once it is held or hidden, the admin was
+ *   looking at a stale queue and gets CONFLICT rather than a silent restore.
  * - `adminHid` closes the open reports as upheld and leaves them counting.
  *
  * `writeFirst` runs inside the same transaction, after the lock and before the
@@ -59,13 +62,19 @@ export const applyModeration = async (
       throw postNotFound();
     }
 
+    if (event.kind === "adminDismissed" && current.status !== "PUBLISHED") {
+      throw new ORPCError("CONFLICT", {
+        message: "This letter was held or hidden since the queue loaded",
+      });
+    }
+
     const next = nextModerationState(current, event);
 
     if (next !== null) {
       await tx.update(post).set(next).where(eq(post.id, postId));
     }
 
-    if (event.kind === "adminRestored") {
+    if (event.kind === "adminRestored" || event.kind === "adminDismissed") {
       await tx
         .update(flag)
         .set({ countsTowardHide: false, resolved: true })

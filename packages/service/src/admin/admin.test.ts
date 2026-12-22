@@ -67,9 +67,10 @@ test(
         [["spam", "Reporter", false]],
       );
 
-      assert.deepEqual(await fixture.adminCaller.admin.restorePost({ postId: fixture.letterId }), {
-        post: { status: "PUBLISHED" },
-      });
+      assert.deepEqual(
+        await fixture.adminCaller.admin.dismissReports({ postId: fixture.letterId }),
+        { post: { status: "PUBLISHED" } },
+      );
 
       const reviewed = await fixture.adminCaller.admin.listReview({ queue: "pending" });
       assert.ok(reviewed.items.every((row) => row.post.id !== fixture.letterId));
@@ -272,6 +273,10 @@ test(
 
       const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
       assert.ok(pending.items.every((row) => row.post.id !== fixture.letterId));
+
+      await assert.rejects(fixture.adminCaller.admin.dismissReports({ postId: fixture.letterId }), {
+        code: "CONFLICT",
+      });
 
       const hidden = await fixture.adminCaller.admin.listReview({ queue: "hidden" });
       const entry = hidden.items.find((row) => row.post.id === fixture.letterId);
