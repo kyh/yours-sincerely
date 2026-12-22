@@ -81,7 +81,7 @@ Evidence — drive the **real** web UI in Chromium and keep what it showed. Not 
 
 ```sh
 pnpm e2e --list         # the feature map: each flow, its route and the files behind it
-pnpm e2e write-letter   # or several names, or --all; same server rules as pnpm smoke
+pnpm e2e write-letter   # or several names, or --all; local app and local POSTGRES_URL only
 ```
 
 Each flow starts as a guest or a freshly signed-up member, writes what it needs through the API, runs, writes `.evidence/<flow>/` (`before.png`, `after.png`, `a11y.txt`, `result.json` with the words it saw and any console errors) and deletes the users it made. Touched a feature? Run its flow, look at `after.png` and cite the evidence in the PR; no flow covers it? Add one to `scripts/e2e/flows.ts`. It needs a Chromium: run `pnpm exec playwright install chromium` once, or set `E2E_CHROMIUM` to one you have. Poke around by hand with whatever browser agent you have installed, then turn what you checked into a flow. What each check proves, and which a PR needs, is in the `practices-development` skill.

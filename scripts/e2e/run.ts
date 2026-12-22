@@ -8,7 +8,7 @@ import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
-import { appUrl, chromiumPath } from "../env.ts";
+import { appUrl, chromiumPath, databaseUrl } from "../env.ts";
 import { FLOWS } from "./flows.ts";
 import type { Flow, FlowName } from "./flows.ts";
 
@@ -159,6 +159,20 @@ const runFlow = async (browser: Browser, name: FlowName) => {
   return result.passed;
 };
 
+const refusalOfTarget = () => {
+  if (!LOCAL_HOSTS.has(new URL(BASE_URL).hostname)) {
+    return `${BASE_URL} is not this machine: flows write to the app they drive, so e2e drives only a local one`;
+  }
+
+  const databaseHost = URL.parse(databaseUrl() ?? "")?.hostname ?? "";
+
+  if (!LOCAL_HOSTS.has(databaseHost)) {
+    return "POSTGRES_URL is not this machine's: flows write to the database, so e2e uses only a local one";
+  }
+
+  return null;
+};
+
 const main = async () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -182,10 +196,10 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  if (!LOCAL_HOSTS.has(new URL(BASE_URL).hostname)) {
-    process.stderr.write(
-      `${BASE_URL} is not this machine: flows write to the app they drive, so e2e drives only a local one\n`,
-    );
+  const refusal = refusalOfTarget();
+
+  if (refusal !== null) {
+    process.stderr.write(`${refusal}\n`);
 
     return 2;
   }
