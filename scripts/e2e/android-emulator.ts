@@ -23,6 +23,9 @@ const BOOT_BUDGET_MS = 30 * 60_000;
 const POLL_MS = 3000;
 const ANSWER_WITHIN_MS = 60_000;
 
+const ONLINE =
+  "dumpsys connectivity | grep 'NetworkAgentInfo{' | grep -q '&VALIDATED' && echo online";
+
 const HEADLESS_FLAGS = [
   "-no-window",
   "-no-audio",
@@ -213,12 +216,13 @@ const main = async () => {
       ),
       "settings put global hide_error_dialogs 1",
       "settings put global captive_portal_mode 0",
-      "svc data disable",
-      "svc data enable",
+      "svc wifi disable; svc data disable",
+      "svc data enable; svc wifi enable",
       "svc power stayon true",
       "locksettings set-disabled true",
     ].join("; "),
   );
+  await until(emulator, ONLINE, "online", deadline);
   say("booted: pnpm e2e mobile-sign-in; adb emu kill stops it");
 };
 
