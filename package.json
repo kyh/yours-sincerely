@@ -15,7 +15,7 @@
     "db:seed": "pnpm -F db seed",
     "bootstrap": "node scripts/bootstrap.ts",
     "smoke": "node --test scripts/smoke.test.ts",
-    "prove": "node scripts/prove/prove.ts",
+    "e2e": "node scripts/e2e/run.ts",
     "dev": "turbo run dev --continue",
     "dev:web": "turbo run dev -F @repo/web",
     "dev:expo": "turbo run dev -F @repo/expo",

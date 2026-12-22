@@ -11,7 +11,7 @@ interface FlowContext {
   readonly visitor: AppSession;
 }
 
-/** One feature an agent can reach directly, and the words on screen that prove it worked. */
+/** One feature an agent can reach directly, and the words on screen that show it worked. */
 export interface Flow {
   readonly files: readonly string[];
   readonly route: string;
@@ -38,7 +38,7 @@ const see = async (locator: Locator) => {
 const write = async (author: AppSession, content: string, parentId?: string) => {
   const { post } = await author.client.post.createPost({
     content,
-    createdBy: "Proving Stranger",
+    createdBy: "E2E Stranger",
     parentId,
   });
 
@@ -49,9 +49,9 @@ const write = async (author: AppSession, content: string, parentId?: string) => 
   return post.id;
 };
 
-const letterText = (stamp: string) => `A letter written to prove a change, run ${stamp}.`;
+const letterText = (stamp: string) => `A letter written by an end-to-end test, run ${stamp}.`;
 
-const commentText = (stamp: string) => `A reply written to prove a change, run ${stamp}.`;
+const commentText = (stamp: string) => `A reply written by an end-to-end test, run ${stamp}.`;
 
 const publish = async (page: Page, content: string, form: Locator = page.locator("body")) => {
   await form.getByRole("textbox", { name: "Post content" }).fill(content);
@@ -76,7 +76,7 @@ const fillCredentials = async (page: Page, email: string, password: string) => {
 const APP = "apps/web/src/app/(app)";
 const POSTS = `${APP}/posts/_components`;
 
-/** Every flow `pnpm prove` can drive, by name. `pnpm prove --list` prints this map. */
+/** Every flow `pnpm e2e` can drive, by name. `pnpm e2e --list` prints this map. */
 export const FLOWS = {
   account: {
     files: [
@@ -85,8 +85,8 @@ export const FLOWS = {
     ],
     route: "/auth/sign-up?next=/settings",
     run: async ({ baseUrl, page, stamp, visitor }) => {
-      const email = `prove-account-${stamp}@example.com`;
-      const password = `prove-${stamp}-password`;
+      const email = `e2e-account-${stamp}@example.com`;
+      const password = `e2e-${stamp}-password`;
       const logOut = page.getByRole("button", { name: "Log out" });
 
       await fillCredentials(page, email, password);
@@ -129,7 +129,7 @@ export const FLOWS = {
 
       await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
 
-      const listed = await see(page.getByRole("listitem").filter({ hasText: "Proving Stranger" }));
+      const listed = await see(page.getByRole("listitem").filter({ hasText: "E2E Stranger" }));
 
       await page.getByRole("button", { name: "Unblock" }).click();
 
@@ -279,7 +279,7 @@ export const FLOWS = {
     run: async ({ page, stamp }) => {
       const name = page.getByRole("textbox", { name: "Display name" });
 
-      await name.fill(`Proved ${stamp}`);
+      await name.fill(`E2E ${stamp}`);
       await name.press("Enter");
 
       const saved = await see(page.getByText("Profile successfully updated"));
@@ -332,5 +332,5 @@ export const FLOWS = {
   },
 } as const satisfies Record<string, Flow>;
 
-/** A flow `pnpm prove` knows. */
+/** A flow `pnpm e2e` knows. */
 export type FlowName = keyof typeof FLOWS;

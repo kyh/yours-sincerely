@@ -6,7 +6,7 @@ node_modules
 # testing
 coverage
 
-# pnpm prove output
+# pnpm e2e output
 .evidence/
 
 # next.js

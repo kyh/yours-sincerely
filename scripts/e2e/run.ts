@@ -18,9 +18,9 @@ const BASE_URL = appUrl();
 
 const VIEWPORT = { height: 900, width: 1280 };
 
-const USAGE = `pnpm prove --list            the feature map: every flow, its route and its files
-pnpm prove <flow> [flow...]  drive those flows in Chromium
-pnpm prove --all             drive every flow
+const USAGE = `pnpm e2e --list            the feature map: every flow, its route and its files
+pnpm e2e <flow> [flow...]  drive those flows in Chromium
+pnpm e2e --all             drive every flow
 
 Evidence lands in .evidence/<flow>/: before.png, after.png, a11y.txt, result.json.
 Needs a running server (pnpm dev:web) with the schema pushed; PORT or SMOKE_URL picks it.
@@ -76,8 +76,8 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
     try {
       if (flow.visitor === "member") {
         await visitor.client.auth.signUp({
-          email: `prove-${stamp}@example.com`,
-          password: `prove-${stamp}-password`,
+          email: `e2e-${stamp}@example.com`,
+          password: `e2e-${stamp}-password`,
         });
       }
 
@@ -140,7 +140,7 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
   }
 };
 
-const prove = async (browser: Browser, name: FlowName) => {
+const runFlow = async (browser: Browser, name: FlowName) => {
   const result = await drive(browser, name, FLOWS[name]);
   const mark = result.passed ? "✓" : "✗";
 
@@ -187,7 +187,7 @@ const main = async () => {
     const passed: boolean[] = [];
 
     await inSequence(names.filter(isFlowName), async (name) => {
-      passed.push(await prove(browser, name));
+      passed.push(await runFlow(browser, name));
     });
 
     return passed.every(Boolean) ? 0 : 1;

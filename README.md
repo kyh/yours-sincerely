@@ -85,7 +85,7 @@ pnpm test        # node:test; the database suites use the local `test` database
 pnpm build
 
 pnpm smoke       # drives a running app end-to-end (CI runs it against a production build)
-pnpm prove <flow>  # drives a feature in Chromium and keeps screenshots in .evidence/
+pnpm e2e <flow>  # drives a feature in Chromium and keeps screenshots in .evidence/
 ```
 
 Coding agents should start from [AGENTS.md](./AGENTS.md).

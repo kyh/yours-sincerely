@@ -56,7 +56,7 @@ Every other key in `.env.example` may stay empty: a missing one disables its fea
 
 **There is no seeded login.** `pnpm db:seed` runs `packages/db/src/seed/initial.ts`, a _performance_ fixture — 200 users, ~8k letters, 40k likes, shaped to make `EXPLAIN` honest. It sets no password hash, so none of those accounts can sign in. It runs once per database: a second run sees the fixture and skips. Reach for it when profiling, not when you need an account.
 
-You usually do not need one. Identity here is **anonymous-first**: writing a letter requires no account — the server mints a credential-less user on first write. Only Settings, Profile and the blocked-writers list need a real account: sign up at `/auth/sign-up` with any email and password (`[data-test="email-input"]`, `[data-test="password-input"]`, "Sign Up"). No mail is sent, and `pnpm prove account` drives exactly that.
+You usually do not need one. Identity here is **anonymous-first**: writing a letter requires no account — the server mints a credential-less user on first write. Only Settings, Profile and the blocked-writers list need a real account: sign up at `/auth/sign-up` with any email and password (`[data-test="email-input"]`, `[data-test="password-input"]`, "Sign Up"). No mail is sent, and `pnpm e2e account` drives exactly that.
 
 The session comes back as a signed `Set-Cookie` and the browser keeps it. `/auth/sign-in` takes an optional `?next=<same-origin path>` to land somewhere other than `/`.
 
@@ -80,11 +80,11 @@ pnpm smoke            # PORT or SMOKE_URL picks the server; it writes, so never 
 Evidence — drive the **real** web UI in Chromium and keep what it showed. Not a CI gate:
 
 ```sh
-pnpm prove --list         # the feature map: each flow, its route and the files behind it
-pnpm prove write-letter   # or several names, or --all; same server rules as pnpm smoke
+pnpm e2e --list         # the feature map: each flow, its route and the files behind it
+pnpm e2e write-letter   # or several names, or --all; same server rules as pnpm smoke
 ```
 
-Each flow starts as a guest or a freshly signed-up member, writes what it needs through the API, runs, writes `.evidence/<flow>/` (`before.png`, `after.png`, `a11y.txt`, `result.json` with the words it saw and any console errors) and deletes the users it made. Touched a feature? Run its flow, look at `after.png` and cite the evidence in the PR; no flow covers it? Add one to `scripts/prove/flows.ts`. It needs a Chromium: run `pnpm exec playwright install chromium` once, or set `PROVE_CHROMIUM` to one you have. Poke around by hand with whatever browser agent you have installed, then turn what you checked into a flow. What each check proves, and which a PR needs, is in the `practices-development` skill.
+Each flow starts as a guest or a freshly signed-up member, writes what it needs through the API, runs, writes `.evidence/<flow>/` (`before.png`, `after.png`, `a11y.txt`, `result.json` with the words it saw and any console errors) and deletes the users it made. Touched a feature? Run its flow, look at `after.png` and cite the evidence in the PR; no flow covers it? Add one to `scripts/e2e/flows.ts`. It needs a Chromium: run `pnpm exec playwright install chromium` once, or set `E2E_CHROMIUM` to one you have. Poke around by hand with whatever browser agent you have installed, then turn what you checked into a flow. What each check proves, and which a PR needs, is in the `practices-development` skill.
 
 At the 1280px desktop width the inline compose box (`#post-input`) is on screen. Below the `md` breakpoint (or with the feed in its stack layout) it is hidden and composing opens from the floating "New Post" button. The hidden box stays in the DOM, so `#post-input` and a "Publish" button then match it first: scope to the dialog, as the `write-letter-phone` flow does.
 
@@ -94,7 +94,7 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 
 | Surface                  | Dev command           | Agent-verifiable at runtime?                      |
 | ------------------------ | --------------------- | ------------------------------------------------- |
-| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm prove`, `pnpm smoke`              |
+| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm e2e`, `pnpm smoke`                |
 | Native (Expo)            | `pnpm dev:expo`       | No harness; by hand on a local simulator/emulator |
 | Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own                  |
 
@@ -188,7 +188,7 @@ pnpm dev              # All packages (turbo run)
 pnpm dev:web          # Web only (dev:expo likewise)
 pnpm verify           # typecheck · lint · format · knip · test · build (static CI gate)
 pnpm smoke            # Drive a running app end-to-end (runtime CI gate)
-pnpm prove <flow>     # Drive a feature in Chromium; evidence in .evidence/ (--list, --all)
+pnpm e2e <flow>     # Drive a feature in Chromium; evidence in .evidence/ (--list, --all)
 pnpm typecheck        # tsc per workspace, after next typegen and expo customize
 pnpm lint             # oxlint via the ultracite presets (lint:fix to autofix)
 pnpm format           # oxfmt --check (format:fix to write)
@@ -213,5 +213,5 @@ pnpm og:video         # Re-render public/og/og.mp4 and its poster (needs Playwri
 - `apps/web` (Next.js) · `apps/expo` (React Native) · `apps/mobile` (legacy Capacitor) · `packages/{contract,service,db,ui}`
 - `.agents/skills/practices-*` — the upstream practice behind each convention, with its link
 - `apps/expo/AGENTS.md`, `packages/db/AGENTS.md`, `packages/service/AGENTS.md` — what only matters inside that workspace
-- `packages/service/src/auth/session.ts` + `session-core.ts` — the hand-rolled auth · `packages/service/src/env.ts` — server env · `scripts/prove/flows.ts` — the prove flows · `packages/db/src/drizzle-schema.ts` — the tables · `packages/db/sql/README.md` — the SQL half of the schema
+- `packages/service/src/auth/session.ts` + `session-core.ts` — the hand-rolled auth · `packages/service/src/env.ts` — server env · `scripts/e2e/flows.ts` — the end-to-end flows · `packages/db/src/drizzle-schema.ts` — the tables · `packages/db/sql/README.md` — the SQL half of the schema
 - `README.md` — human-facing setup · `docs/` — phone testing, release inputs, the legacy-to-Expo upgrade verification
