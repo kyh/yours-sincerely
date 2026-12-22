@@ -6,6 +6,10 @@ import { ORPCError } from "@orpc/server";
 import type { ModerationEvent } from "./moderation-state.ts";
 import { nextModerationState } from "./moderation-state.ts";
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+const postNotFound = () => new ORPCError("NOT_FOUND", { message: "Post not found" });
+
 /**
  * Applies one moderation event to a stored letter, under a row lock so two
  * reports or two admins cannot interleave. The transition itself is
@@ -17,10 +21,30 @@ import { nextModerationState } from "./moderation-state.ts";
  *   re-holds it.
  * - `adminHid` closes the open reports as upheld and leaves them counting.
  *
+ * `writeFirst` runs inside the same transaction, after the lock and before the
+ * letter is read, so a report and the hold it causes commit together.
+ *
  * Answers the letter's status after the event.
  */
-export const applyModeration = async (database: Db, postId: string, event: ModerationEvent) =>
+export const applyModeration = async (
+  database: Db,
+  postId: string,
+  event: ModerationEvent,
+  writeFirst?: (tx: Tx) => Promise<void>,
+) =>
   await database.transaction(async (tx) => {
+    const locked = await tx
+      .select({ id: post.id })
+      .from(post)
+      .where(eq(post.id, postId))
+      .for("update");
+
+    if (locked.length === 0) {
+      throw postNotFound();
+    }
+
+    await writeFirst?.(tx);
+
     const [current] = await tx
       .select({
         flagCount: post.flagCount,
@@ -29,11 +53,10 @@ export const applyModeration = async (database: Db, postId: string, event: Moder
         status: post.status,
       })
       .from(post)
-      .where(eq(post.id, postId))
-      .for("update");
+      .where(eq(post.id, postId));
 
     if (current === undefined) {
-      throw new ORPCError("NOT_FOUND", { message: "Post not found" });
+      throw postNotFound();
     }
 
     const next = nextModerationState(current, event);
@@ -57,7 +80,10 @@ export const applyModeration = async (database: Db, postId: string, event: Moder
     return next?.status ?? current.status;
   });
 
-/** After a flag is written: holds the letter if its counting flags now pass
-    the threshold. A missing letter is the flag router's NOT_FOUND to raise. */
-export const holdIfReported = async (database: Db, postId: string) =>
-  await applyModeration(database, postId, { kind: "reported" });
+/** Writes a report with `writeFlag` and, in the same transaction, holds the
+    letter if its counting flags now pass the threshold. */
+export const recordReport = async (
+  database: Db,
+  postId: string,
+  writeFlag: (tx: Tx) => Promise<void>,
+) => await applyModeration(database, postId, { kind: "reported" }, writeFlag);

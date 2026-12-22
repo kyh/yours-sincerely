@@ -56,7 +56,11 @@ export const ReviewPanel = () => {
         <p className="text-muted-foreground text-sm">{EMPTY_LABELS[view.queue]}</p>
       )}
       {data?.items.map(({ post, reports }) => (
-        <AdminPostCard key={post.id} post={post}>
+        <AdminPostCard
+          key={post.id}
+          hasOpenReports={reports.some((report) => !report.resolved)}
+          post={post}
+        >
           {reports.length > 0 && (
             <ul className="bg-muted/50 flex flex-col gap-2 rounded-md p-2 text-sm">
               {reports.map((report) => (

@@ -7,7 +7,7 @@ import { afterResponse } from "../after-response.ts";
 import { deliverEmail } from "../email/email-core.ts";
 import type { EmailMessage } from "../email/email-core.ts";
 import { EMAIL_MODE, env } from "../env.ts";
-import { holdIfReported } from "../moderation/apply-moderation.ts";
+import { recordReport } from "../moderation/apply-moderation.ts";
 import { os } from "../orpc.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
@@ -30,20 +30,20 @@ export const flagRouter = {
     const userId = await createUserIfNotExists(context);
 
     // WARNING: never set countsTowardHide here; the flag_counts_toward_hide trigger decides it.
-    await rethrowPgError(
-      context.db
-        .insert(flag)
-        .values({
-          comment: input.reason,
-          postId: input.postId,
-          userId,
-        })
-        .onConflictDoNothing(),
-      FOREIGN_KEY_VIOLATION,
-      postNotFound,
-    );
-
-    await holdIfReported(context.db, input.postId);
+    await recordReport(context.db, input.postId, async (tx) => {
+      await rethrowPgError(
+        tx
+          .insert(flag)
+          .values({
+            comment: input.reason,
+            postId: input.postId,
+            userId,
+          })
+          .onConflictDoNothing(),
+        FOREIGN_KEY_VIOLATION,
+        postNotFound,
+      );
+    });
 
     // WARNING: return only the key; the row would tell an identity minter which identities carry moderation authority.
     return {
@@ -82,19 +82,19 @@ export const flagRouter = {
     };
 
     // WARNING: never set countsTowardHide here; the flag_counts_toward_hide trigger decides it.
-    await rethrowPgError(
-      context.db
-        .insert(flag)
-        .values({ ...report, postId: input.postId, userId })
-        .onConflictDoUpdate({
-          set: { ...report, resolved: false, updatedAt: new Date().toISOString() },
-          target: [flag.postId, flag.userId],
-        }),
-      FOREIGN_KEY_VIOLATION,
-      postNotFound,
-    );
-
-    await holdIfReported(context.db, input.postId);
+    await recordReport(context.db, input.postId, async (tx) => {
+      await rethrowPgError(
+        tx
+          .insert(flag)
+          .values({ ...report, postId: input.postId, userId })
+          .onConflictDoUpdate({
+            set: { ...report, resolved: false, updatedAt: new Date().toISOString() },
+            target: [flag.postId, flag.userId],
+          }),
+        FOREIGN_KEY_VIOLATION,
+        postNotFound,
+      );
+    });
 
     const counted = await context.db.query.post.findFirst({
       columns: { flagCount: true },

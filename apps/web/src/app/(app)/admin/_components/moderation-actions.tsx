@@ -177,15 +177,16 @@ export const BanToggle = ({
 };
 
 /** Publishes a held or hidden letter for everyone and clears its reports, so
-    the same reports can't hold it again. */
-export const RestorePostButton = ({ postId }: { postId: string }) => {
+    the same reports can't hold it again. On a letter that is still showing it
+    only clears the reports. */
+export const RestorePostButton = ({ postId, showing }: { postId: string; showing: boolean }) => {
   const queryClient = useQueryClient();
 
   const restore = useMutation(
     orpc.admin.restorePost.mutationOptions({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
-        toast.success("Letter restored");
+        toast.success(showing ? "Reports dismissed" : "Letter restored");
         await afterModerationChanged(queryClient);
       },
     }),
@@ -202,7 +203,7 @@ export const RestorePostButton = ({ postId }: { postId: string }) => {
       }}
     >
       <CheckIcon aria-hidden="true" />
-      Restore
+      {showing ? "Dismiss reports" : "Restore"}
     </Button>
   );
 };
