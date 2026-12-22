@@ -302,9 +302,11 @@ const refusalOfTarget = () => {
     return `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one`;
   }
 
-  const databaseHost = URL.parse(databaseUrl() ?? "")?.hostname ?? "";
+  const database = URL.parse(databaseUrl() ?? "");
+  // WARNING: postgres.js connects to a `host` parameter over the URL's own host
+  const overrides = database?.searchParams.getAll("host").filter((host) => host !== "") ?? [];
 
-  if (!LOCAL_DATABASE_HOSTS.has(databaseHost)) {
+  if (![database?.hostname ?? "", ...overrides].every((host) => LOCAL_DATABASE_HOSTS.has(host))) {
     return "POSTGRES_URL is not this machine's: flows write to the database, so e2e uses only a local one";
   }
 
