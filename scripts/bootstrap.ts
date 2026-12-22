@@ -27,16 +27,6 @@ const exec = (cmd: string) => {
   execSync(cmd, { cwd: ROOT_DIR, stdio: "inherit" });
 };
 
-const commandExists = (cmd: string) => {
-  try {
-    execSync(`command -v ${cmd}`, { cwd: ROOT_DIR, stdio: "ignore" });
-
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const envFile = (name: string) => path.resolve(ROOT_DIR, name);
 
 const createEnv = () => {
@@ -102,16 +92,10 @@ const runSeed = () => {
 const checkAgentTooling = () => {
   console.log("\nAgent tooling...");
 
-  if (commandExists("agent-browser")) {
-    console.log("  ✓ agent-browser found");
-
-    return;
-  }
-
   console.log(
-    `  ${DIM}○ agent-browser not found${RESET} (optional: drives the web app end-to-end)`,
+    `  ${DIM}○ Workflow skills and a browser agent install at user level${RESET} ` +
+      "(recommendations: .agents/skills/practices-development/SKILL.md)",
   );
-  console.log("    Install: npm i -g agent-browser && agent-browser install");
 };
 
 const main = () => {
