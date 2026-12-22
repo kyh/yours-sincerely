@@ -8,7 +8,7 @@ import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
-import { appUrl, chromiumPath } from "../env.ts";
+import { appUrl, chromiumPath, databaseUrl } from "../env.ts";
 import { installAndroidApp } from "./android.ts";
 import { FLOWS } from "./flows.ts";
 import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
@@ -16,6 +16,8 @@ import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
 const EVIDENCE_DIR = path.resolve(import.meta.dirname, "../../.evidence");
 
 const BASE_URL = appUrl();
+
+const LOCAL_DATABASE_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 const VIEWPORT = { height: 900, width: 1280 };
 
@@ -295,6 +297,20 @@ const runFlow = async (web: ChromiumOnce, android: AndroidOnce, name: FlowName) 
   return result.passed;
 };
 
+const refusalOfTarget = () => {
+  if (new URL(BASE_URL).hostname !== "localhost") {
+    return `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one`;
+  }
+
+  const databaseHost = URL.parse(databaseUrl() ?? "")?.hostname ?? "";
+
+  if (!LOCAL_DATABASE_HOSTS.has(databaseHost)) {
+    return "POSTGRES_URL is not this machine's: flows write to the database, so e2e uses only a local one";
+  }
+
+  return null;
+};
+
 const main = async () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -318,10 +334,10 @@ const main = async () => {
     return values.help === true ? 0 : 2;
   }
 
-  if (new URL(BASE_URL).hostname !== "localhost") {
-    process.stderr.write(
-      `${BASE_URL} is not localhost: flows write to the app they drive, so e2e drives only a local one\n`,
-    );
+  const refusal = refusalOfTarget();
+
+  if (refusal !== null) {
+    process.stderr.write(`${refusal}\n`);
 
     return 2;
   }
