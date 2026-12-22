@@ -1,4 +1,3 @@
-/** One node of Android's accessibility tree that says something: its words and where they are. */
 interface UiNode {
   readonly center: { readonly x: number; readonly y: number };
   readonly depth: number;

@@ -12,7 +12,6 @@ interface BrowserFlowContext {
   readonly visitor: AppSession;
 }
 
-/** What an Android flow gets: the app on its first launch, and an account to sign in to. */
 interface AndroidFlowContext {
   readonly app: AndroidApp;
   readonly email: string;
