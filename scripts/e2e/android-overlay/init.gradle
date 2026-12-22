@@ -1,0 +1,12 @@
+// Makes the release build an e2e build: its own application id, so it never replaces or clears the
+// developer's app, and http allowed, so it can reach the dev server. Nothing lands in the project.
+def overlay = initscript.sourceFile.parentFile
+
+allprojects {
+    pluginManager.withPlugin('com.android.application') {
+        android {
+            buildTypes.release.applicationIdSuffix = '.e2e'
+            sourceSets.release.manifest.srcFile new File(overlay, 'AndroidManifest.xml')
+        }
+    }
+}

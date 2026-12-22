@@ -9,8 +9,9 @@ import type { Browser, Page } from "playwright";
 import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
 import { appUrl, chromiumPath } from "../env.ts";
+import { installAndroidApp } from "./android.ts";
 import { FLOWS } from "./flows.ts";
-import type { Flow, FlowName } from "./flows.ts";
+import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
 
 const EVIDENCE_DIR = path.resolve(import.meta.dirname, "../../.evidence");
 
@@ -19,20 +20,24 @@ const BASE_URL = appUrl();
 const VIEWPORT = { height: 900, width: 1280 };
 
 const USAGE = `pnpm e2e --list            the feature map: every flow, its route and its files
-pnpm e2e <flow> [flow...]  drive those flows in Chromium
+pnpm e2e <flow> [flow...]  drive those flows: the site, or the Android app
 pnpm e2e --all             drive every flow
 
 Evidence lands in .evidence/<flow>/: before.png, after.png, a11y.txt, result.json.
 Needs a running server (pnpm dev:web) with the schema pushed; PORT or SMOKE_URL picks it.
+The mobile flows need an Android device too: pnpm e2e:android boots an emulator.
 It writes, then deletes the users it made: never aim it at production.`;
 
 const isFlowName = (name: string): name is FlowName => Object.hasOwn(FLOWS, name);
 
 const printMap = () => {
-  const rows = Object.entries(FLOWS).map(([name, flow]) =>
+  const flows: [string, Flow][] = Object.entries(FLOWS);
+
+  const rows = flows.map(([name, flow]) =>
     [
       `${name} — ${flow.summary}`,
-      `  as:    ${flow.visitor}`,
+      `  on:    ${flow.surface ?? "web"}`,
+      `  as:    ${flow.surface === "android" ? "member" : flow.visitor}`,
       `  route: ${flow.route}`,
       ...flow.files.map((file) => `  file:  ${file}`),
     ].join("\n"),
@@ -57,14 +62,41 @@ const deleteUsers = async (sessions: readonly AppSession[]) => {
   }
 };
 
-const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
+const evidenceDirOf = async (name: FlowName) => {
   const dir = path.join(EVIDENCE_DIR, name);
-  const stamp = Date.now().toString(36);
-  const startedAt = performance.now();
-  const consoleErrors: string[] = [];
 
   await rm(dir, { force: true, recursive: true });
   await mkdir(dir, { recursive: true });
+
+  return dir;
+};
+
+const credentialsOf = (stamp: string) => ({
+  email: `e2e-${stamp}@example.com`,
+  password: `e2e-${stamp}-password`,
+});
+
+interface Result {
+  readonly consoleErrors: readonly string[];
+  readonly durationMs: number;
+  readonly error: string | null;
+  readonly flow: FlowName;
+  readonly passed: boolean;
+  readonly seen: readonly string[];
+  readonly url: string | null;
+}
+
+const record = async (dir: string, result: Result) => {
+  await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
+
+  return result;
+};
+
+const driveBrowser = async (browser: Browser, name: FlowName, flow: BrowserFlow) => {
+  const dir = await evidenceDirOf(name);
+  const stamp = Date.now().toString(36);
+  const startedAt = performance.now();
+  const consoleErrors: string[] = [];
 
   const stranger = openAppSession(BASE_URL);
   const visitor = openAppSession(BASE_URL);
@@ -75,10 +107,7 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
 
     try {
       if (flow.visitor === "member") {
-        await visitor.client.auth.signUp({
-          email: `e2e-${stamp}@example.com`,
-          password: `e2e-${stamp}-password`,
-        });
+        await visitor.client.auth.signUp(credentialsOf(stamp));
       }
 
       const start = await flow.start(flowContext);
@@ -122,7 +151,7 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
     await page.screenshot({ caret: "initial", fullPage: true, path: path.join(dir, "after.png") });
     await writeFile(path.join(dir, "a11y.txt"), await page.locator("body").ariaSnapshot());
 
-    const result = {
+    return await record(dir, {
       consoleErrors,
       durationMs: Math.round(performance.now() - startedAt),
       error,
@@ -130,18 +159,94 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
       passed: error === null,
       seen,
       url: page.url(),
-    };
-
-    await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
-
-    return result;
+    });
   } finally {
     await cleanUp();
   }
 };
 
-const runFlow = async (browser: Browser, name: FlowName) => {
-  const result = await drive(browser, name, FLOWS[name]);
+type InstalledApp = Awaited<ReturnType<typeof installAndroidApp>>;
+
+const androidOnce = () => {
+  let installed: InstalledApp | null = null;
+
+  return {
+    app: async () => {
+      installed ??= await installAndroidApp(BASE_URL);
+
+      return installed;
+    },
+    uninstall: async () => {
+      await installed?.uninstall();
+    },
+  };
+};
+
+type AndroidOnce = ReturnType<typeof androidOnce>;
+
+const attempt = async <T>(step: () => Promise<T>, otherwise: T) => {
+  try {
+    return { error: null, value: await step() };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error), value: otherwise };
+  }
+};
+
+const driveAndroid = async (android: AndroidOnce, name: FlowName, flow: AndroidFlow) => {
+  const dir = await evidenceDirOf(name);
+  const stamp = Date.now().toString(36);
+  const startedAt = performance.now();
+  const visitor = openAppSession(BASE_URL);
+
+  try {
+    const { app, open, outline, readErrors, screenshot, stop } = await android.app();
+    const credentials = credentialsOf(stamp);
+
+    const ran = await attempt<readonly string[]>(async () => {
+      await visitor.client.auth.signUp(credentials);
+      await open();
+      await screenshot(path.join(dir, "before.png"));
+
+      return await flow.run({ app, ...credentials, stamp });
+    }, []);
+
+    const logged = await attempt<readonly string[]>(readErrors, []);
+
+    const kept = await attempt(async () => {
+      await screenshot(path.join(dir, "after.png"));
+      await writeFile(path.join(dir, "a11y.txt"), await outline());
+      await stop();
+    }, undefined);
+
+    const lost = logged.error ?? kept.error;
+
+    const error =
+      ran.error ?? (lost === null ? null : `the flow ran, but its evidence is short: ${lost}`);
+
+    return await record(dir, {
+      consoleErrors: logged.value,
+      durationMs: Math.round(performance.now() - startedAt),
+      error,
+      flow: name,
+      passed: error === null,
+      seen: ran.value,
+      url: null,
+    });
+  } finally {
+    await deleteUsers([visitor]);
+  }
+};
+
+const drive = async (browser: Browser, android: AndroidOnce, name: FlowName) => {
+  const flow: Flow = FLOWS[name];
+
+  return flow.surface === "android"
+    ? await driveAndroid(android, name, flow)
+    : await driveBrowser(browser, name, flow);
+};
+
+const runFlow = async (browser: Browser, android: AndroidOnce, name: FlowName) => {
+  const result = await drive(browser, android, name);
   const mark = result.passed ? "✓" : "✗";
 
   process.stdout.write(`${mark} ${name} (${result.durationMs} ms) → .evidence/${name}/\n`);
@@ -182,17 +287,19 @@ const main = async () => {
 
   const executablePath = chromiumPath();
   const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
+  const android = androidOnce();
 
   try {
     const passed: boolean[] = [];
 
     await inSequence(names.filter(isFlowName), async (name) => {
-      passed.push(await runFlow(browser, name));
+      passed.push(await runFlow(browser, android, name));
     });
 
     return passed.every(Boolean) ? 0 : 1;
   } finally {
     await browser.close();
+    await android.uninstall();
   }
 };
 
