@@ -8,7 +8,8 @@ export const deadline = () => AbortSignal.timeout(15_000);
 
 /**
  * One visitor of a running app: a typed API client and the cookies its answers set.
- * `deleteOwnUser` removes the user the visit made, letters included, if it made one.
+ * `deleteOwnUser` removes the user the visit made, letters included, if it made one
+ * that is still there.
  */
 export const openAppSession = (
   baseUrl: string,
@@ -51,7 +52,13 @@ export const openAppSession = (
   const isSignedIn = () => cookies.has(SESSION_COOKIE_NAME);
 
   const deleteOwnUser = async () => {
-    if (isSignedIn()) {
+    if (!isSignedIn()) {
+      return;
+    }
+
+    const { user } = await client.auth.workspace();
+
+    if (user !== null) {
       await client.user.deleteUser();
     }
   };

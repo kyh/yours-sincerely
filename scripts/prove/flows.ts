@@ -8,6 +8,7 @@ interface FlowContext {
   readonly page: Page;
   readonly stamp: string;
   readonly stranger: AppSession;
+  /** Its user is deleted after the run, so a flow that logs out puts that session here first. */
   readonly visitor: AppSession;
 }
 
@@ -84,7 +85,7 @@ export const FLOWS = {
       `${APP}/settings/_components/settings-form.tsx`,
     ],
     route: "/auth/sign-up?next=/settings",
-    run: async ({ baseUrl, page, stamp }) => {
+    run: async ({ baseUrl, page, stamp, visitor }) => {
       const email = `prove-account-${stamp}@example.com`;
       const password = `prove-${stamp}-password`;
       const logOut = page.getByRole("button", { name: "Log out" });
@@ -93,6 +94,10 @@ export const FLOWS = {
       await page.getByRole("button", { name: "Sign Up" }).click();
 
       const signedUp = await see(logOut);
+
+      for (const { name, value } of await page.context().cookies(baseUrl)) {
+        visitor.cookies.set(name, value);
+      }
 
       await logOut.click();
       await page.waitForURL(`${baseUrl}/`, { timeout: SEEN_WITHIN_MS });

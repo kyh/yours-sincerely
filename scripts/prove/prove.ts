@@ -4,9 +4,10 @@ import { parseArgs } from "node:util";
 
 import { inSequence } from "@repo/contract/in-sequence";
 import { chromium } from "playwright";
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 
 import { openAppSession } from "../app-session.ts";
+import type { AppSession } from "../app-session.ts";
 import { appUrl, chromiumPath } from "../env.ts";
 import { FLOWS } from "./flows.ts";
 import type { Flow, FlowName } from "./flows.ts";
@@ -40,17 +41,20 @@ const printMap = () => {
   process.stdout.write(`${rows.join("\n\n")}\n`);
 };
 
-const openVisitor = async (flow: Flow, stamp: string) => {
-  const visitor = openAppSession(BASE_URL);
+const deleteUsers = async (sessions: readonly AppSession[]) => {
+  const failures: unknown[] = [];
 
-  if (flow.visitor === "member") {
-    await visitor.client.auth.signUp({
-      email: `prove-${stamp}@example.com`,
-      password: `prove-${stamp}-password`,
-    });
+  await inSequence(sessions, async (session) => {
+    try {
+      await session.deleteOwnUser();
+    } catch (error) {
+      failures.push(error);
+    }
+  });
+
+  if (failures.length > 0) {
+    throw new AggregateError(failures, "could not delete every user this flow made");
   }
-
-  return visitor;
 };
 
 const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
@@ -63,21 +67,20 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
   await mkdir(dir, { recursive: true });
 
   const stranger = openAppSession(BASE_URL);
-  const visitor = await openVisitor(flow, stamp);
+  const visitor = openAppSession(BASE_URL);
   const context = await browser.newContext({ viewport: VIEWPORT });
-  const page = await context.newPage();
 
-  page.on("console", (message) => {
-    if (message.type() === "error") {
-      consoleErrors.push(message.text());
-    }
-  });
-  page.on("pageerror", (error) => consoleErrors.push(error.message));
-
-  const settle = async () => {
+  const settle = async (page: Page) => {
     const flowContext = { baseUrl: BASE_URL, page, stamp, stranger, visitor };
 
     try {
+      if (flow.visitor === "member") {
+        await visitor.client.auth.signUp({
+          email: `prove-${stamp}@example.com`,
+          password: `prove-${stamp}-password`,
+        });
+      }
+
       const start = await flow.start(flowContext);
 
       await context.addCookies(
@@ -92,33 +95,49 @@ const drive = async (browser: Browser, name: FlowName, flow: Flow) => {
     }
   };
 
-  const { error, seen } = await settle();
+  const cleanUp = async () => {
+    const browserCookies = await context.cookies(BASE_URL);
 
-  await page.screenshot({ caret: "initial", fullPage: true, path: path.join(dir, "after.png") });
-  await writeFile(path.join(dir, "a11y.txt"), await page.locator("body").ariaSnapshot());
+    const browserSession = openAppSession(
+      BASE_URL,
+      browserCookies.map((cookie) => [cookie.name, cookie.value] as const),
+    );
 
-  const result = {
-    consoleErrors,
-    durationMs: Math.round(performance.now() - startedAt),
-    error,
-    flow: name,
-    passed: error === null,
-    seen,
-    url: page.url(),
+    await context.close();
+    await deleteUsers([browserSession, visitor, stranger]);
   };
 
-  await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
+  try {
+    const page = await context.newPage();
 
-  const browserCookies = await context.cookies(BASE_URL);
+    page.on("console", (message) => {
+      if (message.type() === "error") {
+        consoleErrors.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => consoleErrors.push(error.message));
 
-  await context.close();
-  await openAppSession(
-    BASE_URL,
-    browserCookies.map((cookie) => [cookie.name, cookie.value] as const),
-  ).deleteOwnUser();
-  await stranger.deleteOwnUser();
+    const { error, seen } = await settle(page);
 
-  return result;
+    await page.screenshot({ caret: "initial", fullPage: true, path: path.join(dir, "after.png") });
+    await writeFile(path.join(dir, "a11y.txt"), await page.locator("body").ariaSnapshot());
+
+    const result = {
+      consoleErrors,
+      durationMs: Math.round(performance.now() - startedAt),
+      error,
+      flow: name,
+      passed: error === null,
+      seen,
+      url: page.url(),
+    };
+
+    await writeFile(path.join(dir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
+
+    return result;
+  } finally {
+    await cleanUp();
+  }
 };
 
 const prove = async (browser: Browser, name: FlowName) => {
