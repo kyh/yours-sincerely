@@ -12,6 +12,7 @@ test("SESSION_PROCEDURE_PATHS lists every procedure that can set or clear the co
     "auth/signUp",
     "block/createBlock",
     "flag/createFlag",
+    "flag/reportPost",
     "like/createLike",
     "post/createPost",
     "user/deleteUser",

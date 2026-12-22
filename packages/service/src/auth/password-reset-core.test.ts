@@ -7,10 +7,8 @@ import {
   createResetLogSender,
   createResetToken,
   hashResetToken,
-  resetEmailModeOf,
-  resetEmailWarningOf,
 } from "./password-reset-core.ts";
-import type { EmailClient } from "./password-reset-core.ts";
+import type { EmailClient } from "../email/email-core.ts";
 
 type SentMessage = Parameters<EmailClient["send"]>[0];
 
@@ -91,14 +89,7 @@ describe("reset email sender", () => {
 });
 
 describe("reset email without a provider", () => {
-  it("sends through Resend whenever a key is set, production or not", () => {
-    assert.deepEqual(resetEmailModeOf("re_test", true), { apiKey: "re_test", kind: "resend" });
-    assert.deepEqual(resetEmailModeOf("re_test", false), { apiKey: "re_test", kind: "resend" });
-    assert.equal(resetEmailWarningOf(resetEmailModeOf("re_test", true)), null);
-  });
-
-  it("logs the link outside production, so local dev can follow a reset", async () => {
-    const mode = resetEmailModeOf(undefined, false);
+  it("logs the link, so local dev can follow a reset", async () => {
     const lines: string[] = [];
     const resetUrl = buildResetUrl("http://localhost:3000", "abc123");
 
@@ -106,16 +97,7 @@ describe("reset email without a provider", () => {
       lines.push(line);
     })({ resetUrl, to: "a@b.test" });
 
-    assert.deepEqual(mode, { kind: "log" });
-    assert.equal(resetEmailWarningOf(mode), null);
     assert.equal(lines.length, 1);
     assert.equal(lines[0]?.includes(resetUrl), true);
-  });
-
-  it("is off in production: nothing is logged, and boot warns that no email goes out", () => {
-    const mode = resetEmailModeOf(undefined, true);
-
-    assert.deepEqual(mode, { kind: "off" });
-    assert.match(resetEmailWarningOf(mode) ?? "", /sends no email/u);
   });
 });

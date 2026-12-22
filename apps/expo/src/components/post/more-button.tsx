@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Linking, Pressable, useWindowDimensions } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { postMenuActions } from "@repo/contract/post/post-menu";
 import type { PostMenuAction } from "@repo/contract/post/post-menu";
-import { reportPostMailto } from "@repo/contract/site/site";
 import { useMutation } from "@tanstack/react-query";
-import { Ban, Flag, MoreVertical, Trash2, TriangleAlert } from "lucide-react-native";
+import { Ban, Flag, MoreVertical, Trash2 } from "lucide-react-native";
 import { toast } from "sonner-native";
 
 import type { FeedPost } from "#/lib/api.tsx";
@@ -16,9 +15,9 @@ import { Text } from "#/components/ui/text.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { orpc } from "#/lib/api.tsx";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
-import { afterBlocksChanged, afterPostDeleted, afterPostFlagged } from "#/lib/query-policies.ts";
-import { siteConfig } from "#/lib/site-config.ts";
+import { afterBlocksChanged, afterPostDeleted } from "#/lib/query-policies.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
+import { ReportForm } from "./report-form";
 
 interface Props {
   post: FeedPost;
@@ -35,7 +34,15 @@ export const MoreButton = ({ post }: Props) => {
   const isWide = width >= 640;
   const colors = useThemeColors();
   const { user } = useWorkspaceUser();
-  const [isOpen, setIsOpen] = useState(false);
+
+  const [sheet, setSheet] = useState<{ open: boolean; view: "menu" | "report" }>({
+    open: false,
+    view: "menu",
+  });
+
+  const close = () => {
+    setSheet((current) => ({ ...current, open: false }));
+  };
 
   const deleteMutation = useMutation(
     orpc.post.deletePost.mutationOptions({
@@ -43,16 +50,6 @@ export const MoreButton = ({ post }: Props) => {
       onSuccess: () => {
         toast.success("You have deleted this post");
         void ignoreRejection(afterPostDeleted());
-      },
-    }),
-  );
-
-  const flagMutation = useMutation(
-    orpc.flag.createFlag.mutationOptions({
-      onError: () => toast.error("Could not flag this post. Please try again."),
-      onSuccess: () => {
-        toast.success("You have flagged this post, we will be reviewing it shortly");
-        void ignoreRejection(afterPostFlagged());
       },
     }),
   );
@@ -84,24 +81,9 @@ export const MoreButton = ({ post }: Props) => {
       icon: <Trash2 size={iconSize} color={colors.foreground} />,
       label: "Delete Post",
     },
-    flag: {
-      handlePress: () => {
-        flagMutation.mutate({ postId: post.id });
-      },
-      icon: <TriangleAlert size={iconSize} color={colors.foreground} />,
-      label: "Mark as inappropriate",
-    },
     report: {
       handlePress: () => {
-        void (async () => {
-          try {
-            await Linking.openURL(reportPostMailto(post.id));
-          } catch {
-            toast.error(
-              `Could not open your mail app. Report this post to ${siteConfig.supportEmail}`,
-            );
-          }
-        })();
+        setSheet({ open: true, view: "report" });
       },
       icon: <Flag size={iconSize} color={colors.foreground} />,
       label: "Report Post",
@@ -130,6 +112,15 @@ export const MoreButton = ({ post }: Props) => {
     ),
   );
 
+  const content =
+    sheet.view === "report" ? (
+      <View className={isWide ? "p-6" : "px-2 pt-4"}>
+        <ReportForm postId={post.id} onReported={close} />
+      </View>
+    ) : (
+      menuItems
+    );
+
   return (
     <>
       <Pressable
@@ -138,31 +129,24 @@ export const MoreButton = ({ post }: Props) => {
         hitSlop={6}
         className="active:bg-accent size-8 items-center justify-center rounded-lg"
         onPress={() => {
-          setIsOpen(true);
+          setSheet({ open: true, view: "menu" });
         }}
       >
         <MoreVertical size={iconSize} color={colors.mutedForeground} />
       </Pressable>
       {isWide ? (
         <Dialog
-          open={isOpen}
-          onClose={() => {
-            setIsOpen(false);
-          }}
-          label="Post Settings"
+          open={sheet.open}
+          onClose={close}
+          label={sheet.view === "report" ? "Report this letter" : "Post Settings"}
           padding={0}
           showCloseButton={false}
         >
-          {menuItems}
+          {content}
         </Dialog>
       ) : (
-        <BottomDrawer
-          open={isOpen}
-          onClose={() => {
-            setIsOpen(false);
-          }}
-        >
-          {menuItems}
+        <BottomDrawer open={sheet.open} onClose={close}>
+          {content}
         </BottomDrawer>
       )}
     </>

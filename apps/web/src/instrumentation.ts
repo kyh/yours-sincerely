@@ -3,10 +3,10 @@ export const register = async () => {
     return;
   }
 
-  const { MODERATION_WARNING, RESET_EMAIL_WARNING } = await import("@repo/service/env");
+  const { EMAIL_WARNING, MODERATION_WARNING } = await import("@repo/service/env");
 
-  if (RESET_EMAIL_WARNING !== null) {
-    console.warn(`[auth] ${RESET_EMAIL_WARNING}`);
+  if (EMAIL_WARNING !== null) {
+    console.warn(`[email] ${EMAIL_WARNING}`);
   }
 
   if (MODERATION_WARNING !== null) {

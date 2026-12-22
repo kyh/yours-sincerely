@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { WEB_ORIGIN } from "@repo/contract/site/site";
+import { SITE, WEB_ORIGIN } from "@repo/contract/site/site";
 
 import { envSchema } from "./env.ts";
 
@@ -28,4 +28,15 @@ test("a blank EXPO_ACCESS_TOKEN sends unauthenticated rather than with an empty 
 test("a valid RESET_LINK_ORIGIN is used as given", () => {
   const origin = "https://preview.example.com";
   assert.equal(envSchema.parse({ RESET_LINK_ORIGIN: origin }).RESET_LINK_ORIGIN, origin);
+});
+
+test("reports go to the support address unless REPORT_EMAIL_TO names a valid one", () => {
+  for (const value of [undefined, "", "  ", "not-an-address"]) {
+    assert.equal(envSchema.parse({ REPORT_EMAIL_TO: value }).REPORT_EMAIL_TO, SITE.supportEmail);
+  }
+
+  assert.equal(
+    envSchema.parse({ REPORT_EMAIL_TO: " mod@example.com " }).REPORT_EMAIL_TO,
+    "mod@example.com",
+  );
 });

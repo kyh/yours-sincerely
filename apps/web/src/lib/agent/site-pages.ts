@@ -177,7 +177,7 @@ const privacySections: Section[] = [
       [
         b("User-generated content and input data"),
         t(
-          ", such as the letters and comments you publish and the name you sign them with; the likes, reports (when you mark a letter as inappropriate) and blocks you make; and the notifications we keep for you when someone replies to your letter, as well as associated metadata. Metadata includes information on when and by whom a piece of content was created, such as the time you published a letter and the account that published it.",
+          ", such as the letters and comments you publish and the name you sign them with; the likes, reports (the reason you choose, any details you write and, if you give one, an email address to reach you) and blocks you make; and the notifications we keep for you when someone replies to your letter, as well as associated metadata. Metadata includes information on when and by whom a piece of content was created, such as the time you published a letter and the account that published it.",
         ),
       ],
       [
@@ -388,7 +388,7 @@ const privacySections: Section[] = [
     list(
       "Vercel, which hosts our website and the servers that run the Service, keeps standard server logs and provides Vercel Web Analytics;",
       "Supabase, which hosts our database (we use Supabase only to host the database);",
-      "Resend, which delivers password-reset emails; and",
+      "Resend, which delivers password-reset emails and the email that tells our moderators about a report, including the reported letter and what you wrote in the report; and",
       "Expo, Apple and Google, which deliver push notifications to our mobile apps, including the text of each notification.",
     ),
     labelled(
