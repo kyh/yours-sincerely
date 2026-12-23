@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { describe, it } from "node:test";
 
 import {
   createLikeMutationHandlers,
+  likeMutationKey,
   likePatch,
   patchFeedPages,
   patchPostDetail,
@@ -127,6 +129,7 @@ const createCacheHarness = () => {
   ]);
 
   const read = (queryKey: readonly unknown[]) => entries.get(JSON.stringify(queryKey))?.[1];
+  const reads = new Map<string, { promise: Promise<void>; queryKey: readonly unknown[] }>();
   let cancelCount = 0;
   let settledCount = 0;
   const failures: string[] = [];
@@ -141,6 +144,12 @@ const createCacheHarness = () => {
       [...entries.values()].filter(([queryKey]) =>
         prefix.every((part, index) => part === queryKey[index]),
       ),
+    getQueryCache: () => ({
+      findAll: ({ queryKey: prefix }) =>
+        [...reads.values()].filter(({ queryKey }) =>
+          prefix.every((part, index) => part === queryKey[index]),
+        ),
+    }),
     setQueryData: (queryKey, data) => {
       entries.set(JSON.stringify(queryKey), [queryKey, data]);
     },
@@ -176,6 +185,25 @@ const createCacheHarness = () => {
       return read(postKey);
     },
     postKey,
+    startRead: (queryKey: readonly unknown[], answer: FeedPages | PostDetail) => {
+      const landing = new EventTarget();
+      const key = JSON.stringify(queryKey);
+
+      const fetchAnswer = async () => {
+        await once(landing, "land");
+        reads.delete(key);
+        entries.set(key, [queryKey, answer]);
+      };
+
+      const promise = fetchAnswer();
+      reads.set(key, { promise, queryKey });
+
+      return async () => {
+        landing.dispatchEvent(new Event("land"));
+        await promise;
+        await Promise.resolve();
+      };
+    },
     get settledCount() {
       return settledCount;
     },
@@ -227,6 +255,43 @@ describe("createLikeMutationHandlers", () => {
     assert.deepEqual(harness.feed, settleFeedPages(feed(), post("a", 10, true)));
     assert.deepEqual(harness.post, settlePostDetail(detail(), post("a", 10, true)));
     assert.equal(harness.settledCount, 0);
+  });
+
+  it("corrects a read the server answered before the like when it lands after it", async () => {
+    const harness = createCacheHarness();
+    const handlers = harness.handlers("a", true);
+
+    await handlers.onMutate();
+    const landPost = harness.startRead(harness.postKey, detail());
+    const landFeed = harness.startRead(harness.feedKey, feed());
+    handlers.onSuccess({ post: post("a", 10, true) });
+    await landPost();
+    await landFeed();
+
+    assert.deepEqual(harness.post, settlePostDetail(detail(), post("a", 10, true)));
+    assert.deepEqual(harness.feed, settleFeedPages(feed(), post("a", 10, true)));
+  });
+
+  it("keeps the numbers of a later read that already has the like", async () => {
+    const harness = createCacheHarness();
+    const handlers = harness.handlers("a", true);
+    const newer = settlePostDetail(detail(), post("a", 11, true));
+    assert.ok(newer);
+
+    await handlers.onMutate();
+    const landPost = harness.startRead(harness.postKey, newer);
+    handlers.onSuccess({ post: post("a", 10, true) });
+    await landPost();
+
+    assert.deepEqual(harness.post, newer);
+  });
+
+  it("gives every like and unlike of one letter the same mutation key", () => {
+    const { handlers } = createCacheHarness();
+
+    assert.deepEqual(handlers("a", true).mutationKey, likeMutationKey("a"));
+    assert.deepEqual(handlers("a", false).mutationKey, likeMutationKey("a"));
+    assert.notDeepEqual(handlers("b", true).mutationKey, likeMutationKey("a"));
   });
 
   it("keeps the optimistic state when the server answers without the post", async () => {
