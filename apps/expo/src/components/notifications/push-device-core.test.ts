@@ -5,7 +5,14 @@ import { describe, it } from "node:test";
 import { createPushDevice } from "./push-device-core.ts";
 import type { RegisteredPushDevice } from "./push-token-store.ts";
 
-const device = { cleanupCapability: "capability-a", token: "token", userId: "account-a" };
+const deviceOf = (userId: string) => ({
+  cleanupCapability: `capability-of-${userId}`,
+  token: "token",
+  userId,
+});
+
+const device = deviceOf("account-a");
+const nextDevice = deviceOf("account-b");
 
 const offline = () => {
   throw new Error("Network request failed");
@@ -16,8 +23,8 @@ const arrive = async () => {
 };
 
 const createPhoneAndServer = () => {
-  let record: RegisteredPushDevice | null = null;
-  let rowOwner: string | null = null;
+  let records: RegisteredPushDevice[] = [];
+  const rows = new Map<string, string>();
   let signedInUserId: string | null = device.userId;
 
   return {
@@ -31,38 +38,41 @@ const createPhoneAndServer = () => {
       unregisterTravels?: () => Promise<void>;
     } = {}) =>
       createPushDevice({
-        deleteRecord: async () => {
-          record = null;
-          await arrive();
-        },
-        isSignedIn: (userId) => userId === signedInUserId,
-        readRecord: () => record,
-        register: async () => {
+        readRecords: () => records,
+        register: async ({ capability, token }) => {
           await requestTravels();
-          rowOwner = signedInUserId;
+
+          if (signedInUserId === null || capability !== `capability-of-${signedInUserId}`) {
+            throw new Error("Forbidden");
+          }
+
+          rows.set(token, signedInUserId);
           await answerTravels();
         },
-        unregister: async ({ capability }) => {
+        unregister: async ({ capability, token }) => {
           await unregisterTravels();
 
-          if (capability === `capability-${rowOwner?.slice(-1)}`) {
-            rowOwner = null;
+          if (capability === `capability-of-${rows.get(token)}`) {
+            rows.delete(token);
           }
         },
-        writeRecord: (next) => {
-          record = next;
+        writeRecords: (next) => {
+          records = next;
         },
       }),
+    signIn: (userId: string) => {
+      signedInUserId = userId;
+    },
     signOut: () => {
       signedInUserId = null;
     },
     get state() {
-      return { record, rowOwner };
+      return { records, rows: Object.fromEntries(rows) };
     },
   };
 };
 
-const released = { record: null, rowOwner: null };
+const released = { records: [], rows: {} };
 
 const holdable = () => {
   const events = new EventTarget();
@@ -120,9 +130,9 @@ describe("push device", () => {
     const app = phone.launch({ answerTravels: offline, unregisterTravels: offline });
 
     await assert.rejects(app.register("ios", device));
-    await assert.rejects(app.release());
+    assert.equal(await app.release(), false);
     phone.signOut();
-    assert.deepEqual(phone.state, { record: device, rowOwner: device.userId });
+    assert.deepEqual(phone.state, { records: [device], rows: { token: device.userId } });
 
     await phone.launch().release();
     assert.deepEqual(phone.state, released);
@@ -152,7 +162,70 @@ describe("push device", () => {
     phone.signOut();
 
     await assert.rejects(phone.launch().register("ios", device));
+    assert.deepEqual(phone.state.rows, {});
+
+    await phone.launch().release();
     assert.deepEqual(phone.state, released);
+  });
+
+  it("registers no account when the next one signs in while the request is queued", async () => {
+    const phone = createPhoneAndServer();
+    const request = holdable();
+    const app = phone.launch({ requestTravels: request.travels });
+
+    const registering = assert.rejects(app.register("ios", device));
+    phone.signIn(nextDevice.userId);
+    request.letThrough();
+    await registering;
+    assert.deepEqual(phone.state.rows, {});
+
+    await app.release();
+    assert.deepEqual(phone.state, released);
+  });
+
+  it("registers the next account while the previous one cannot be released", async () => {
+    const phone = createPhoneAndServer();
+    await phone.launch().register("ios", device);
+    phone.signIn(nextDevice.userId);
+
+    const app = phone.launch({ unregisterTravels: offline });
+    assert.equal(await app.release({ except: nextDevice.userId }), false);
+    await app.register("ios", nextDevice);
+
+    assert.deepEqual(phone.state, {
+      records: [nextDevice],
+      rows: { token: nextDevice.userId },
+    });
+  });
+
+  for (const [lost, travels] of [
+    ["request", { requestTravels: offline }],
+    ["answer", { answerTravels: offline }],
+  ] as const) {
+    it(`releases whichever account holds the row after a takeover whose ${lost} was lost`, async () => {
+      const phone = createPhoneAndServer();
+      await phone.launch().register("ios", device);
+      phone.signIn(nextDevice.userId);
+      await assert.rejects(phone.launch(travels).register("ios", nextDevice));
+
+      await phone.launch().release();
+      assert.deepEqual(phone.state, released);
+    });
+  }
+
+  it("keeps the account that stays when it releases the others", async () => {
+    const phone = createPhoneAndServer();
+    const old = { ...device, token: "old-token" };
+    await phone.launch().register("ios", old);
+    phone.signIn(nextDevice.userId);
+    await phone.launch().register("ios", nextDevice);
+    assert.deepEqual(phone.state.records, [old, nextDevice]);
+
+    await phone.launch().release({ except: nextDevice.userId });
+    assert.deepEqual(phone.state, {
+      records: [nextDevice],
+      rows: { token: nextDevice.userId },
+    });
   });
 
   it("drops a record whose capability the server refuses", async () => {
@@ -167,6 +240,6 @@ describe("push device", () => {
       })
       .release();
 
-    assert.equal(phone.state.record, null);
+    assert.deepEqual(phone.state.records, []);
   });
 });

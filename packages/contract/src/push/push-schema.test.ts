@@ -23,16 +23,13 @@ test("expoPushToken rejects anything that is not a bracketed Expo token", () => 
   }
 });
 
-test("registerPushTokenInput binds a token to a known platform", () => {
-  assert.equal(
-    registerPushTokenInput.safeParse({ platform: "ios", token: "ExponentPushToken[abc]" }).success,
-    true,
-  );
-  assert.equal(
-    registerPushTokenInput.safeParse({ platform: "web", token: "ExponentPushToken[abc]" }).success,
-    false,
-  );
-  assert.equal(registerPushTokenInput.safeParse({ platform: "ios", token: "junk" }).success, false);
+test("registerPushTokenInput needs a capability, a known platform and a real token", () => {
+  const valid = { capability: "signed", platform: "ios", token: "ExponentPushToken[abc]" };
+
+  assert.equal(registerPushTokenInput.safeParse(valid).success, true);
+  assert.equal(registerPushTokenInput.safeParse({ ...valid, capability: "" }).success, false);
+  assert.equal(registerPushTokenInput.safeParse({ ...valid, platform: "web" }).success, false);
+  assert.equal(registerPushTokenInput.safeParse({ ...valid, token: "junk" }).success, false);
 });
 
 test("unregisterPushTokenInput needs a capability and a real token", () => {

@@ -14,7 +14,7 @@ import { Text } from "#/components/ui/text.tsx";
 import { appConfig } from "#/lib/app-config.ts";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { resolveNotificationTarget } from "./notification-target";
-import { getRegisteredPushDevice } from "./push-token-store";
+import { getRegisteredPushDevices } from "./push-token-store";
 import { afterNotificationsChanged } from "#/lib/query-policies.ts";
 import { pushDevice } from "./push-device";
 import { createPushSession, getPushPrompt, pushSessionReducer } from "./push-session";
@@ -162,15 +162,14 @@ export const PushNotificationCoordinator = ({
       return;
     }
 
-    const previousDevice = getRegisteredPushDevice();
+    const isRegistered = getRegisteredPushDevices().some(
+      (device) =>
+        device.userId === userId &&
+        device.token === expoPushToken &&
+        device.cleanupCapability === pushCleanupCapability,
+    );
 
-    if (
-      expoPushToken !== null &&
-      previousDevice !== null &&
-      previousDevice.userId === userId &&
-      previousDevice.token === expoPushToken &&
-      previousDevice.cleanupCapability === pushCleanupCapability
-    ) {
+    if (isRegistered) {
       dispatch({ type: "alreadyRegistered", userId });
 
       return;
@@ -179,10 +178,7 @@ export const PushNotificationCoordinator = ({
     dispatch({ type: "registrationStarted", userId });
 
     try {
-      if (previousDevice !== null && previousDevice.userId !== userId) {
-        await pushDevice.release();
-      }
-
+      await pushDevice.release({ except: userId });
       const acquired = await acquireExpoPushToken();
 
       if (acquired === null) {
@@ -241,7 +237,7 @@ export const PushNotificationCoordinator = ({
   }, [register, userId]);
 
   const releasePushIdentity = useCallback(async () => {
-    if (userId === null || getRegisteredPushDevice() === null) {
+    if (userId === null || getRegisteredPushDevices().length === 0) {
       return;
     }
 

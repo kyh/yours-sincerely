@@ -16,7 +16,10 @@ export const expoPushToken = z
   .string()
   .regex(/^Expo(?<legacy>nent)?PushToken\[[A-Za-z0-9_-]+\]$/u, "Not an Expo push token");
 
+/** The capability names the account the device means to register: the row goes to
+    that account or to none, so the capability the device keeps can clear it. */
 export const registerPushTokenInput = z.object({
+  capability: z.string().min(1),
   platform: z.enum(PUSH_PLATFORMS),
   token: expoPushToken,
 });

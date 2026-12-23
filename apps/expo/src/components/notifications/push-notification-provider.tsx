@@ -6,13 +6,14 @@ import { noop, onlineManager } from "@tanstack/react-query";
 
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { pushDevice } from "./push-device";
-import { getRegisteredPushDevice } from "./push-token-store";
+import { getRegisteredPushDevices } from "./push-token-store";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { PushNotificationCoordinator } from "./push-notification-registration";
 
 const releaseDevice = async () => {
-  await pushDevice.release();
-  await Notifications.unregisterForNotificationsAsync();
+  if (await pushDevice.release()) {
+    await Notifications.unregisterForNotificationsAsync();
+  }
 };
 
 /** Runs push registration for the signed-in user. Signed out, it keeps
@@ -22,12 +23,12 @@ export const PushNotificationProvider = ({ children }: { children: ReactNode }) 
   const { user, pushCleanupCapability, isPending, isError } = useWorkspaceUser();
 
   useEffect(() => {
-    if (isPending || isError || user !== null || getRegisteredPushDevice() === null) {
+    if (isPending || isError || user !== null || getRegisteredPushDevices().length === 0) {
       return noop;
     }
 
     const retryCleanup = () => {
-      if (getRegisteredPushDevice() === null) {
+      if (getRegisteredPushDevices().length === 0) {
         return;
       }
 
