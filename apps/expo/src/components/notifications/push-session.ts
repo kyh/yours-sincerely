@@ -13,7 +13,6 @@ type RegistrationPhase = "idle" | "registering" | "retrying" | "failed";
     previous account must not write into the next one's state. */
 interface PushSession {
   userId: string | null;
-  /** The token the server last confirmed: a stored record alone may be unanswered. */
   expoPushToken: string | null;
   permission: Permission | null;
   registration: RegistrationPhase;
