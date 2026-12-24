@@ -13,7 +13,7 @@
     "og:video": "node scripts/og-video.ts",
     "start": "pnpm with-env next start",
     "test": "NODE_ENV=test node --test 'src/**/*.test.ts'",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsrs --noEmit",
     "with-env": "dotenv -e ../../.env.database -e ../../.env --"
   },
   "dependencies": {

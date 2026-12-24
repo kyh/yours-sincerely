@@ -11,7 +11,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "test": "dotenv -e ../../.env.database -- pnpm test:node",
     "test:node": "NODE_ENV=test POSTGRES_URL=${TEST_POSTGRES_URL:-} node --test --test-concurrency=1 --test-reporter=spec 'src/**/*.test.ts'",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
     "@orpc/server": "catalog:",
