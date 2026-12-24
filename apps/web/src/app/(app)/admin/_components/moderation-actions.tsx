@@ -208,8 +208,15 @@ export const RestorePostButton = ({ postId }: { postId: string }) => {
 };
 
 /** Clears the reports on a letter that is still showing. Refused if it was
-    held or hidden since the queue loaded, which refreshes the queue. */
-export const DismissReportsButton = ({ postId }: { postId: string }) => {
+    held or hidden, or reported again, since the queue loaded, which refreshes
+    the queue. */
+export const DismissReportsButton = ({
+  postId,
+  reportsSeenAt,
+}: {
+  postId: string;
+  reportsSeenAt: string;
+}) => {
   const queryClient = useQueryClient();
 
   const dismiss = useMutation(
@@ -232,7 +239,7 @@ export const DismissReportsButton = ({ postId }: { postId: string }) => {
       variant="secondary"
       loading={dismiss.isPending}
       onClick={() => {
-        dismiss.mutate({ postId });
+        dismiss.mutate({ postId, reportsSeenAt });
       }}
     >
       <CheckIcon aria-hidden="true" />

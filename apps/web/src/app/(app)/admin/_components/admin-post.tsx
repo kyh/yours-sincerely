@@ -56,12 +56,13 @@ export const BannedBadge = () => (
 /** One letter or comment with who wrote it and what can be done to it. */
 export const AdminPostCard = ({
   children,
-  hasOpenReports = false,
   post,
+  reportsSeenAt,
 }: {
   children?: React.ReactNode;
-  hasOpenReports?: boolean;
   post: AdminPost;
+  /** The newest open report shown with the letter; unset when none is open. */
+  reportsSeenAt?: string | undefined;
 }) => {
   const author = resolveDisplayName(post.createdBy);
 
@@ -109,7 +110,9 @@ export const AdminPostCard = ({
       {children}
       <footer className="flex flex-wrap justify-end gap-2">
         {post.status !== "PUBLISHED" && <RestorePostButton postId={post.id} />}
-        {post.status === "PUBLISHED" && hasOpenReports && <DismissReportsButton postId={post.id} />}
+        {post.status === "PUBLISHED" && reportsSeenAt !== undefined && (
+          <DismissReportsButton postId={post.id} reportsSeenAt={reportsSeenAt} />
+        )}
         {post.status !== "HIDDEN" && <HidePostButton postId={post.id} />}
         <DeletePostButton postId={post.id} />
         <BanToggle

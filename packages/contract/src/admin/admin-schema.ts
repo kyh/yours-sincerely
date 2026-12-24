@@ -39,6 +39,12 @@ export const adminPostInput = z.object({
   postId: z.string().min(1),
 });
 
+export const dismissReportsInput = adminPostInput.extend({
+  /** The newest `updatedAt` among the open reports the moderator read. A report
+      newer than this is refused with CONFLICT rather than dismissed unread. */
+  reportsSeenAt: z.string().min(1),
+});
+
 export const banUserInput = z.object({
   /** Also deletes every letter and comment they wrote. */
   deletePosts: z.boolean().default(false),

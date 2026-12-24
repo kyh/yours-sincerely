@@ -6,6 +6,7 @@ import type { ModerationSource, PostStatus } from "../post/post-schema.ts";
 import {
   adminPostInput,
   banUserInput,
+  dismissReportsInput,
   listPostsInput,
   listReviewInput,
   listUsersInput,
@@ -65,6 +66,8 @@ interface AdminReport {
   reason: FlagReason | null;
   reporterName: string | null;
   resolved: boolean;
+  /** Moves when the reporter reports again; `admin.dismissReports` checks it. */
+  updatedAt: string;
 }
 
 interface ReviewItem {
@@ -83,10 +86,10 @@ export const adminContract = {
   listPosts: protectedBase
     .input(listPostsInput)
     .output(type<{ hasMore: boolean; posts: AdminPost[] }>()),
-  /** Hides a letter after review: `HIDDEN`, its open reports closed as upheld. */
   dismissReports: protectedBase
-    .input(adminPostInput)
+    .input(dismissReportsInput)
     .output(type<{ post: { status: PostStatus } }>()),
+  /** Hides a letter after review: `HIDDEN`, its open reports closed as upheld. */
   hidePost: protectedBase.input(adminPostInput).output(type<{ post: { status: PostStatus } }>()),
   listReview: protectedBase
     .input(listReviewInput)

@@ -67,13 +67,34 @@ test(
         [["spam", "Reporter", false]],
       );
 
-      assert.deepEqual(
-        await fixture.adminCaller.admin.dismissReports({ postId: fixture.letterId }),
-        { post: { status: "PUBLISHED" } },
-      );
+      const seen = { postId: fixture.letterId, reportsSeenAt: entry.reports[0]?.updatedAt ?? "" };
+      const reporters = await registeredReporters(1);
+      const [late] = reporters.callers;
+      assert.ok(late);
 
-      const reviewed = await fixture.adminCaller.admin.listReview({ queue: "pending" });
-      assert.ok(reviewed.items.every((row) => row.post.id !== fixture.letterId));
+      try {
+        await late.flag.createFlag({ postId: fixture.letterId });
+
+        await assert.rejects(fixture.adminCaller.admin.dismissReports(seen), { code: "CONFLICT" });
+
+        const reloaded = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+
+        const latest = reloaded.items
+          .find((row) => row.post.id === fixture.letterId)
+          ?.reports.map((report) => report.updatedAt)
+          .toSorted()
+          .at(-1);
+
+        assert.deepEqual(
+          await fixture.adminCaller.admin.dismissReports({ ...seen, reportsSeenAt: latest ?? "" }),
+          { post: { status: "PUBLISHED" } },
+        );
+
+        const reviewed = await fixture.adminCaller.admin.listReview({ queue: "pending" });
+        assert.ok(reviewed.items.every((row) => row.post.id !== fixture.letterId));
+      } finally {
+        await reporters.cleanup();
+      }
     } finally {
       await fixture.cleanup();
     }
@@ -274,9 +295,13 @@ test(
       const pending = await fixture.adminCaller.admin.listReview({ queue: "pending" });
       assert.ok(pending.items.every((row) => row.post.id !== fixture.letterId));
 
-      await assert.rejects(fixture.adminCaller.admin.dismissReports({ postId: fixture.letterId }), {
-        code: "CONFLICT",
-      });
+      await assert.rejects(
+        fixture.adminCaller.admin.dismissReports({
+          postId: fixture.letterId,
+          reportsSeenAt: new Date().toISOString(),
+        }),
+        { code: "CONFLICT" },
+      );
 
       const hidden = await fixture.adminCaller.admin.listReview({ queue: "hidden" });
       const entry = hidden.items.find((row) => row.post.id === fixture.letterId);

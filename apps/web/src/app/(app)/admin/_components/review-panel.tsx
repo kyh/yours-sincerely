@@ -58,8 +58,12 @@ export const ReviewPanel = () => {
       {data?.items.map(({ post, reports }) => (
         <AdminPostCard
           key={post.id}
-          hasOpenReports={reports.some((report) => !report.resolved)}
           post={post}
+          reportsSeenAt={reports
+            .filter((report) => !report.resolved)
+            .map((report) => report.updatedAt)
+            .toSorted()
+            .at(-1)}
         >
           {reports.length > 0 && (
             <ul className="bg-muted/50 flex flex-col gap-2 rounded-md p-2 text-sm">

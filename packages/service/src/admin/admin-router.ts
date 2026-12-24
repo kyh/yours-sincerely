@@ -1,5 +1,5 @@
 import { ADMIN_PAGE_SIZE } from "@repo/contract/admin/admin-schema";
-import { and, desc, eq, exists, ilike, inArray, ne, or, sql } from "@repo/db";
+import { and, desc, eq, exists, gt, ilike, inArray, ne, or, sql } from "@repo/db";
 import { flag, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
@@ -104,7 +104,32 @@ export const adminRouter = {
   }),
 
   dismissReports: admin.dismissReports.handler(async ({ context, input }) => ({
-    post: { status: await applyModeration(context.db, input.postId, { kind: "adminDismissed" }) },
+    post: {
+      status: await applyModeration(
+        context.db,
+        input.postId,
+        { kind: "adminDismissed" },
+        async (tx) => {
+          const [unread] = await tx
+            .select({ postId: flag.postId })
+            .from(flag)
+            .where(
+              and(
+                eq(flag.postId, input.postId),
+                eq(flag.resolved, false),
+                gt(flag.updatedAt, input.reportsSeenAt),
+              ),
+            )
+            .limit(1);
+
+          if (unread) {
+            throw new ORPCError("CONFLICT", {
+              message: "A new report came in. Read it before dismissing.",
+            });
+          }
+        },
+      ),
+    },
   })),
 
   hidePost: admin.hidePost.handler(async ({ context, input }) => ({
@@ -159,6 +184,7 @@ export const adminRouter = {
               reporterId: flag.userId,
               reporterName: user.displayName,
               resolved: flag.resolved,
+              updatedAt: flag.updatedAt,
             })
             .from(flag)
             .innerJoin(user, eq(user.id, flag.userId))
