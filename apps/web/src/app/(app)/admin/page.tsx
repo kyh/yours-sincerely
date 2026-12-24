@@ -38,7 +38,9 @@ const Page = async ({ searchParams }: PageProps<"/admin">) => {
 
   if (view.tab === "review") {
     await fetchOrNotFound(
-      orpc.admin.listReview.queryOptions({ input: { page: 0, queue: "pending" } }),
+      orpc.admin.listReview.queryOptions({
+        input: { page: 0, postId: view.postId, queue: "pending" },
+      }),
     );
   } else if (view.tab === "users") {
     await fetchOrNotFound(
@@ -55,7 +57,7 @@ const Page = async ({ searchParams }: PageProps<"/admin">) => {
       <PageHeader title="Admin" />
       <PageContent className="flex flex-col gap-6">
         <AdminTabs active={view.tab} />
-        {view.tab === "review" && <ReviewPanel />}
+        {view.tab === "review" && <ReviewPanel key={view.postId ?? ""} postId={view.postId} />}
         {view.tab === "users" && <UsersPanel />}
         {view.tab === "posts" && <PostsPanel key={view.userId ?? ""} userId={view.userId} />}
       </PageContent>

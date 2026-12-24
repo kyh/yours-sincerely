@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonVariants } from "@repo/ui/components/button";
 import { noop, useQuery } from "@tanstack/react-query";
 import type { AnimationItem } from "lottie-web/build/player/lottie_light";
+import { ShieldIcon } from "lucide-react";
 
 import { useCurrentYear } from "#/lib/use-current-year.ts";
 import { useKeyboardOpen } from "#/lib/use-keyboard-open.ts";
@@ -79,6 +80,16 @@ export const Sidebar = () => {
   });
 
   const unreadCount = user === null ? 0 : (unread.data?.count ?? 0);
+  const isAdmin = user?.isAdmin === true;
+
+  const adminOverview = useQuery({
+    ...orpc.admin.overview.queryOptions(),
+    enabled: isAdmin,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: "always",
+  });
+
+  const reviewCount = adminOverview.data?.reviewCount ?? 0;
   const keyboardOpen = useKeyboardOpen();
 
   const iconClassName = "block size-6 dark:invert";
@@ -118,6 +129,20 @@ export const Sidebar = () => {
           <span ref={userIconRef} className={iconClassName} aria-hidden="true" />
           <span className="sr-only md:not-sr-only">Profile</span>
         </Link>
+        {isAdmin && (
+          <Link href="/admin" className={buttonVariants({ variant: "ghost" })}>
+            <span className="relative">
+              <ShieldIcon className="size-6" aria-hidden="true" />
+              {reviewCount > 0 && (
+                <span className="bg-destructive text-background absolute -top-1.5 -right-2 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-medium tabular-nums">
+                  {reviewCount}
+                </span>
+              )}
+            </span>
+            <span className="sr-only md:not-sr-only">Admin</span>
+            {reviewCount > 0 && <span className="sr-only">, {reviewCount} to review</span>}
+          </Link>
+        )}
       </nav>
       <footer className="border-t-border mt-auto hidden flex-col gap-2 border-t py-4 text-xs md:flex">
         <div>

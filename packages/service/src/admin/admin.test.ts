@@ -92,6 +92,12 @@ test(
 
         const reviewed = await fixture.adminCaller.admin.listReview({ queue: "pending" });
         assert.ok(reviewed.items.every((row) => row.post.id !== fixture.letterId));
+
+        const linked = await fixture.adminCaller.admin.listReview({ postId: fixture.letterId });
+        assert.deepEqual(
+          linked.items.map((row) => [row.post.id, row.reports.map((report) => report.resolved)]),
+          [[fixture.letterId, [true, true]]],
+        );
       } finally {
         await reporters.cleanup();
       }

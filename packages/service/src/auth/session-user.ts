@@ -5,9 +5,9 @@ import type { Db } from "@repo/db/drizzle-client";
  *
  * Columns are allowlisted, not "everything but `passwordHash`": a column added
  * to `User` later stays out of the context, and out of every response built
- * from it, until it is named here. `role` and `sessionEpoch` are for the server
- * only — renewal re-signs with the epoch — and `toViewer` keeps them off the
- * wire.
+ * from it, until it is named here. `sessionEpoch` is for the server only —
+ * renewal re-signs with the epoch — and `toViewer` keeps it, and the raw
+ * `role`, off the wire.
  */
 export const findSessionUser = async (db: Db, userId: string) => {
   const sessionUser = await db.query.user.findFirst({
@@ -28,13 +28,24 @@ export const findSessionUser = async (db: Db, userId: string) => {
 
 type SessionUser = NonNullable<Awaited<ReturnType<typeof findSessionUser>>>;
 
-type ViewerFields = Pick<SessionUser, "disabled" | "displayImage" | "displayName" | "email" | "id">;
+type ViewerFields = Pick<
+  SessionUser,
+  "disabled" | "displayImage" | "displayName" | "email" | "id" | "role"
+>;
 
 /** What a client is told about its own account. */
-export const toViewer = ({ disabled, displayImage, displayName, email, id }: ViewerFields) => ({
+export const toViewer = ({
   disabled,
   displayImage,
   displayName,
   email,
   id,
+  role,
+}: ViewerFields) => ({
+  disabled,
+  displayImage,
+  displayName,
+  email,
+  id,
+  isAdmin: role === "ADMIN",
 });

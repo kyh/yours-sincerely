@@ -166,8 +166,10 @@ test(
         "displayName",
         "email",
         "id",
+        "isAdmin",
       ]);
       assert.equal(viewer.id, anonymous.id);
+      assert.equal(viewer.isAdmin, false);
     } finally {
       await anonymous.cleanup();
     }
