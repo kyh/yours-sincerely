@@ -2,6 +2,7 @@ import { eq, or, sql } from "@repo/db";
 import { block, flag, like, post, token, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
+import { refuseIfDisabled } from "../auth/auth-utils.ts";
 import { isEmailTaken } from "../auth/email-identity.ts";
 import { clearSession } from "../auth/session.ts";
 import { os, requireUser } from "../orpc.ts";
@@ -61,6 +62,8 @@ export const userRouter = {
   }),
 
   updateUser: authed.updateUser.handler(async ({ context, input }) => {
+    refuseIfDisabled(context.user);
+
     const updates: Partial<typeof user.$inferInsert> = {};
 
     if (input.email !== undefined) {

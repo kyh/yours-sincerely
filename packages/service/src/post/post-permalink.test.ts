@@ -8,7 +8,6 @@ import { block, like, post, user } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
 
 import { callerFor, createCaller } from "../test-support/router-caller.test-utils.ts";
-import { FLAG_HIDE_THRESHOLD } from "./post-utils.ts";
 import { dbSuiteSkip } from "../test-support/db-suite.test-utils.ts";
 
 after(async () => {
@@ -145,16 +144,13 @@ test(
   },
 );
 
-test("a reply flagged into hiding leaves the permalink", { skip: dbSuiteSkip }, async () => {
+test("a held reply leaves the permalink", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
   try {
     const hiddenId = fixture.replyIds.at(-1);
     assert.ok(hiddenId !== undefined);
-    await db
-      .update(post)
-      .set({ flagCount: FLAG_HIDE_THRESHOLD + 1 })
-      .where(eq(post.id, hiddenId));
+    await db.update(post).set({ heldBy: "REPORTS", status: "HELD" }).where(eq(post.id, hiddenId));
 
     const { post: served } = await fixture.anonymous.post.getPost({ postId: fixture.letterId });
     assert.deepEqual(

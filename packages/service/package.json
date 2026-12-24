@@ -17,11 +17,13 @@
     "@orpc/server": "catalog:",
     "@repo/contract": "workspace:*",
     "@repo/db": "workspace:*",
+    "@vercel/oidc": "^5.0.2",
     "bcryptjs": "^3.0.3",
     "cookie-signature": "^1.2.2",
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "^8.0.0",
     "next": "catalog:",
+    "openai": "^7.74.1",
     "resend": "^6.48.0",
     "zod": "catalog:"
   },

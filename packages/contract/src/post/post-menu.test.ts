@@ -7,10 +7,10 @@ test("a viewer without a session can only report", () => {
   assert.deepEqual(postMenuActions({ userId: "author" }, undefined), ["report"]);
 });
 
-test("the author can report or delete their own letter", () => {
-  assert.deepEqual(postMenuActions({ userId: "author" }, "author"), ["report", "delete"]);
+test("the author can only delete their own letter", () => {
+  assert.deepEqual(postMenuActions({ userId: "author" }, "author"), ["delete"]);
 });
 
-test("anyone else signed in can report, flag or block", () => {
-  assert.deepEqual(postMenuActions({ userId: "author" }, "reader"), ["report", "flag", "block"]);
+test("anyone else signed in can report or block", () => {
+  assert.deepEqual(postMenuActions({ userId: "author" }, "reader"), ["report", "block"]);
 });

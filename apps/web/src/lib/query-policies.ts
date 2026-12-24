@@ -113,3 +113,28 @@ export const afterNotificationsChanged = async (queryClient: QueryClient) =>
     }),
     queryClient.invalidateQueries({ queryKey: orpc.notification.unreadCount.key() }),
   ]);
+
+const refreshModeration = async (queryClient: QueryClient) => {
+  await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+};
+
+/** Web only: the admin dashboard has no native screen. Restoring or hiding a
+    letter moves it between queues and in or out of the feed. */
+export const afterModerationChanged = async (queryClient: QueryClient) =>
+  await Promise.all([refreshModeration(queryClient), refreshPostContent(queryClient)]);
+
+/** A ban can delete the writer's letters, so the feed and profiles refresh too. */
+export const afterBanChanged = async (queryClient: QueryClient) =>
+  await Promise.all([
+    refreshModeration(queryClient),
+    refreshPostContent(queryClient),
+    refreshProfileData(queryClient),
+  ]);
+
+/** An admin removed someone's letter: it leaves the queue, the lists and the feed. */
+export const afterPostRemoved = async (queryClient: QueryClient) =>
+  await Promise.all([
+    refreshModeration(queryClient),
+    refreshPostContent(queryClient),
+    refreshProfileData(queryClient),
+  ]);

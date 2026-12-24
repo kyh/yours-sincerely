@@ -69,7 +69,23 @@ describe("procedure authorization", () => {
   });
 });
 
+const adminPaths = [
+  "admin/banUser",
+  "admin/deletePost",
+  "admin/dismissReports",
+  "admin/hidePost",
+  "admin/listPosts",
+  "admin/listReview",
+  "admin/listUsers",
+  "admin/overview",
+  "admin/restorePost",
+  "admin/unbanUser",
+];
+
+const adminPathsWithInput = adminPaths.filter((path) => path !== "admin/overview");
+
 const protectedPaths = [
+  ...adminPaths,
   "auth/signOut",
   "auth/signOutEverywhere",
   "block/deleteBlock",
@@ -97,7 +113,9 @@ const protectedPathsWithInput = [
 const callWithMalformedInput = async (path: string, user: ORPCContext["user"]) => {
   const { response } = await new RPCHandler(appRouter).handle(
     new Request(`http://localhost/api/orpc/${path}`, {
-      body: JSON.stringify({ json: { cursor: 1, ids: 1, postId: 1, token: 1 } }),
+      body: JSON.stringify({
+        json: { cursor: 1, ids: 1, page: -1, postId: 1, token: 1, userId: 1 },
+      }),
       headers: { "content-type": "application/json" },
       method: "POST",
     }),
@@ -126,6 +144,34 @@ describe("the app router", () => {
       protectedPathsWithInput.map(async (path) => ({
         path,
         status: await callWithMalformedInput(path, viewer),
+      })),
+    );
+
+    for (const { path, status } of statuses) {
+      assert.equal(status, 400, path);
+    }
+  });
+});
+
+describe("the admin router", () => {
+  test("a signed-in caller who is not an admin is refused before their input is judged", async () => {
+    const statuses = await Promise.all(
+      adminPaths.map(async (path) => ({
+        path,
+        status: await callWithMalformedInput(path, viewer),
+      })),
+    );
+
+    for (const { path, status } of statuses) {
+      assert.equal(status, 403, path);
+    }
+  });
+
+  test("an admin's malformed input is still judged", async () => {
+    const statuses = await Promise.all(
+      adminPathsWithInput.map(async (path) => ({
+        path,
+        status: await callWithMalformedInput(path, { ...viewer, role: "ADMIN" }),
       })),
     );
 

@@ -2,7 +2,7 @@ import { ORPCError } from "@orpc/server";
 
 import { isLetterIndexable, letterExcerpt } from "#/lib/seo.ts";
 import { renderShareCard } from "#/app/api/og/share-card.tsx";
-import { caller } from "#/orpc/server.tsx";
+import { publicCaller } from "#/orpc/server.tsx";
 
 const FADED_TEXT = "The disappearing ink on this letter has faded.";
 const MAX_CHARACTERS = 300;
@@ -13,7 +13,7 @@ const cardText = (content: string) =>
 
 const loadLetterText = async (postId: string) => {
   try {
-    const { post } = await caller.post.getPost({ postId });
+    const { post } = await publicCaller.post.getPost({ postId });
 
     return isLetterIndexable(post) ? { content: post.content, signature: post.createdBy } : null;
   } catch (error) {

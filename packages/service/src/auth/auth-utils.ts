@@ -6,7 +6,19 @@ import type { ORPCContext } from "../orpc.ts";
 import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
 import { setSession } from "./session.ts";
 
+/** Refuses a banned account (`User.disabled`, set by `admin.banUser`). Every
+    write that names its author, sign-in and sign-up call it. A ban keeps the
+    session on purpose: signed out, the same person would just mint a fresh
+    anonymous identity on their next letter. */
+export const refuseIfDisabled = (account: { disabled: boolean | null } | null | undefined) => {
+  if (account?.disabled === true) {
+    throw new ORPCError("FORBIDDEN", { message: "Your account has been disabled" });
+  }
+};
+
 export const createUserIfNotExists = async (context: ORPCContext, displayName?: string) => {
+  refuseIfDisabled(context.user);
+
   let userId = context.user?.id;
 
   if (userId === undefined || userId === "") {

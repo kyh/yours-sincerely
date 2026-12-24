@@ -11,6 +11,7 @@ import { ORPCError } from "@orpc/server";
 import { afterResponse } from "../after-response.ts";
 import { createUserIfNotExists } from "../auth/auth-utils.ts";
 import { os, requireUser } from "../orpc.ts";
+import { moderatePost } from "../moderation/moderation.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { sendPushToUser } from "../push/expo-push.ts";
 import { convertDbPostToFeedPost } from "./post-schema.ts";
@@ -36,6 +37,7 @@ const authed = os.post.use(requireUser);
 export const postRouter = {
   createPost: os.post.createPost.handler(async ({ context, input }) => {
     const userId = await createUserIfNotExists(context, input.createdBy);
+    const moderation = await moderatePost(input.content);
 
     const { created, reply } = await context.db.transaction(async (tx) => {
       const [inserted] = await rethrowPgError(
@@ -43,6 +45,7 @@ export const postRouter = {
           .insert(post)
           .values({
             content: input.content,
+            ...moderation,
             createdBy: resolveDisplayName(input.createdBy),
             parentId: input.parentId,
             userId,
@@ -51,6 +54,7 @@ export const postRouter = {
             createdBy: post.createdBy,
             id: post.id,
             parentId: post.parentId,
+            status: post.status,
             userId: post.userId,
           }),
         FOREIGN_KEY_VIOLATION,
@@ -68,7 +72,12 @@ export const postRouter = {
             })
           : undefined;
 
-      if (!inserted || !parent || parent.userId === inserted.userId) {
+      if (
+        !inserted ||
+        !parent ||
+        parent.userId === inserted.userId ||
+        inserted.status !== "PUBLISHED"
+      ) {
         return { created: inserted, reply: null };
       }
 
@@ -120,7 +129,12 @@ export const postRouter = {
     }
 
     return {
-      post: created,
+      post: created && {
+        createdBy: created.createdBy,
+        id: created.id,
+        parentId: created.parentId,
+        userId: created.userId,
+      },
     };
   }),
 
