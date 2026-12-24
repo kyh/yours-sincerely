@@ -88,7 +88,7 @@ const applyEvent: (session: PushSession, event: AccountEvent) => PushSession = (
     return { ...session, expoPushToken: event.token, permission: "granted", registration: "idle" };
   }
 
-  return { ...session, registration: "failed" };
+  return { ...session, expoPushToken: null, registration: "failed" };
 };
 
 export const pushSessionReducer: (session: PushSession, event: PushSessionEvent) => PushSession = (

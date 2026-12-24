@@ -90,6 +90,11 @@ export const settlePostDetail = <T extends PostDetail>(data: T | undefined, sett
 
 type QueryKey = readonly unknown[];
 
+/** Names every like and unlike of one letter. A letter can be on screen twice,
+    each copy with its own button, so a button is disabled while any mutation
+    with this key is pending: two in flight can answer out of order. */
+export const likeMutationKey = (postId: string) => ["like", postId] as const;
+
 type CacheEntries = [QueryKey, unknown][];
 
 interface LikeSnapshot {
@@ -102,6 +107,12 @@ interface LikeSnapshot {
 export interface LikeQueryClient {
   cancelQueries: (filters: { queryKey: QueryKey }) => Promise<void>;
   getQueriesData: (filters: { queryKey: QueryKey }) => CacheEntries;
+  getQueryCache: () => {
+    findAll: (filters: { fetchStatus: "fetching"; queryKey: QueryKey }) => {
+      promise: Promise<unknown> | undefined;
+      queryKey: QueryKey;
+    }[];
+  };
   setQueryData: (queryKey: QueryKey, data: FeedPages | PostDetail | undefined) => void;
 }
 
@@ -140,7 +151,10 @@ const likeableBefore = (snapshot: LikeSnapshot, postId: string) =>
 
 /** Optimistically toggles a like across every cached feed page and post
     detail (so remounted rows and the detail screen agree), puts this post back
-    on error, and writes the server's own numbers on success. Nothing here
+    on error, and writes the server's own numbers on success. A read still in
+    flight at that point may have been answered before the like, so once it lands
+    this post is corrected in it, unless it agrees: its count is then the newer
+    one. A read that rejects was cancelled or failed and wrote nothing. Nothing here
     refetches: an active infinite query refetches every loaded page in series,
     one round trip each, which is the cost this exists to avoid. Spread the
     result into `mutationOptions`. */
@@ -153,12 +167,15 @@ export const createLikeMutationHandlers = ({
   onSettled,
   onFailed,
 }: LikeMutationOptions) => {
+  const everywhere = { feedKey, postKey };
+
   const rewrite = (
+    keys: typeof everywhere,
     patchFeed: (data: FeedPages) => FeedPages | undefined,
     patchPost: (data: PostDetail) => PostDetail | undefined,
   ) => {
-    const feeds = queryClient.getQueriesData({ queryKey: feedKey });
-    const posts = queryClient.getQueriesData({ queryKey: postKey });
+    const feeds = queryClient.getQueriesData({ queryKey: keys.feedKey });
+    const posts = queryClient.getQueriesData({ queryKey: keys.postKey });
 
     for (const [queryKey, data] of feeds) {
       if (isFeedPages(data)) {
@@ -177,11 +194,34 @@ export const createLikeMutationHandlers = ({
 
   const settle = (settled: Likeable) =>
     rewrite(
+      everywhere,
       (data) => settleFeedPages(data, settled),
       (data) => settlePostDetail(data, settled),
     );
 
+  const correctOlderReads = async (settled: Likeable) => {
+    const correct: LikeUpdate = (item) =>
+      item.isLiked === settled.isLiked ? item : settleLike(item, settled);
+
+    const reads = [feedKey, postKey].flatMap((queryKey) =>
+      queryClient.getQueryCache().findAll({ fetchStatus: "fetching", queryKey }),
+    );
+
+    await Promise.allSettled(
+      reads.map(async ({ promise, queryKey }) => {
+        await promise;
+
+        rewrite(
+          { feedKey: queryKey, postKey: queryKey },
+          (data) => updateFeedPages(data, postId, correct),
+          (data) => updatePostDetail(data, postId, correct),
+        );
+      }),
+    );
+  };
+
   return {
+    mutationKey: likeMutationKey(postId),
     onError: (error: Error, _variables: { postId: string }, snapshot: LikeSnapshot | undefined) => {
       const previous = snapshot === undefined ? undefined : likeableBefore(snapshot, postId);
 
@@ -198,6 +238,7 @@ export const createLikeMutationHandlers = ({
       ]);
 
       return rewrite(
+        everywhere,
         (data) => patchFeedPages(data, postId, liked),
         (data) => patchPostDetail(data, postId, liked),
       );
@@ -206,6 +247,7 @@ export const createLikeMutationHandlers = ({
     onSuccess: (result: { post?: Likeable }) => {
       if (result.post !== undefined) {
         settle(result.post);
+        void correctOlderReads(result.post);
       }
     },
   };

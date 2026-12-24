@@ -53,6 +53,16 @@ describe("push session", () => {
     assert.deepEqual(getPushPrompt(retrying), { action: "retry", busy: true });
   });
 
+  it("asks the server again after a failed attempt, even for a token it once confirmed", () => {
+    const session = run(
+      { token: "token", type: "registered", userId },
+      { type: "registrationStarted", userId },
+      { type: "registrationFailed", userId },
+    );
+
+    assert.equal(session.expoPushToken, null);
+  });
+
   it("fails a granted device that yields no token, but not an undecided one", () => {
     assert.equal(
       run({ permission: "granted", type: "tokenUnavailable", userId }).registration,

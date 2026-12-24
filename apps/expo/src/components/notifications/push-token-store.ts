@@ -1,39 +1,24 @@
 import * as SecureStore from "expo-secure-store";
+import { z } from "zod";
 
-const PUSH_TOKEN_KEY = "registered-push-token";
-const PUSH_TOKEN_USER_KEY = "registered-push-token-user";
-const PUSH_CLEANUP_CAPABILITY_KEY = "registered-push-cleanup-capability";
+const PUSH_DEVICES_KEY = "registered-push-devices";
 
-export interface RegisteredPushDevice {
-  cleanupCapability: string;
-  token: string;
-  userId: string;
-}
+const registeredPushDevice = z.object({
+  cleanupCapability: z.string(),
+  token: z.string(),
+  userId: z.string(),
+});
 
-export const getRegisteredPushDevice = () => {
-  const token = SecureStore.getItem(PUSH_TOKEN_KEY);
-  const userId = SecureStore.getItem(PUSH_TOKEN_USER_KEY);
-  const cleanupCapability = SecureStore.getItem(PUSH_CLEANUP_CAPABILITY_KEY);
+const registeredPushDevices = z.array(registeredPushDevice).catch([]);
 
-  return token === null || userId === null || cleanupCapability === null
-    ? null
-    : { cleanupCapability, token, userId };
+export type RegisteredPushDevice = z.infer<typeof registeredPushDevice>;
+
+export const getRegisteredPushDevices = () => {
+  const stored = SecureStore.getItem(PUSH_DEVICES_KEY);
+
+  return stored === null ? [] : registeredPushDevices.parse(JSON.parse(stored));
 };
 
-export const setRegisteredPushDevice = ({
-  cleanupCapability,
-  token,
-  userId,
-}: RegisteredPushDevice) => {
-  SecureStore.setItem(PUSH_TOKEN_USER_KEY, userId);
-  SecureStore.setItem(PUSH_CLEANUP_CAPABILITY_KEY, cleanupCapability);
-  SecureStore.setItem(PUSH_TOKEN_KEY, token);
-};
-
-export const deleteRegisteredPushDevice = async () => {
-  await Promise.all([
-    SecureStore.deleteItemAsync(PUSH_TOKEN_KEY),
-    SecureStore.deleteItemAsync(PUSH_TOKEN_USER_KEY),
-    SecureStore.deleteItemAsync(PUSH_CLEANUP_CAPABILITY_KEY),
-  ]);
+export const setRegisteredPushDevices = (devices: RegisteredPushDevice[]) => {
+  SecureStore.setItem(PUSH_DEVICES_KEY, JSON.stringify(devices));
 };
