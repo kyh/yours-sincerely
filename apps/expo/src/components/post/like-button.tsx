@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { LIKE_BURST_COLOR_PAIRS } from "@repo/contract/like/like-burst";
-import { createLikeMutationHandlers } from "@repo/contract/like/like-cache";
-import { useMutation } from "@tanstack/react-query";
+import { createLikeMutationHandlers, likeMutationKey } from "@repo/contract/like/like-cache";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import Animated, {
   createAnimatedComponent,
@@ -265,7 +265,7 @@ export const LikeButton = ({ post }: Props) => {
     orpc.like.deleteLike.mutationOptions(likeMutationHandlers(post.id, false)),
   );
 
-  const mutationPending = createMutate.isPending || deleteMutate.isPending;
+  const mutationPending = useIsMutating({ mutationKey: likeMutationKey(post.id) }) > 0;
 
   const toggleLike = () => {
     if (mutationPending) {

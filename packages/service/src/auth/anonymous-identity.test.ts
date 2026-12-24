@@ -111,6 +111,45 @@ test(
 );
 
 test(
+  "two sign-ups racing from one anonymous session leave the first account intact",
+  { skip: dbSuiteSkip },
+  async () => {
+    const anonymous = await mintAnonymousUser();
+
+    try {
+      const first = { email: `first-${anonymous.id}@example.com`, password: "first-password-123" };
+
+      const second = {
+        email: `second-${anonymous.id}@example.com`,
+        password: "second-password-123",
+      };
+
+      const firstTab = await callerFor(anonymous.id);
+      const secondTab = await callerFor(anonymous.id);
+
+      assert.equal(
+        await runWithoutCookieScope(async () => await firstTab.auth.signUp(first)),
+        "reached-cookie-write",
+      );
+
+      await assert.rejects(secondTab.auth.signUp(second), {
+        code: "CONFLICT",
+        message: "Current user is already registered",
+      });
+
+      assert.equal(
+        await runWithoutCookieScope(
+          async () => await createCaller(null).auth.signInWithPassword(first),
+        ),
+        "reached-cookie-write",
+      );
+    } finally {
+      await anonymous.cleanup();
+    }
+  },
+);
+
+test(
   "auth.workspace hands the client its viewer fields and nothing else",
   { skip: dbSuiteSkip },
   async () => {
