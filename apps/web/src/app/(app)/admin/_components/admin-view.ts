@@ -1,4 +1,7 @@
-export type AdminView = { tab: "review" } | { tab: "users" } | { tab: "posts"; userId?: string };
+export type AdminView =
+  | { tab: "review"; postId?: string }
+  | { tab: "users" }
+  | { tab: "posts"; userId?: string };
 
 export type AdminTab = AdminView["tab"];
 
@@ -12,7 +15,7 @@ const single = (value: string | string[] | undefined) =>
   Array.isArray(value) || value === "" ? undefined : value;
 
 /** Which panel `/admin` shows, from its search params. Anything unknown is the
-    review queue. */
+    review queue; `post` narrows it to one letter, as a report email links. */
 export const parseAdminView = (params: Record<string, string | string[] | undefined>) => {
   const tab = single(params.tab);
 
@@ -26,12 +29,16 @@ export const parseAdminView = (params: Record<string, string | string[] | undefi
     return (userId === undefined ? { tab } : { tab, userId }) satisfies AdminView;
   }
 
-  return { tab: "review" } satisfies AdminView;
+  const postId = single(params.post);
+
+  return (postId === undefined ? { tab: "review" } : { postId, tab: "review" }) satisfies AdminView;
 };
 
 export const adminHref = (view: AdminView) => {
   if (view.tab === "review") {
-    return "/admin" as const;
+    return view.postId === undefined
+      ? ("/admin" as const)
+      : (`/admin?${new URLSearchParams({ post: view.postId }).toString()}` as const);
   }
 
   const query = new URLSearchParams({ tab: view.tab });

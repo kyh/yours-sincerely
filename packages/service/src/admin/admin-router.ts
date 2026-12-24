@@ -67,6 +67,17 @@ const findTarget = async (context: ORPCContext, userId: string) => {
   return target;
 };
 
+const reviewFilter = (
+  database: ORPCContext["db"],
+  input: { postId?: string | undefined; queue: string },
+) => {
+  if (input.postId !== undefined) {
+    return eq(post.id, input.postId);
+  }
+
+  return input.queue === "pending" ? pendingReview(database) : eq(post.status, "HIDDEN");
+};
+
 export const adminRouter = {
   banUser: admin.banUser.handler(async ({ context, input }) => {
     const target = await findTarget(context, input.userId);
@@ -162,7 +173,7 @@ export const adminRouter = {
     const latestReport = sql`(SELECT max(${flag.createdAt}) FROM ${flag} WHERE ${flag.postId} = ${post.id})`;
 
     const rows = await selectAdminPosts(context)
-      .where(input.queue === "pending" ? pendingReview(context.db) : eq(post.status, "HIDDEN"))
+      .where(reviewFilter(context.db, input))
       .orderBy(desc(sql`greatest(${post.updatedAt}, ${latestReport})`), desc(post.id))
       .limit(limit)
       .offset(offset);

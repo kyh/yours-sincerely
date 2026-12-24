@@ -46,7 +46,8 @@ const reporterSummary = (reporter: Reporter) => {
 
 /**
  * The moderation email for one report: what was said about which letter, by
- * whom, with links to act on it. Everything a reader typed is escaped, and the
+ * whom, with a link to review it on `/admin` (narrowed to that letter) and the
+ * letter's own link while it is showing. Everything a reader typed is escaped, and the
  * reporter's contact address becomes Reply-To so answering reaches them.
  */
 export const buildReportEmail = (opts: {
@@ -68,11 +69,15 @@ export const buildReportEmail = (opts: {
 
   const hidden = post.status !== "PUBLISHED";
 
-  const reviewUrl = new URL("/admin", origin).toString();
+  const reviewUrl = new URL(
+    `/admin?${new URLSearchParams({ post: post.id }).toString()}`,
+    origin,
+  ).toString();
 
-  const hiddenNote = `This letter is out of view for everyone but its writer, so its link won’t open. Its full text is below; review it at ${reviewUrl}.`;
+  const hiddenNote = `This letter is out of view for everyone but its writer, so its link won’t open. Its full text is below.`;
 
   const rows: [string, string][] = [
+    ["Review", reviewUrl],
     ["Reason", reasonLabel],
     ["Details", report.details ?? "(none)"],
     ["Reporter contact", report.contactEmail ?? "(not given)"],
@@ -102,6 +107,7 @@ export const buildReportEmail = (opts: {
         `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
     ),
     "</table>",
+    `<p><a href="${escapeHtml(reviewUrl)}"><strong>Review it on the admin page</strong></a></p>`,
     hidden
       ? `<p><strong>${escapeHtml(hiddenNote)}</strong></p>`
       : `<p><a href="${escapeHtml(postUrl)}">Open the letter</a></p>`,

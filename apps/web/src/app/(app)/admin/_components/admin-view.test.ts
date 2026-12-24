@@ -15,9 +15,16 @@ test("the posts tab keeps its writer filter only when one is named", () => {
   assert.deepEqual(parseAdminView({ tab: "users", userId: "u1" }), { tab: "users" });
 });
 
+test("a report email's link narrows the review queue to its letter", () => {
+  assert.deepEqual(parseAdminView({ post: "p1" }), { postId: "p1", tab: "review" });
+  assert.deepEqual(parseAdminView({ post: "" }), { tab: "review" });
+  assert.deepEqual(parseAdminView({ post: "p1", tab: "users" }), { tab: "users" });
+});
+
 test("a view round-trips through its href", () => {
   const views = [
     { tab: "review" },
+    { postId: "a b&c", tab: "review" },
     { tab: "users" },
     { tab: "posts" },
     { tab: "posts", userId: "a b&c" },

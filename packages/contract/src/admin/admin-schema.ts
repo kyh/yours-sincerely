@@ -20,6 +20,8 @@ export type ReviewQueue = (typeof REVIEW_QUEUES)[number];
 
 export const listReviewInput = z.object({
   page,
+  /** Only this letter, whatever its status: what a report email links to. */
+  postId: z.string().min(1).optional(),
   queue: z.enum(REVIEW_QUEUES).default("pending"),
 });
 

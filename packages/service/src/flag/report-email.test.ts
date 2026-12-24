@@ -101,7 +101,7 @@ describe("report email", () => {
 
     assert.ok(email.html.includes("out of view for everyone but its writer"));
     assert.ok(!email.html.includes("Open the letter"));
-    assert.ok(email.text.includes("review it at https://yourssincerely.org/admin"));
+    assert.ok(email.text.includes("Review: https://yourssincerely.org/admin?post=post-1"));
     assert.ok(email.html.includes("Dear &lt;b&gt;Sam&lt;/b&gt;"));
   });
 
@@ -115,6 +115,7 @@ describe("report email", () => {
     });
 
     assert.ok(email.html.includes("Open the letter"));
+    assert.ok(email.html.includes('href="https://yourssincerely.org/admin?post=post-1"'));
     assert.ok(!email.text.includes("out of view"));
   });
 });
