@@ -15,7 +15,7 @@
     "ios": "pnpm with-env expo run:ios",
     "eas-build-post-install": "node ../../scripts/validate-mobile-release-env.ts --target eas --if-production",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --test 'src/**/*.test.ts'",
-    "typecheck": "expo customize tsconfig.json && tsc --noEmit",
+    "typecheck": "expo customize tsconfig.json && tsrs --noEmit",
     "with-env": "dotenv -e ../../.env --"
   },
   "dependencies": {

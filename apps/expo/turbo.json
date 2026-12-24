@@ -10,6 +10,9 @@
       "interactive": true,
       "passThroughEnv": ["$TURBO_EXTENDS$", "GOOGLE_SERVICES_JSON"]
     },
+    "typecheck": {
+      "outputs": [".cache/tsbuildinfo.json", ".expo/types/**", "expo-env.d.ts"]
+    },
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
