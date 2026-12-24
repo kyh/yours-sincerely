@@ -31,7 +31,6 @@ There is no `generate`/`migrate` script. `generate` emitted `DROP TABLE "auth"."
 - `drizzle.config.ts` and `src/apply-sql.ts` both resolve their URL through `resolveSchemaConnectionUrl` (`src/connection-url.ts`): `POSTGRES_URL_NON_POOLING` (Supabase's direct connection, which it prescribes for migrations) when set, else `POSTGRES_URL` with the transaction-pooler port 6543 rewritten to session mode 5432. DDL never goes through the transaction pooler, and the two halves of a push must reach the same database. `push:test` drops `POSTGRES_URL_NON_POOLING` so it can never push the test schema to the app's database. The direct host is IPv6 unless the project has the IPv4 add-on; from an IPv4-only network leave it unset and the session-pooler fallback applies.
 - User stats are the `getUserStats(text)` function in `sql/040-user-stats.sql`, not a view: the old `UserStats` view computed every user's streaks per call. Deleting a view from `drizzle-schema.ts` makes push drop it; changing one does nothing (below).
 - `drizzle-client.ts`'s pool (`max: 10`, `idle_timeout: 5`, `prepare: false`) matches what production runs on Vercel Fluid against Supabase's pooler; change it only with load numbers (GitHub issue #120).
-- `sql/070-legacy-password-rescue.sql` and `075-retire-legacy-auth.sql` read Supabase's `auth.users` and no-op where it is absent (a bare Postgres, the `test` database). The rescue suite creates the three columns it needs.
 
 ## Push's blind spots
 

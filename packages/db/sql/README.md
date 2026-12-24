@@ -64,24 +64,16 @@ this file. Before trusting an index definition there, diff
 
 ## Filename order is dependency order
 
-| File                             | Contains                                                        |
-| -------------------------------- | --------------------------------------------------------------- |
-| `000-grants.sql`                 | Schema-level grants                                             |
-| `010-flagger.sql`                | `isEstablishedFlagger` — the definition of "a flag that counts" |
-| `020-counters.sql`               | The three `syncPost*Count` trigger functions                    |
-| `040-user-stats.sql`             | `getUserStats(text)`                                            |
-| `070-legacy-password-rescue.sql` | Un-strands the accounts orphaned by the 2026-03-10 auth cutover |
-| `075-retire-legacy-auth.sql`     | Drops the dead Supabase Auth wiring — after `070` has used it   |
-| `080-reconcile.sql`              | Backfill of unjudged flags + absolute recompute of the counters |
-| `082-moderation-sync.sql`        | Holds every letter past the flag threshold (`status = 'HELD'`)  |
-| `085-triggers.sql`               | Every trigger — blocks writers until COMMIT, so it runs late    |
-| `090-views.sql`                  | The `Feed` view — **must stay last**                            |
-
-`070-` then `075-` is deliberate: rescue the credentials, then retire the machinery
-that made them. Both are transitional and can be deleted once production is
-confirmed clean — `075-` has to exist rather than just deleting the file that
-created the wiring, because push does not manage functions, so removing it would
-have left `handleNewUser` live in production with its source erased from the repo.
+| File                      | Contains                                                        |
+| ------------------------- | --------------------------------------------------------------- |
+| `000-grants.sql`          | Schema-level grants                                             |
+| `010-flagger.sql`         | `isEstablishedFlagger` — the definition of "a flag that counts" |
+| `020-counters.sql`        | The three `syncPost*Count` trigger functions                    |
+| `040-user-stats.sql`      | `getUserStats(text)`                                            |
+| `080-reconcile.sql`       | Backfill of unjudged flags + absolute recompute of the counters |
+| `082-moderation-sync.sql` | Holds every letter past the flag threshold (`status = 'HELD'`)  |
+| `085-triggers.sql`        | Every trigger — blocks writers until COMMIT, so it runs late    |
+| `090-views.sql`           | The `Feed` view — **must stay last**                            |
 
 `080-` and `082-` are the only files that touch data. `080-` makes counter drift
 self-healing: repairing drift is `pnpm db:push`, not a script anyone has to
