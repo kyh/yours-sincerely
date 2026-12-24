@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { LIKE_BURST_COLOR_PAIRS } from "@repo/contract/like/like-burst";
-import { createLikeMutationHandlers } from "@repo/contract/like/like-cache";
+import { createLikeMutationHandlers, likeMutationKey } from "@repo/contract/like/like-cache";
 import { toast } from "@repo/ui/components/sonner";
 import NumberFlow from "@number-flow/react";
 import type { QueryClient } from "@tanstack/react-query";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { m } from "motion/react";
 
 import type { FeedPost } from "@repo/contract";
@@ -195,7 +195,7 @@ export const LikeButton = ({ post }: Props) => {
     orpc.like.deleteLike.mutationOptions(likeMutationHandlers(queryClient, post.id, false)),
   );
 
-  const mutationPending = createMutate.isPending || deleteMutate.isPending;
+  const mutationPending = useIsMutating({ mutationKey: likeMutationKey(post.id) }) > 0;
   const { isLiked, likeCount } = post;
 
   const toggleLike = () => {

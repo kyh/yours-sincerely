@@ -6,6 +6,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env", "$TURBO_ROOT$/.env.database"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "next-env.d.ts"]
     },
+    "typecheck": {
+      "outputs": [".cache/tsbuildinfo.json", ".next/types/**", "next-env.d.ts"]
+    },
     "dev": {
       "passThroughEnv": [
         "$TURBO_EXTENDS$",

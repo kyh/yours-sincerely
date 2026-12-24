@@ -81,7 +81,7 @@ Evidence — drive the **real** web UI in Chromium and keep what it showed. Not 
 
 ```sh
 pnpm e2e --list         # the feature map: each flow, its route and the files behind it
-pnpm e2e write-letter   # or several names, or --all; same server rules as pnpm smoke
+pnpm e2e write-letter   # or several names, or --all; local app and local POSTGRES_URL only
 ```
 
 Each flow starts as a guest or a freshly signed-up member, writes what it needs through the API, runs, writes `.evidence/<flow>/` (`before.png`, `after.png`, `a11y.txt`, `result.json` with the words it saw and any console errors) and deletes the users it made. Touched a feature? Run its flow, look at `after.png` and cite the evidence in the PR; no flow covers it? Add one to `scripts/e2e/flows.ts`. It needs a Chromium: run `pnpm exec playwright install chromium` once, or set `E2E_CHROMIUM` to one you have. Poke around by hand with whatever browser agent you have installed, then turn what you checked into a flow. What each check proves, and which a PR needs, is in the `practices-development` skill.
@@ -92,11 +92,11 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 
 ## Platform matrix
 
-| Surface                  | Dev command           | Agent-verifiable at runtime?                      |
-| ------------------------ | --------------------- | ------------------------------------------------- |
-| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm e2e`, `pnpm smoke`                |
-| Native (Expo)            | `pnpm dev:expo`       | No harness; by hand on a local simulator/emulator |
-| Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own                  |
+| Surface                  | Dev command           | Agent-verifiable at runtime?            |
+| ------------------------ | --------------------- | --------------------------------------- |
+| Web (Next.js)            | `pnpm dev:web`        | **Yes** — `pnpm e2e`, `pnpm smoke`      |
+| Native (Expo)            | `pnpm dev:expo`       | **Android** — `pnpm e2e mobile-sign-in` |
+| Legacy shell (Capacitor) | `pnpm dev:mobile-ios` | No — and it has no JS of its own        |
 
 `apps/mobile` is `android/`, `ios/` and a Capacitor config; it has no `src/`, no typecheck and no tests, so `pnpm verify` structurally cannot cover it. It is **not** dead code — see "Architecture decisions" below. For Expo, see `apps/expo/AGENTS.md`.
 
@@ -112,7 +112,7 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 - **Package walls are lint-enforced.** Only `packages/service` talks to Postgres: `@repo/db` is off limits in `apps/web`, `apps/expo`, `packages/contract` and `packages/ui`. `apps/expo` may not import `@repo/service` at all; wire types come from `@repo/contract`.
 - **The schema is declared, not migrated.** `pnpm db:push` is the whole deploy: `drizzle-kit push`, then every file in `packages/db/sql/`. `pnpm db:push-remote` writes **production** — never run it to check something, and agents are denied it. Push silently ignores a changed view body and an index redefined under its old name: read `packages/db/AGENTS.md` before touching the schema.
 - **Tests use real implementations.** Node's runner, `*.test.ts` beside the subject, no module mocks, stubbed globals, fixed sleeps or retries. A test that touches the database is gated with `{ skip: dbSuiteSkip }` and runs against the pushed `test` database (`packages/service/AGENTS.md`); anything else with I/O gets a dependency-injected `*-core.ts` tested with in-memory fakes. Test globs in package.json scripts stay single-quoted (`'src/**/*.test.ts'`) so `/bin/sh` cannot expand them and silently narrow the run.
-- **Node runs the TypeScript.** Every script and test runs on plain `node` (`node file.ts`, `node --test`): no tsx, no loader, no build step. Type stripping resolves nothing for you, so an import names the file: relative and `#/` imports carry `.ts`/`.tsx` (`import/extensions` and `tsc` enforce it in every workspace but `apps/expo`, whose Metro platform suffixes need extensionless relative imports), and syntax must be erasable (no enums, no parameter properties). A value import from a package with no `exports` map needs its file path where Node loads it: `next/headers.js` and `next/server.js` (`packages/service`, the oRPC route test); a type-only import is erased and keeps `next/server`.
+- **Node runs the TypeScript.** Every script and test runs on plain `node` (`node file.ts`, `node --test`): no tsx, no loader, no build step. Type stripping resolves nothing for you, so an import names the file: relative and `#/` imports carry `.ts`/`.tsx` (`import/extensions` and `tsrs` enforce it in every workspace but `apps/expo`, whose Metro platform suffixes need extensionless relative imports), and syntax must be erasable (no enums, no parameter properties). A value import from a package with no `exports` map needs its file path where Node loads it: `next/headers.js` and `next/server.js` (`packages/service`, the oRPC route test); a type-only import is erased and keeps `next/server`.
 - **`#/` subpath imports, never tsconfig `paths`.** An alias is `"#/*": "./src/*"` in the workspace's `package.json` `imports` (`apps/web`, `apps/expo`, `packages/ui`); code imports `#/lib/foo.ts`, `#/components/x.tsx`. Node, TypeScript, Turbopack, Metro, knip and the shadcn CLI all read that one map. Code in another workspace goes through that package's `exports` (`@repo/ui/components/button`). `#/` needs Node 24.14 / 25.4+ and TypeScript 6.0+ ([Node: subpath imports](https://nodejs.org/api/packages.html#subpath-imports), [shadcn: package imports](https://ui.shadcn.com/docs/package-imports)).
 - **JSX stays out of Node-run paths.** Node runs no `.tsx`. A test imports only `.ts` modules, so logic a component needs lives in a `.ts` beside it (`apps/web/src/orpc/browser.ts` holds the RPC link and `orpc` utils; `react.tsx` only the provider). Nothing renders a component under test, so there is no vitest; add it, beside `node:test`, only for a test that must.
 - **knip is a gate.** `pnpm knip` fails on an unused file, export or dependency, entry-file exports included; `knip.json` names only what knip cannot see. Un-export or delete rather than add to it.
@@ -188,9 +188,11 @@ pnpm dev              # All packages (turbo run)
 pnpm dev:web          # Web only (dev:expo likewise)
 pnpm verify           # typecheck · lint · format · knip · test · build (static CI gate)
 pnpm smoke            # Drive a running app end-to-end (runtime CI gate)
-pnpm e2e <flow>     # Drive a feature in Chromium; evidence in .evidence/ (--list, --all)
-pnpm typecheck        # tsc per workspace, after next typegen and expo customize
+pnpm e2e <flow>     # Drive a feature on the site or the Android app; evidence in .evidence/ (--list, --all)
+pnpm e2e:android    # Boot an Android emulator for the mobile flows (installs the SDK parts it lacks)
+pnpm typecheck        # tsrs per workspace, after next typegen and expo customize
 pnpm lint             # oxlint via the ultracite presets (lint:fix to autofix)
+pnpm lint --type-check # the same plus type errors: the quick check while editing; run typecheck once on a fresh clone first
 pnpm format           # oxfmt --check (format:fix to write)
 pnpm knip             # Unused files, exports and dependencies
 pnpm test             # node:test; database suites run on TEST_POSTGRES_URL (.env.database, from

@@ -5,34 +5,32 @@ import { AppState } from "react-native";
 import { noop, onlineManager } from "@tanstack/react-query";
 
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
-import { getRegisteredPushDevice } from "./push-token-store";
+import { pushDevice } from "./push-device";
+import { getRegisteredPushDevices } from "./push-token-store";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { PushNotificationCoordinator } from "./push-notification-registration";
-import { usePushDeviceCleanup } from "./use-push-device-cleanup";
+
+const releaseDevice = async () => {
+  if (await pushDevice.release()) {
+    await Notifications.unregisterForNotificationsAsync();
+  }
+};
 
 /** Runs push registration for the signed-in user. Signed out, it keeps
-    retrying the server-side release of a device record that an offline
-    sign-out could not clear. */
+    retrying the server-side release of a device record that the sign-out could
+    not clear, a registration still unanswered included. */
 export const PushNotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user, pushCleanupCapability, isPending, isError } = useWorkspaceUser();
-  const cleanupPushDevice = usePushDeviceCleanup();
 
   useEffect(() => {
-    if (isPending || isError || user !== null || getRegisteredPushDevice() === null) {
+    if (isPending || isError || user !== null || getRegisteredPushDevices().length === 0) {
       return noop;
     }
 
     const retryCleanup = () => {
-      const device = getRegisteredPushDevice();
-
-      if (device === null) {
+      if (getRegisteredPushDevices().length === 0) {
         return;
       }
-
-      const releaseDevice = async () => {
-        await cleanupPushDevice(device);
-        await Notifications.unregisterForNotificationsAsync();
-      };
 
       void ignoreRejection(releaseDevice());
     };
@@ -55,7 +53,7 @@ export const PushNotificationProvider = ({ children }: { children: ReactNode }) 
       appStateSubscription.remove();
       onlineSubscription();
     };
-  }, [cleanupPushDevice, isError, isPending, user]);
+  }, [isError, isPending, user]);
 
   return (
     <PushNotificationCoordinator

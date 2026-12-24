@@ -1,0 +1,18 @@
+// Makes the release build an e2e build: its own application id, so it never replaces or clears the
+// developer's app, and http allowed, so it can reach the dev server. Firebase is left out: its config names no app with this id.
+// Nothing lands in the project.
+def overlay = initscript.sourceFile.parentFile
+
+allprojects {
+    pluginManager.withPlugin('com.android.application') {
+        android {
+            buildTypes.release.applicationIdSuffix = '.e2e'
+            sourceSets.release.manifest.srcFile new File(overlay, 'AndroidManifest.xml')
+        }
+        tasks.matching { it.name == 'processReleaseGoogleServices' }.configureEach { enabled = false }
+        // Untracked by the bundle task, so an earlier bundle for another server would be reused.
+        tasks.matching { it.name == 'createBundleReleaseJsAndAssets' }.configureEach {
+            inputs.property('apiUrl', System.getenv('EXPO_PUBLIC_API_URL') ?: '')
+        }
+    }
+}

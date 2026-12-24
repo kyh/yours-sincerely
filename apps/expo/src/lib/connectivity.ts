@@ -3,9 +3,14 @@ import { onlineManager } from "@tanstack/react-query";
 import * as Network from "expo-network";
 
 import { getBaseUrl } from "./base-url";
+import { createConnectivity } from "./connectivity-core";
 import { ignoreRejection } from "./ignore-rejection";
 
 const PROBE_TIMEOUT_MS = 5000;
+
+const connectivity = createConnectivity((online) => {
+  onlineManager.setOnline(online);
+});
 
 const isOnline = (state: Network.NetworkState) =>
   state.isInternetReachable ?? state.isConnected ?? true;
@@ -34,17 +39,9 @@ const probeApiReachability = async () => {
 
 /** Manual retry: the OS may still report a captive or flaky link as
     connected, so the button asks the API itself. */
-export const refreshConnectivity = async () => {
-  const online = await probeApiReachability();
-  onlineManager.setOnline(online);
+export const refreshConnectivity = async () => await connectivity.probed(probeApiReachability);
 
-  return online;
-};
-
-const applyCurrentState = async () => {
-  const state = await Network.getNetworkStateAsync();
-  onlineManager.setOnline(isOnline(state));
-};
+const readCurrentState = async () => isOnline(await Network.getNetworkStateAsync());
 
 export const subscribeToNativeConnectivity = () => {
   if (Platform.OS === "web") {
@@ -52,10 +49,10 @@ export const subscribeToNativeConnectivity = () => {
   }
 
   const subscription = Network.addNetworkStateListener((state) => {
-    onlineManager.setOnline(isOnline(state));
+    connectivity.reported(isOnline(state));
   });
 
-  void ignoreRejection(applyCurrentState());
+  void ignoreRejection(connectivity.stateRead(readCurrentState));
 
   return () => {
     subscription.remove();

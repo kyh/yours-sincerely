@@ -169,7 +169,7 @@ export const authRouter = {
         ? context.db
             .update(user)
             .set({ email: input.email, passwordHash })
-            .where(eq(user.id, context.user.id))
+            .where(and(eq(user.id, context.user.id), isNull(user.email)))
             .returning()
         : context.db
             .insert(user)
@@ -184,7 +184,7 @@ export const authRouter = {
     );
 
     if (!newUser) {
-      throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "Unable to create user" });
+      throw new ORPCError("CONFLICT", { message: "Current user is already registered" });
     }
 
     await setSession(newUser.id, newUser.sessionEpoch);

@@ -6,23 +6,18 @@ import { notificationTargetData } from "@repo/contract/notification/notification
 import type { PushPlatform } from "@repo/contract/push/push-schema";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import { noop, onlineManager, useMutation } from "@tanstack/react-query";
+import { noop, onlineManager } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Text } from "#/components/ui/text.tsx";
-import { orpc } from "#/lib/api.tsx";
 import { appConfig } from "#/lib/app-config.ts";
 import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 import { resolveNotificationTarget } from "./notification-target";
-import {
-  deleteRegisteredPushDevice,
-  getRegisteredPushDevice,
-  setRegisteredPushDevice,
-} from "./push-token-store";
+import { getRegisteredPushDevices } from "./push-token-store";
 import { afterNotificationsChanged } from "#/lib/query-policies.ts";
+import { pushDevice } from "./push-device";
 import { createPushSession, getPushPrompt, pushSessionReducer } from "./push-session";
-import { usePushDeviceCleanup } from "./use-push-device-cleanup";
 
 Notifications.setNotificationHandler({
   handleNotification: async () =>
@@ -161,26 +156,20 @@ export const PushNotificationCoordinator = ({
   }
 
   const { expoPushToken, permission, registration } = session;
-  const cleanupStoredDevice = usePushDeviceCleanup();
-
-  const { mutateAsync: registerPushToken } = useMutation(
-    orpc.push.register.mutationOptions({ networkMode: "always" }),
-  );
 
   const register = useCallback(async () => {
     if (userId === null || pushCleanupCapability === null) {
       return;
     }
 
-    const previousDevice = getRegisteredPushDevice();
+    const isRegistered = getRegisteredPushDevices().some(
+      (device) =>
+        device.userId === userId &&
+        device.token === expoPushToken &&
+        device.cleanupCapability === pushCleanupCapability,
+    );
 
-    if (
-      expoPushToken !== null &&
-      previousDevice !== null &&
-      previousDevice.userId === userId &&
-      previousDevice.token === expoPushToken &&
-      previousDevice.cleanupCapability === pushCleanupCapability
-    ) {
+    if (isRegistered) {
       dispatch({ type: "alreadyRegistered", userId });
 
       return;
@@ -189,20 +178,14 @@ export const PushNotificationCoordinator = ({
     dispatch({ type: "registrationStarted", userId });
 
     try {
-      if (previousDevice !== null && previousDevice.userId !== userId) {
-        await cleanupStoredDevice(previousDevice).catch(async () => {
-          await deleteRegisteredPushDevice();
-        });
-      }
-
+      await pushDevice.release({ except: userId });
       const acquired = await acquireExpoPushToken();
 
       if (acquired === null) {
         const { status } = await Notifications.getPermissionsAsync();
         dispatch({ permission: status, type: "tokenUnavailable", userId });
       } else {
-        await registerPushToken(acquired);
-        setRegisteredPushDevice({
+        await pushDevice.register(acquired.platform, {
           cleanupCapability: pushCleanupCapability,
           token: acquired.token,
           userId,
@@ -213,7 +196,7 @@ export const PushNotificationCoordinator = ({
       dispatch({ type: "registrationFailed", userId });
       throw error;
     }
-  }, [cleanupStoredDevice, expoPushToken, pushCleanupCapability, registerPushToken, userId]);
+  }, [expoPushToken, pushCleanupCapability, userId]);
 
   useEffect(() => {
     if (userId === null) {
@@ -254,25 +237,13 @@ export const PushNotificationCoordinator = ({
   }, [register, userId]);
 
   const releasePushIdentity = useCallback(async () => {
-    if (userId === null || pushCleanupCapability === null) {
+    if (userId === null || getRegisteredPushDevices().length === 0) {
       return;
     }
 
-    const storedDevice = getRegisteredPushDevice();
-    const token = expoPushToken ?? (storedDevice?.userId === userId ? storedDevice.token : null);
-
-    if (token === null) {
-      return;
-    }
-
-    const device =
-      storedDevice?.userId === userId
-        ? storedDevice
-        : { cleanupCapability: pushCleanupCapability, token, userId };
-
-    await ignoreRejection(cleanupStoredDevice(device));
+    await ignoreRejection(pushDevice.release());
     await ignoreRejection(Notifications.unregisterForNotificationsAsync());
-  }, [cleanupStoredDevice, expoPushToken, pushCleanupCapability, userId]);
+  }, [userId]);
 
   const registrationContext = useMemo(
     () =>

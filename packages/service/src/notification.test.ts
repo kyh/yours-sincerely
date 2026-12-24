@@ -59,6 +59,21 @@ const createFixture = async () => {
   };
 };
 
+const capabilityOf = async (caller: Awaited<ReturnType<typeof callerFor>>) => {
+  const { pushCleanupCapability } = await caller.auth.workspace();
+  assert.ok(pushCleanupCapability !== null && pushCleanupCapability !== "");
+
+  return pushCleanupCapability;
+};
+
+const registerDevice = async (
+  caller: Awaited<ReturnType<typeof callerFor>>,
+  platform: "android" | "ios",
+  token: string,
+) => {
+  await caller.push.register({ capability: await capabilityOf(caller), platform, token });
+};
+
 const seedNotifications = async (
   fixture: Awaited<ReturnType<typeof createFixture>>,
   count: number,
@@ -426,19 +441,19 @@ test(
     const token = `ExponentPushToken[${randomUUID()}]`;
 
     try {
-      await fixture.author.push.register({ platform: "ios", token });
+      await registerDevice(fixture.author, "ios", token);
       const [first] = await db.select().from(pushToken).where(eq(pushToken.token, token));
       assert.ok(first);
       assert.equal(first.userId, fixture.authorId);
       assert.equal(first.platform, "ios");
 
-      await fixture.author.push.register({ platform: "android", token });
+      await registerDevice(fixture.author, "android", token);
       const rows = await db.select().from(pushToken).where(eq(pushToken.token, token));
       assert.equal(rows.length, 1);
       assert.equal(rows[0]?.platform, "android");
       assert.ok((rows[0]?.lastSeenAt ?? "") >= first.lastSeenAt);
 
-      await fixture.commenter.push.register({ platform: "android", token });
+      await registerDevice(fixture.commenter, "android", token);
       const [moved] = await db.select().from(pushToken).where(eq(pushToken.token, token));
       assert.equal(moved?.userId, fixture.commenterId);
 
@@ -456,6 +471,35 @@ test(
 );
 
 test(
+  "push.register refuses a capability that is not the caller's own",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const token = `ExponentPushToken[${randomUUID()}]`;
+
+    try {
+      const capability = await capabilityOf(fixture.author);
+      const forged = signPushCleanupCapability(fixture.commenterId, "not-the-server-secret");
+
+      await Promise.all(
+        [capability, forged].map(async (foreign) => {
+          await assert.rejects(
+            fixture.commenter.push.register({ capability: foreign, platform: "ios", token }),
+            (error) => error instanceof ORPCError && error.code === "FORBIDDEN",
+          );
+        }),
+      );
+
+      const rows = await db.select().from(pushToken).where(eq(pushToken.token, token));
+      assert.equal(rows.length, 0);
+    } finally {
+      await db.delete(pushToken).where(eq(pushToken.token, token));
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
   "a token idle past the cut-off is dropped until the device registers again",
   { skip: dbSuiteSkip },
   async () => {
@@ -463,7 +507,7 @@ test(
     const token = `ExponentPushToken[${randomUUID()}]`;
 
     try {
-      await fixture.author.push.register({ platform: "ios", token });
+      await registerDevice(fixture.author, "ios", token);
       assert.deepEqual(await findLivePushTokens(fixture.authorId), [token]);
 
       const idleSince = new Date(
@@ -475,7 +519,7 @@ test(
       const dropped = await db.select().from(pushToken).where(eq(pushToken.token, token));
       assert.equal(dropped.length, 0);
 
-      await fixture.author.push.register({ platform: "ios", token });
+      await registerDevice(fixture.author, "ios", token);
       assert.deepEqual(await findLivePushTokens(fixture.authorId), [token]);
     } finally {
       await db.delete(pushToken).where(eq(pushToken.token, token));
@@ -492,9 +536,8 @@ test(
     const token = `ExponentPushToken[${randomUUID()}]`;
 
     try {
-      await fixture.author.push.register({ platform: "ios", token });
-      const { pushCleanupCapability } = await fixture.author.auth.workspace();
-      assert.ok(pushCleanupCapability !== null && pushCleanupCapability !== "");
+      await registerDevice(fixture.author, "ios", token);
+      const pushCleanupCapability = await capabilityOf(fixture.author);
 
       const forged = signPushCleanupCapability(fixture.authorId, "not-the-server-secret");
       await assert.rejects(
@@ -502,8 +545,7 @@ test(
         (error) => error instanceof ORPCError && error.code === "UNAUTHORIZED",
       );
 
-      const { pushCleanupCapability: otherCapability } = await fixture.commenter.auth.workspace();
-      assert.ok(otherCapability !== null && otherCapability !== "");
+      const otherCapability = await capabilityOf(fixture.commenter);
       await fixture.commenter.push.unregister({ capability: otherCapability, token });
       const afterForeign = await db.select().from(pushToken).where(eq(pushToken.token, token));
       assert.equal(afterForeign.length, 1);
@@ -527,7 +569,7 @@ test(
 
     try {
       await seedNotifications(fixture, 2);
-      await fixture.author.push.register({ platform: "ios", token });
+      await registerDevice(fixture.author, "ios", token);
 
       await runWithoutCookieScope(async () => await fixture.author.user.deleteUser());
 

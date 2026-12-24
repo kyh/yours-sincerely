@@ -18,6 +18,8 @@ next-env.d.ts
 .expo/
 dist/
 expo-env.d.ts
+apps/expo/android/
+apps/expo/ios/
 
 # production
 build
@@ -63,7 +65,6 @@ credentials.json
 *.p8
 *.jks
 *.keystore
-!apps/expo/android/app/debug.keystore
 
 # Local release credential bundle and tracked public certificates.
 /.credentials/
