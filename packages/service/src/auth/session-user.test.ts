@@ -13,7 +13,7 @@ test("the viewer carries only what a client reads about its own account", () => 
     emailVerified: null,
     id: "user-1",
     passwordHash: "$2b$10$not-a-real-hash",
-    role: "ADMIN",
+    role: "ADMIN" as const,
     sessionEpoch: 3,
     weeklyDigestEmail: false,
   };
@@ -24,5 +24,6 @@ test("the viewer carries only what a client reads about its own account", () => 
     displayName: "Anonymous",
     email: "writer@example.com",
     id: "user-1",
+    isAdmin: true,
   });
 });

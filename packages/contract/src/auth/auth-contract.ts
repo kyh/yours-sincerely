@@ -8,14 +8,16 @@ import {
 } from "./auth-schema.ts";
 import { publicBase, signInBase, signOutBase } from "../base.ts";
 
-/** What a client is told about its own account. `role` and `sessionEpoch` live
-    on the server's session user and never reach the wire. */
+/** What a client is told about its own account. `sessionEpoch` and the raw
+    `role` live on the server's session user and never reach the wire. */
 export interface Viewer {
   disabled: boolean | null;
   displayImage: string | null;
   displayName: string | null;
   email: string | null;
   id: string;
+  /** Shows the Admin link. The admin router checks the role itself. */
+  isAdmin: boolean;
 }
 
 export const authContract = {
