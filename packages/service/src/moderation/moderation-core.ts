@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { ModerationState } from "./moderation-state.ts";
 import { nextModerationState, PUBLISHED_STATE } from "./moderation-state.ts";
 
 const MODERATION_CATEGORIES = [
@@ -41,17 +42,22 @@ Answer with allowed, category ("none" when allowed) and a reason of at most 20 w
 /** The model's input: the letter as data, fenced so it cannot pose as the prompt. */
 export const moderationUserMessage = (content: string) => `<letter>\n${content}\n</letter>`;
 
-/** The fields of a parsed chat completion choice that decide the verdict. */
+/** The fields of a parsed chat completion choice that decide the verdict.
+    OpenAI sends `refusal: null` with an ordinary answer; the AI Gateway may
+    leave the key out, although the SDK types it as always there. */
 export interface ClassifierChoice {
   finish_reason: string | null;
-  message: { parsed: ModerationVerdict | null; refusal: string | null };
+  message: { parsed: ModerationVerdict | null; refusal?: string | null };
 }
 
 /** Turns a model answer into a verdict. A refusal or a provider content filter
     means the letter itself tripped the model's own safety checks, so it is
-    held; an answer that did not parse is an error, and errors fail open. */
+    held; an answer that did not parse is an error, and errors fail open. Only
+    refusal text is a refusal: a missing, null or empty one is not. */
 export const verdictFromChoice = (choice: ClassifierChoice) => {
-  if (choice.message.refusal !== null || choice.finish_reason === "content_filter") {
+  const refusal = choice.message.refusal ?? "";
+
+  if (refusal !== "" || choice.finish_reason === "content_filter") {
     return {
       allowed: false,
       category: "other",
@@ -75,39 +81,83 @@ export interface ModerationDependencies {
 /** The longest note stored on a held post; the model is asked for 20 words. */
 export const MODERATION_NOTE_MAX_LENGTH = 500;
 
+interface ModerationOutcome {
+  /** False when the check was on but failed, so the letter publishes unread and
+      is due a second look (`recheckPostCore`). */
+  checked: boolean;
+  state: ModerationState;
+}
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const noteFromVerdict = (verdict: ModerationVerdict) => {
+  const category = verdict.category === "none" ? "other" : verdict.category;
+
+  return `${category}: ${verdict.reason.trim()}`.slice(0, MODERATION_NOTE_MAX_LENGTH);
+};
+
 /**
  * Decides whether a new letter publishes or is held for review. Never throws,
  * and fails OPEN: if the model cannot be reached, times out or answers
- * nonsense, the letter publishes and the failure is logged. Writing must not
- * depend on a third-party API being up; reports and the admin queue remain the
- * backstop for anything that slips through.
+ * nonsense, the letter publishes, the failure is logged and `checked` is false.
+ * Writing must not depend on a third-party API being up; the second look,
+ * reports and the admin queue remain the backstop for anything that slips
+ * through.
  */
-export const moderatePostCore = async (content: string, deps: ModerationDependencies) => {
+export const moderatePostCore: (
+  content: string,
+  deps: ModerationDependencies,
+) => Promise<ModerationOutcome> = async (content, deps) => {
   if (deps.classify === undefined) {
-    return PUBLISHED_STATE;
+    return { checked: true, state: PUBLISHED_STATE };
   }
 
   try {
     const verdict = await deps.classify(content);
 
     if (verdict.allowed) {
-      return PUBLISHED_STATE;
+      return { checked: true, state: PUBLISHED_STATE };
     }
 
-    const category = verdict.category === "none" ? "other" : verdict.category;
-    const note = `${category}: ${verdict.reason.trim()}`.slice(0, MODERATION_NOTE_MAX_LENGTH);
-
-    return (
-      nextModerationState({ ...PUBLISHED_STATE, flagCount: 0 }, { kind: "modelFlagged", note }) ??
-      PUBLISHED_STATE
+    const held = nextModerationState(
+      { ...PUBLISHED_STATE, flagCount: 0 },
+      { kind: "modelFlagged", note: noteFromVerdict(verdict) },
     );
+
+    return { checked: true, state: held ?? PUBLISHED_STATE };
   } catch (error) {
     deps.logError(
-      `[moderation] check failed, publishing unmoderated: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `[moderation] check failed, publishing before a second look: ${errorMessage(error)}`,
     );
 
-    return PUBLISHED_STATE;
+    return { checked: false, state: PUBLISHED_STATE };
+  }
+};
+
+interface RecheckDependencies extends ModerationDependencies {
+  /** Holds the stored letter with this note. */
+  hold: (note: string) => Promise<void>;
+}
+
+/**
+ * The second look at a letter that published because its first check failed.
+ * Runs after the response, so it can wait longer than the writer should. Never
+ * throws: if this fails too, the letter stays up and the log says so.
+ */
+export const recheckPostCore = async (content: string, deps: RecheckDependencies) => {
+  if (deps.classify === undefined) {
+    return;
+  }
+
+  try {
+    const verdict = await deps.classify(content);
+
+    if (!verdict.allowed) {
+      await deps.hold(noteFromVerdict(verdict));
+    }
+  } catch (error) {
+    deps.logError(
+      `[moderation] second look failed, letter stays published unread: ${errorMessage(error)}`,
+    );
   }
 };

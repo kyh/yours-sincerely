@@ -11,7 +11,7 @@ import { ORPCError } from "@orpc/server";
 import { afterResponse } from "../after-response.ts";
 import { createUserIfNotExists } from "../auth/auth-utils.ts";
 import { os, requireUser } from "../orpc.ts";
-import { moderatePost } from "../moderation/moderation.ts";
+import { moderatePost, recheckPost } from "../moderation/moderation.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { sendPushToUser } from "../push/expo-push.ts";
 import { convertDbPostToFeedPost } from "./post-schema.ts";
@@ -45,7 +45,7 @@ export const postRouter = {
           .insert(post)
           .values({
             content: input.content,
-            ...moderation,
+            ...moderation.state,
             createdBy: resolveDisplayName(input.createdBy),
             parentId: input.parentId,
             userId,
@@ -113,6 +113,12 @@ export const postRouter = {
         },
       };
     });
+
+    if (created && !moderation.checked) {
+      await afterResponse(async () => {
+        await recheckPost(context.db, created.id, input.content);
+      });
+    }
 
     if (reply) {
       await afterResponse(async () => {

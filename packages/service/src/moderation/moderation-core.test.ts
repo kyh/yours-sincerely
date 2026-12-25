@@ -6,6 +6,7 @@ import {
   moderatePostCore,
   moderationUserMessage,
   moderationVerdict,
+  recheckPostCore,
   verdictFromChoice,
 } from "./moderation-core.ts";
 import type { ModerationVerdict } from "./moderation-core.ts";
@@ -28,9 +29,12 @@ test("without a classifier every letter publishes", async () => {
   const { deps, logged } = fakeDeps(undefined);
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
-    heldBy: null,
-    moderationNote: null,
-    status: "PUBLISHED",
+    checked: true,
+    state: {
+      heldBy: null,
+      moderationNote: null,
+      status: "PUBLISHED",
+    },
   });
   assert.deepEqual(logged, []);
 });
@@ -46,9 +50,12 @@ test("an allowed letter publishes with no note", async () => {
   );
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
-    heldBy: null,
-    moderationNote: null,
-    status: "PUBLISHED",
+    checked: true,
+    state: {
+      heldBy: null,
+      moderationNote: null,
+      status: "PUBLISHED",
+    },
   });
 });
 
@@ -66,9 +73,12 @@ test("a disallowed letter is held with its category and reason", async () => {
   });
 
   assert.deepEqual(await moderatePostCore("Call Sam on 555-0100", deps), {
-    heldBy: "MODEL",
-    moderationNote: "personal_info: Shares a phone number.",
-    status: "HELD",
+    checked: true,
+    state: {
+      heldBy: "MODEL",
+      moderationNote: "personal_info: Shares a phone number.",
+      status: "HELD",
+    },
   });
   assert.deepEqual(seen, ["Call Sam on 555-0100"]);
 });
@@ -84,9 +94,12 @@ test("a hold that names no category is filed under other", async () => {
   );
 
   assert.deepEqual(await moderatePostCore("…", deps), {
-    heldBy: "MODEL",
-    moderationNote: "other: Unsafe",
-    status: "HELD",
+    checked: true,
+    state: {
+      heldBy: "MODEL",
+      moderationNote: "other: Unsafe",
+      status: "HELD",
+    },
   });
 });
 
@@ -102,17 +115,20 @@ test("a long reason is cut to the note limit", async () => {
 
   const outcome = await moderatePostCore("Buy now", deps);
 
-  assert.equal(outcome.status, "HELD");
-  assert.equal(outcome.moderationNote?.length, MODERATION_NOTE_MAX_LENGTH);
+  assert.equal(outcome.state.status, "HELD");
+  assert.equal(outcome.state.moderationNote?.length, MODERATION_NOTE_MAX_LENGTH);
 });
 
 test("a failing classifier fails open and logs why", async () => {
   const { deps, logged } = fakeDeps(async () => await Promise.reject(new Error("timed out")));
 
   assert.deepEqual(await moderatePostCore("Dear you", deps), {
-    heldBy: null,
-    moderationNote: null,
-    status: "PUBLISHED",
+    checked: false,
+    state: {
+      heldBy: null,
+      moderationNote: null,
+      status: "PUBLISHED",
+    },
   });
   assert.equal(logged.length, 1);
   assert.match(logged[0] ?? "", /timed out/u);
@@ -146,6 +162,69 @@ test("a refusal or content filter holds the letter; an unparsed answer throws so
   assert.throws(() =>
     verdictFromChoice({ finish_reason: "length", message: { parsed: null, refusal: null } }),
   );
+});
+
+test("an answer with no refusal text is read, however the gateway spells its absence", () => {
+  const verdict: ModerationVerdict = { allowed: true, category: "none", reason: "Fine" };
+
+  assert.deepEqual(
+    verdictFromChoice({ finish_reason: "stop", message: { parsed: verdict } }),
+    verdict,
+  );
+  assert.deepEqual(
+    verdictFromChoice({ finish_reason: "stop", message: { parsed: verdict, refusal: undefined } }),
+    verdict,
+  );
+  assert.deepEqual(
+    verdictFromChoice({ finish_reason: "stop", message: { parsed: verdict, refusal: "" } }),
+    verdict,
+  );
+});
+
+test("a second look holds a letter the model flags and leaves an allowed one alone", async () => {
+  const notes: string[] = [];
+
+  const hold = async (note: string) => {
+    notes.push(note);
+    await Promise.resolve();
+  };
+
+  const flagged = fakeDeps(
+    async () =>
+      await Promise.resolve<ModerationVerdict>({
+        allowed: false,
+        category: "spam",
+        reason: "Advertising",
+      }),
+  );
+
+  const allowed = fakeDeps(
+    async () =>
+      await Promise.resolve<ModerationVerdict>({ allowed: true, category: "none", reason: "Fine" }),
+  );
+
+  await recheckPostCore("Buy now", { ...flagged.deps, hold });
+  await recheckPostCore("Dear you", { ...allowed.deps, hold });
+
+  assert.deepEqual(notes, ["spam: Advertising"]);
+  assert.deepEqual([...flagged.logged, ...allowed.logged], []);
+});
+
+test("a second look that fails leaves the letter up and logs why", async () => {
+  const { deps, logged } = fakeDeps(async () => await Promise.reject(new Error("timed out")));
+  const notes: string[] = [];
+
+  await recheckPostCore("Dear you", {
+    ...deps,
+    hold: async (note) => {
+      notes.push(note);
+      await Promise.resolve();
+    },
+  });
+
+  assert.deepEqual(notes, []);
+  assert.equal(logged.length, 1);
+  assert.match(logged[0] ?? "", /second look failed.*timed out/u);
 });
 
 test("the letter reaches the model fenced as data", () => {
