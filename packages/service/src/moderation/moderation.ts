@@ -20,10 +20,8 @@ const AI_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
 
 const MODERATION_MODEL = "openai/gpt-6-luna";
 
-/** How long the writer waits for the first check. */
 const MODERATION_TIMEOUT_MS = 4000;
 
-/** The second look runs after the response, so nobody is waiting on it. */
 const RECHECK_TIMEOUT_MS = 20_000;
 
 const gatewayToken = async () => env.AI_GATEWAY_API_KEY ?? (await getVercelOidcToken());
@@ -81,12 +79,12 @@ export const moderatePost = async (content: string) =>
   await moderatePostCore(content, moderationDependencies(MODERATION_TIMEOUT_MS));
 
 /** Checks a letter again that published because `moderatePost` could not check
-    it, and holds it if the model flags it. Never throws. See `recheckPostCore`. */
-export const recheckPost = async (database: Db, postId: string, content: string) => {
+    it, and holds it if the model flags it. Answers whether it is still
+    published. Never throws. See `recheckPostCore`. */
+export const recheckPost = async (database: Db, postId: string, content: string) =>
   await recheckPostCore(content, {
     ...moderationDependencies(RECHECK_TIMEOUT_MS),
     hold: async (note) => {
       await applyModeration(database, postId, { kind: "modelFlagged", note });
     },
   });
-};

@@ -63,7 +63,7 @@ Every change goes through one pure state machine, `nextModerationState` (`src/mo
 
 The gateway is reached with the OpenAI SDK pointed at `https://ai-gateway.vercel.sh/v1` (chat completions, structured output). On Vercel it authenticates with the deployment's OIDC token (`@vercel/oidc`, read per request because it rotates), so production and previews need no key; anywhere else `AI_GATEWAY_API_KEY` turns it on ([AI Gateway: OIDC](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc)). Locally without a key the check is off.
 
-The check **fails open**: a timeout (4s, no retries), gateway error or unparseable answer publishes the letter, logs `[moderation] check failed` and gives it one second look after the response (`recheckPost`, 20s), which holds it if the model flags it. If that fails too, the letter stays up and the log says `[moderation] second look failed`. A production server that is neither on Vercel nor has a key warns once at boot.
+The check **fails open**: a timeout (4s, no retries), gateway error or unparseable answer publishes the letter, logs `[moderation] check failed` and gives it one second look after the response (`recheckPost`, 20s), which holds it if the model flags it. A reply is pushed only after that second look, and only if it is still published. If the second look fails too, the letter stays up and the log says `[moderation] second look failed`. A production server that is neither on Vercel nor has a key warns once at boot.
 
 A refusal or provider content filter holds the letter. Only refusal **text** counts: OpenAI sends `refusal: null` with an ordinary answer, but the gateway may leave the key out, so a missing one must never read as a refusal.
 

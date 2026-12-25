@@ -114,14 +114,15 @@ export const postRouter = {
       };
     });
 
-    if (created && !moderation.checked) {
+    if (created && (reply || !moderation.checked)) {
       await afterResponse(async () => {
-        await recheckPost(context.db, created.id, input.content);
-      });
-    }
+        const isPublished =
+          moderation.checked || (await recheckPost(context.db, created.id, input.content));
 
-    if (reply) {
-      await afterResponse(async () => {
+        if (!reply || !isPublished) {
+          return;
+        }
+
         await sendPushToUser({
           body: describeNotification({ actorName: reply.actorName, kind: "COMMENT" }),
           data: {

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import type { ModerationState } from "./moderation-state.ts";
 import { nextModerationState, PUBLISHED_STATE } from "./moderation-state.ts";
 
 const MODERATION_CATEGORIES = [
@@ -81,15 +80,6 @@ export interface ModerationDependencies {
 /** The longest note stored on a held post; the model is asked for 20 words. */
 export const MODERATION_NOTE_MAX_LENGTH = 500;
 
-interface ModerationOutcome {
-  /** False when the check was on but failed, so the letter publishes unread and
-      is due a second look (`recheckPostCore`). */
-  checked: boolean;
-  state: ModerationState;
-}
-
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
 const noteFromVerdict = (verdict: ModerationVerdict) => {
   const category = verdict.category === "none" ? "other" : verdict.category;
 
@@ -99,15 +89,13 @@ const noteFromVerdict = (verdict: ModerationVerdict) => {
 /**
  * Decides whether a new letter publishes or is held for review. Never throws,
  * and fails OPEN: if the model cannot be reached, times out or answers
- * nonsense, the letter publishes, the failure is logged and `checked` is false.
+ * nonsense, the letter publishes, the failure is logged and `checked` is false,
+ * which means it is due a second look (`recheckPostCore`).
  * Writing must not depend on a third-party API being up; the second look,
  * reports and the admin queue remain the backstop for anything that slips
  * through.
  */
-export const moderatePostCore: (
-  content: string,
-  deps: ModerationDependencies,
-) => Promise<ModerationOutcome> = async (content, deps) => {
+export const moderatePostCore = async (content: string, deps: ModerationDependencies) => {
   if (deps.classify === undefined) {
     return { checked: true, state: PUBLISHED_STATE };
   }
@@ -127,7 +115,9 @@ export const moderatePostCore: (
     return { checked: true, state: held ?? PUBLISHED_STATE };
   } catch (error) {
     deps.logError(
-      `[moderation] check failed, publishing before a second look: ${errorMessage(error)}`,
+      `[moderation] check failed, publishing before a second look: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
     );
 
     return { checked: false, state: PUBLISHED_STATE };
@@ -135,29 +125,40 @@ export const moderatePostCore: (
 };
 
 interface RecheckDependencies extends ModerationDependencies {
-  /** Holds the stored letter with this note. */
   hold: (note: string) => Promise<void>;
 }
 
 /**
  * The second look at a letter that published because its first check failed.
- * Runs after the response, so it can wait longer than the writer should. Never
- * throws: if this fails too, the letter stays up and the log says so.
+ * Runs after the response, so it can wait longer than the writer should. `hold`
+ * holds the stored letter with a note. Never throws: if this fails too, the
+ * letter stays up and the log says so.
+ *
+ * Answers whether the letter is still published, so a reply it holds is never
+ * pushed to anyone.
  */
 export const recheckPostCore = async (content: string, deps: RecheckDependencies) => {
   if (deps.classify === undefined) {
-    return;
+    return true;
   }
 
   try {
     const verdict = await deps.classify(content);
 
-    if (!verdict.allowed) {
-      await deps.hold(noteFromVerdict(verdict));
+    if (verdict.allowed) {
+      return true;
     }
+
+    await deps.hold(noteFromVerdict(verdict));
+
+    return false;
   } catch (error) {
     deps.logError(
-      `[moderation] second look failed, letter stays published unread: ${errorMessage(error)}`,
+      `[moderation] second look failed, letter stays published unread: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
     );
+
+    return true;
   }
 };

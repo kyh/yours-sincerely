@@ -203,9 +203,8 @@ test("a second look holds a letter the model flags and leaves an allowed one alo
       await Promise.resolve<ModerationVerdict>({ allowed: true, category: "none", reason: "Fine" }),
   );
 
-  await recheckPostCore("Buy now", { ...flagged.deps, hold });
-  await recheckPostCore("Dear you", { ...allowed.deps, hold });
-
+  assert.equal(await recheckPostCore("Buy now", { ...flagged.deps, hold }), false);
+  assert.equal(await recheckPostCore("Dear you", { ...allowed.deps, hold }), true);
   assert.deepEqual(notes, ["spam: Advertising"]);
   assert.deepEqual([...flagged.logged, ...allowed.logged], []);
 });
@@ -214,7 +213,7 @@ test("a second look that fails leaves the letter up and logs why", async () => {
   const { deps, logged } = fakeDeps(async () => await Promise.reject(new Error("timed out")));
   const notes: string[] = [];
 
-  await recheckPostCore("Dear you", {
+  const isPublished = await recheckPostCore("Dear you", {
     ...deps,
     hold: async (note) => {
       notes.push(note);
@@ -222,6 +221,7 @@ test("a second look that fails leaves the letter up and logs why", async () => {
     },
   });
 
+  assert.equal(isPublished, true);
   assert.deepEqual(notes, []);
   assert.equal(logged.length, 1);
   assert.match(logged[0] ?? "", /second look failed.*timed out/u);
