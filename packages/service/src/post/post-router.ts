@@ -14,6 +14,7 @@ import { os, requireUser } from "../orpc.ts";
 import { moderatePost, recheckPost } from "../moderation/moderation.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { sendPushToUser } from "../push/expo-push.ts";
+import { supportWriter } from "../support/support-reply.ts";
 import { convertDbPostToFeedPost } from "./post-schema.ts";
 import { getPostHistoryFloor, notBlockedBy, postVisibleTo } from "./post-utils.ts";
 
@@ -132,6 +133,12 @@ export const postRouter = {
           title: SITE.name,
           userId: reply.recipientId,
         });
+      });
+    }
+
+    if (created) {
+      await afterResponse(async () => {
+        await supportWriter(context.db, { content: input.content, id: created.id, userId });
       });
     }
 
