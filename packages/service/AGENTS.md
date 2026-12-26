@@ -55,7 +55,7 @@ Notifications need no key of their own — the feed is the `Notification` table 
 
 Every change goes through one pure state machine, `nextModerationState` (`src/moderation/moderation-state.ts`), and one writer, `applyModeration` (`apply-moderation.ts`), which locks the row and applies the event. There are two automatic sources and two manual events:
 
-- **Model**: `post.createPost` asks an OpenAI model (`openai/gpt-6-luna`) through the Vercel AI Gateway (`moderation.ts`, logic and prompt in `moderation-core.ts`) after the writer's identity is settled and before the insert. A flagged letter is inserted `HELD` by `MODEL`.
+- **Model**: `post.createPost` asks an OpenAI model (`openai/gpt-6-luna`) through the Vercel AI Gateway (`moderation.ts`, logic and prompt in `moderation-core.ts`; the client is `src/ai/gateway.ts`) after the writer's identity is settled and before the insert. A flagged letter is inserted `HELD` by `MODEL`.
 - **Reports**: `createFlag` and `reportPost` write the flag through `recordReport`, which in the same transaction holds a published letter once `flagCount` passes `FLAG_HIDE_THRESHOLD` (more than 3 flags that count, where only established flaggers count; see `sql/010-flagger.sql`).
 - **Restore** (`admin.restorePost`): back to `PUBLISHED`, clears `heldBy` and the note, and sets every flag on the post resolved and not counting, so the same reports can't hold it again. That is the one place the app writes `countsTowardHide`, and it only ever writes `false`.
 - **Dismiss reports** (`admin.dismissReports`): the same to the reports, only while the letter is still showing; CONFLICT once it is held or hidden, so a stale queue never republishes it.
@@ -66,6 +66,15 @@ The gateway is reached with the OpenAI SDK pointed at `https://ai-gateway.vercel
 The check **fails open**: a timeout (4s, no retries), gateway error or unparseable answer publishes the letter, logs `[moderation] check failed` and gives it one second look after the response (`recheckPost`, 20s), which holds it if the model flags it. A reply is pushed only after that second look, and only if it is still published. If the second look fails too, the letter stays up and the log says `[moderation] second look failed`. A production server that is neither on Vercel nor has a key warns once at boot.
 
 A refusal or provider content filter holds the letter. Only refusal **text** counts: OpenAI sends `refusal: null` with an ordinary answer, but the gateway may leave the key out, so a missing one must never read as a refusal.
+
+## Crisis support replies
+
+With `SUPPORT_REPLY_USER_ID` set (and the gateway on), every new letter and comment is read once more after the response by the same model (`src/support/support-reply.ts`, logic, prompt and wording in `support-reply-core.ts`), whatever moderation decided. If the writer may be at risk of suicide or self-harm, that account posts one public reply under the letter, with the usual notification, and `REPORT_EMAIL_TO` gets an email so a person looks too. It is a side effect: it never delays, holds or loses a letter, and a failure is only logged as `[support]`.
+
+- **The model writes one opening, nothing else.** The letter is untrusted, so `safeOpening` drops an opening with a number, link, "I" or a word for self-harm and uses the fixed one. Helplines are fixed text: check each at its own site before changing one.
+- **The reply says it is automatic.** A writer in crisis must not take it for a person reading. Don't remove that line.
+- **One reply per writer a day** (any reply from that account counts, so a hand-written one stops it), none on the account's own letters or to a writer who blocked it. The email still goes each time.
+- A letter the model declines to read gets no reply, but does send the email.
 
 ## Reports are flags with a reason
 
