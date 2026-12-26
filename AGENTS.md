@@ -39,8 +39,18 @@ The same start appends `TEST_POSTGRES_URL`: a second database, `test`, on that P
 
 - **A new branch or worktree starts with an empty database**: `pnpm bootstrap --yes` there. The previous branch keeps its own, and `pnpm db:start` after switching back points `.env.database` at it. Worktrees and parallel agents never share a database or a port. Never pin a port in `config.toml`: a second branch's stack then fails to bind.
 - The first start downloads Postgres (~400 MB from GitHub releases, cached in `~/.supabase/cache`); after that a start takes seconds. `pnpm db:stop` keeps the data and `.env.database`, so with the stack stopped the database suites fail to connect rather than skip. `pnpm db:reset` wipes the dev database, then re-pushes and re-seeds. After editing `config.toml`, `pnpm db:stop && pnpm db:start` applies it.
-- Postgres refuses to run as root, which is how cloud sessions run. A SessionStart hook in `.claude/settings.json` creates a `supabase-postgres` system user there and exports `SUPABASE_NATIVE_POSTGRES_USER` for the session; anywhere else that runs as root, do the same (the CLI's error says how).
+- Postgres refuses to run as root, which is how cloud sessions run. The cloud environment names an unprivileged user in `SUPABASE_NATIVE_POSTGRES_USER` (Cloud sessions, below); anywhere else that runs as root, do the same (the CLI's error says how).
 - `pnpm -F db supabase stack list` lists every stack on the machine; `pnpm -F db supabase stack stop --all` stops them all.
+
+## Cloud sessions
+
+The same text in every kyh repo: change it in `kyh/init` first, then copy it out.
+
+Start cloud sessions, on this repo alone or in a project thread, on the "kyh" cloud environment; any
+other sets nothing up. Its setup script installs dependencies, writes `.env` from each `.env.example`
+with fresh secrets, adds the user Postgres runs as (sessions are root) and links the Vercel Blob
+stores without a real key. It starts no process: carry on from the quickstart. Whatever else a cloud
+session needs goes there, not in a `SessionStart` hook, which project threads never run.
 
 ## Fresh clone & remote sessions
 
