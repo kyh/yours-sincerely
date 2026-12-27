@@ -26,31 +26,6 @@ const sendReportEmail = async (message: EmailMessage) => {
 };
 
 export const flagRouter = {
-  createFlag: os.flag.createFlag.handler(async ({ context, input }) => {
-    const userId = await createUserIfNotExists(context);
-
-    // WARNING: never set countsTowardHide here; the flag_counts_toward_hide trigger decides it.
-    await recordReport(context.db, input.postId, async (tx) => {
-      await rethrowPgError(
-        tx
-          .insert(flag)
-          .values({
-            comment: input.reason,
-            postId: input.postId,
-            userId,
-          })
-          .onConflictDoNothing(),
-        FOREIGN_KEY_VIOLATION,
-        postNotFound,
-      );
-    });
-
-    // WARNING: return only the key; the row would tell an identity minter which identities carry moderation authority.
-    return {
-      flag: { postId: input.postId },
-    };
-  }),
-
   reportPost: os.flag.reportPost.handler(async ({ context, input }) => {
     const reported = await context.db.query.post.findFirst({
       columns: {

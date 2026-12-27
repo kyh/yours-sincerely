@@ -36,6 +36,9 @@
     "clean": {
       "cache": false
     },
+    "//#test:surfaces": {
+      "cache": false
+    },
     "//#typecheck:scripts": {
       "outputs": [".cache/tsbuildinfo.json"]
     },

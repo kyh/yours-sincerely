@@ -68,28 +68,6 @@ test("liking the same post twice is a no-op, not a 500", { skip: dbSuiteSkip }, 
   }
 });
 
-test("flagging the same post twice is a no-op, not a 500", { skip: dbSuiteSkip }, async () => {
-  const fixture = await createFixture();
-
-  try {
-    const first = await fixture.caller.flag.createFlag({ postId: fixture.postId });
-    const second = await fixture.caller.flag.createFlag({ postId: fixture.postId });
-
-    assert.equal(first.flag.postId, fixture.postId);
-    assert.equal(second.flag.postId, fixture.postId);
-    assert.equal(second.flag.postId, fixture.postId);
-
-    const rows = await db
-      .select()
-      .from(flag)
-      .where(and(eq(flag.postId, fixture.postId), eq(flag.userId, fixture.actorId)));
-
-    assert.equal(rows.length, 1);
-  } finally {
-    await fixture.cleanup();
-  }
-});
-
 test("blocking the same author twice is a no-op, not a 500", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
 
@@ -122,7 +100,7 @@ test(
       await db.delete(post).where(eq(post.id, fixture.postId));
 
       await assert.rejects(
-        fixture.caller.flag.createFlag({ postId: fixture.postId }),
+        fixture.caller.flag.reportPost({ postId: fixture.postId }),
         (error) => error instanceof ORPCError && error.code === "NOT_FOUND",
       );
       await assert.rejects(
@@ -158,7 +136,7 @@ test("mutations hand back only the keys they mean to", { skip: dbSuiteSkip }, as
   const fixture = await createFixture();
 
   try {
-    assert.deepEqual(await fixture.caller.flag.createFlag({ postId: fixture.postId }), {
+    assert.deepEqual(await fixture.caller.flag.reportPost({ postId: fixture.postId }), {
       flag: { postId: fixture.postId },
     });
 

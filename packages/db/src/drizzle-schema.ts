@@ -260,7 +260,7 @@ export const flag = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     postId: text().notNull(),
-    /** Set by a report (`flag.reportPost`); NULL on a bare flag and on every flag older than reports. */
+    /** Set by a report (`flag.reportPost`); NULL when the reporter gave none and on every flag older than reports. */
     reason: flagReason(),
     resolved: boolean().default(false).notNull(),
     updatedAt: timestamp({ mode: "string", precision: 3 })

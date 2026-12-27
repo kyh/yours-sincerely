@@ -60,7 +60,7 @@ test(
         forbidden,
       );
       await assert.rejects(caller.like.createLike({ postId }), forbidden);
-      await assert.rejects(caller.flag.createFlag({ postId }), forbidden);
+      await assert.rejects(caller.flag.reportPost({ postId }), forbidden);
       await assert.rejects(caller.block.createBlock({ blockingId: authorId }), forbidden);
       await assert.rejects(caller.user.updateUser({ displayName: "Renamed" }), forbidden);
       await assert.rejects(

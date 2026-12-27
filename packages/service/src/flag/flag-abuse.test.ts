@@ -77,10 +77,10 @@ const createFixture = async (flaggerKinds: Flagger["kind"][]) => {
   return { authorId, cleanup, flaggers, postId, reader };
 };
 
-const flagWith = async (fixture: Awaited<ReturnType<typeof createFixture>>, reason?: string) => {
+const flagWith = async (fixture: Awaited<ReturnType<typeof createFixture>>) => {
   await inSequence(fixture.flaggers, async (flagger) => {
     const caller = await callerFor(flagger.id);
-    await caller.flag.createFlag({ postId: fixture.postId, reason });
+    await caller.flag.reportPost({ postId: fixture.postId });
   });
 };
 
@@ -180,21 +180,6 @@ test("the feed and the permalink agree on what is hidden", { skip: dbSuiteSkip }
 
     assert.equal(inFeed, false);
     assert.equal(servedAtPermalink, false);
-  } finally {
-    await fixture.cleanup();
-  }
-});
-
-test("a flag's reason is persisted to Flag.comment", { skip: dbSuiteSkip }, async () => {
-  const fixture = await createFixture(["registered"]);
-
-  try {
-    await flagWith(fixture, "  This is harassment  ");
-
-    const rows = await db.select().from(flag).where(eq(flag.postId, fixture.postId));
-    const [row] = rows;
-    assert.ok(row);
-    assert.equal(row.comment, "This is harassment");
   } finally {
     await fixture.cleanup();
   }

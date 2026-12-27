@@ -73,7 +73,7 @@ test(
       assert.ok(late);
 
       try {
-        await late.flag.createFlag({ postId: fixture.letterId });
+        await late.flag.reportPost({ postId: fixture.letterId });
 
         await assert.rejects(fixture.adminCaller.admin.dismissReports(seen), { code: "CONFLICT" });
 
@@ -247,7 +247,7 @@ test(
 
     try {
       await Promise.all(
-        first.map(async (caller) => await caller.flag.createFlag({ postId: fixture.letterId })),
+        first.map(async (caller) => await caller.flag.reportPost({ postId: fixture.letterId })),
       );
 
       const { posts } = await fixture.adminCaller.admin.listPosts({ userId: fixture.authorId });
@@ -276,7 +276,7 @@ test(
         [[0, "PUBLISHED", null, false]],
       );
 
-      await late.flag.createFlag({ postId: fixture.letterId });
+      await late.flag.reportPost({ postId: fixture.letterId });
 
       const { post: forReader } = await late.post.getPost({ postId: fixture.letterId });
       assert.equal(forReader.id, fixture.letterId);

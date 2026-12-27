@@ -137,6 +137,11 @@ The surfaces here:
 - **Web alone**: admin. **Native alone**: push notifications.
 - **`apps/mobile`** loads the live site and gets no features of its own.
 
+`scripts/surface-parity.test.ts` holds web and native to this in `pnpm test`: it fails when an app
+doesn't call a contract procedure, or lacks a page the other has, unless its exceptions give the
+reason, and when an exception stops being true. It sees calls and pages, not form fields or
+device-only features such as sharing: check those by hand.
+
 ## Rules that matter
 
 - **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: development, tooling, drizzle, orpc, nextjs, ui, testing, expo) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
