@@ -27,6 +27,7 @@
     "./server-date": "./src/server-date.ts",
     "./site/mobile-identity": "./src/site/mobile-identity.ts",
     "./site/site": "./src/site/site.ts",
+    "./surface-parity": "./src/surface-parity.ts",
     "./user/user-calendar": "./src/user/user-calendar.ts",
     "./user/user-display": "./src/user/user-display.ts",
     "./user/user-schema": "./src/user/user-schema.ts"

@@ -128,18 +128,17 @@ The same text in every kyh repo with more than one way in, up to the list of sur
 - **Define it once, in the contract**: input, output, permission, errors. A command and a tool for
   the same thing share its name and field names.
 - **The words move too**: docs, skills, tool descriptions, `--help`, `/llms.txt`.
-- **A gap needs its reason in the list.** Fix one your change caused; report any other.
+- **A gap needs its reason, in the surface's parity test.** The test fails on a capability the
+  surface lacks, or has alone, without one. Fix a gap your change caused; report any other.
 
-The surfaces here:
+The surfaces here, each held to `@repo/contract` by its parity test (`git ls-files '*parity.test.ts'`):
 
 - **Web and native** (`apps/web`, `apps/expo`): the same features on the same procedures, each with its
   own UI.
 - **Web alone**: admin. **Native alone**: push notifications.
 - **`apps/mobile`** loads the live site and gets no features of its own.
 
-`scripts/surface-parity.test.ts` holds web and native to this in `pnpm test`: it fails when an app
-doesn't call a contract procedure, or lacks a page the other has, unless its exceptions give the
-reason, and when an exception stops being true. It sees calls and pages, not form fields or
+The tests read each app's source for the procedures it calls. They don't see form fields or
 device-only features such as sharing: check those by hand.
 
 ## Rules that matter
