@@ -17,7 +17,8 @@
         "POSTGRES_URL",
         "REPORT_EMAIL_TO",
         "RESEND_API_KEY",
-        "RESET_LINK_ORIGIN"
+        "RESET_LINK_ORIGIN",
+        "SUPPORT_REPLY_USER_ID"
       ]
     },
     "dev": {

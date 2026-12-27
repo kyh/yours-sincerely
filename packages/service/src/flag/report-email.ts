@@ -3,6 +3,7 @@ import type { FlagReason } from "@repo/contract/flag/flag-schema";
 import type { PostStatus } from "@repo/contract/post/post-schema";
 
 import type { EmailMessage } from "../email/email-core.ts";
+import { escapeHtml } from "../email/escape-html.ts";
 
 export interface ReportedPost {
   id: string;
@@ -27,14 +28,6 @@ export interface PostReport {
   details?: string | undefined;
   contactEmail?: string | undefined;
 }
-
-const escapeHtml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 
 const reporterSummary = (reporter: Reporter) => {
   if (reporter.email !== null) {

@@ -1,12 +1,10 @@
 import { flag } from "@repo/db/drizzle-schema";
 import { ORPCError } from "@orpc/server";
-import { Resend } from "resend";
 
 import { createUserIfNotExists } from "../auth/auth-utils.ts";
 import { afterResponse } from "../after-response.ts";
-import { deliverEmail } from "../email/email-core.ts";
-import type { EmailMessage } from "../email/email-core.ts";
-import { EMAIL_MODE, env } from "../env.ts";
+import { sendOperatorEmail } from "../email/operator-email.ts";
+import { env } from "../env.ts";
 import { recordReport } from "../moderation/apply-moderation.ts";
 import { os } from "../orpc.ts";
 import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
@@ -14,16 +12,6 @@ import { enforceRateLimits, rateLimitIpKey } from "../rate-limit/rate-limit.ts";
 import { buildReportEmail } from "./report-email.ts";
 
 const postNotFound = () => new ORPCError("NOT_FOUND", { message: "Post not found" });
-
-const sendReportEmail = async (message: EmailMessage) => {
-  if (EMAIL_MODE.kind === "resend") {
-    await deliverEmail(new Resend(EMAIL_MODE.apiKey).emails, message);
-  } else if (EMAIL_MODE.kind === "log") {
-    console.info(
-      `[report-email] not sent (no RESEND_API_KEY), logged here:\n${message.text ?? ""}`,
-    );
-  }
-};
 
 export const flagRouter = {
   createFlag: os.flag.createFlag.handler(async ({ context, input }) => {
@@ -111,7 +99,7 @@ export const flagRouter = {
 
     await afterResponse(async () => {
       try {
-        await sendReportEmail(message);
+        await sendOperatorEmail("report-email", message);
       } catch (error) {
         console.error("[report-email] failed; the report is stored in Flag", error);
       }

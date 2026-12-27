@@ -23,6 +23,8 @@ export const envSchema = z.object({
     .transform((value) => value ?? WEB_ORIGIN)
     .pipe(z.url())
     .catch(WEB_ORIGIN),
+  /** The account that answers a writer who may be at risk. Empty turns it off. */
+  SUPPORT_REPLY_USER_ID: optionalSetting,
 });
 
 export const env = envSchema.parse({
@@ -31,6 +33,7 @@ export const env = envSchema.parse({
   REPORT_EMAIL_TO: process.env.REPORT_EMAIL_TO,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESET_LINK_ORIGIN: process.env.RESET_LINK_ORIGIN,
+  SUPPORT_REPLY_USER_ID: process.env.SUPPORT_REPLY_USER_ID,
 });
 
 export const EMAIL_MODE = emailModeOf(env.RESEND_API_KEY, process.env.NODE_ENV === "production");

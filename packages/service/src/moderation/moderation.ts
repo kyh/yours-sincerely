@@ -1,10 +1,9 @@
-import OpenAI from "openai";
 import { ContentFilterFinishReasonError } from "openai/error";
 import { zodResponseFormat } from "openai/helpers/zod";
 import type { Db } from "@repo/db/drizzle-client";
-import { getVercelOidcToken } from "@vercel/oidc";
 
-import { env, MODERATION_ENABLED } from "../env.ts";
+import { createGatewayClient, LETTER_MODEL } from "../ai/gateway.ts";
+import { MODERATION_ENABLED } from "../env.ts";
 import { applyModeration } from "./apply-moderation.ts";
 import type { ModerationDependencies } from "./moderation-core.ts";
 import {
@@ -16,23 +15,12 @@ import {
   verdictFromChoice,
 } from "./moderation-core.ts";
 
-const AI_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
-
-const MODERATION_MODEL = "openai/gpt-6-luna";
-
 const MODERATION_TIMEOUT_MS = 4000;
 
 const RECHECK_TIMEOUT_MS = 20_000;
 
-const gatewayToken = async () => env.AI_GATEWAY_API_KEY ?? (await getVercelOidcToken());
-
 const classifyWithin = (timeout: number) => async (content: string) => {
-  const gateway = new OpenAI({
-    apiKey: await gatewayToken(),
-    baseURL: AI_GATEWAY_URL,
-    maxRetries: 0,
-    timeout,
-  });
+  const gateway = await createGatewayClient(timeout);
 
   try {
     const completion = await gateway.chat.completions.parse({
@@ -41,7 +29,7 @@ const classifyWithin = (timeout: number) => async (content: string) => {
         { content: MODERATION_SYSTEM_PROMPT, role: "system" },
         { content: moderationUserMessage(content), role: "user" },
       ],
-      model: MODERATION_MODEL,
+      model: LETTER_MODEL,
       reasoning_effort: "low",
       response_format: zodResponseFormat(moderationVerdict, "moderation_verdict"),
     });
