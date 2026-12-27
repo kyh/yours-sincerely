@@ -117,6 +117,26 @@ Don't stop at typecheck and tests. Exercise the flow and look at the result.
 
 `apps/mobile` is `android/`, `ios/` and a Capacitor config; it has no `src/`, no typecheck and no tests, so `pnpm verify` structurally cannot cover it. It is **not** dead code — see "Architecture decisions" below. For Expo, see `apps/expo/AGENTS.md`.
 
+## Surface parity
+
+The same text in every kyh repo with more than one way in, up to the list of surfaces: change it in
+`kyh/init` first, then copy it out.
+
+- **A capability ships on every surface in the same change.** A surface is a way in to the product:
+  an app, a command, a tool, an API, a published package. Adding, renaming or removing something, go
+  through the list below and say in the PR what changed on each.
+- **Define it once, in the contract**: input, output, permission, errors. A command and a tool for
+  the same thing share its name and field names.
+- **The words move too**: docs, skills, tool descriptions, `--help`, `/llms.txt`.
+- **A gap needs its reason in the list.** Fix one your change caused; report any other.
+
+The surfaces here:
+
+- **Web and native** (`apps/web`, `apps/expo`): the same features on the same procedures, each with its
+  own UI.
+- **Web alone**: admin. **Native alone**: push notifications.
+- **`apps/mobile`** loads the live site and gets no features of its own.
+
 ## Rules that matter
 
 - **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: development, tooling, drizzle, orpc, nextjs, ui, testing, expo) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
