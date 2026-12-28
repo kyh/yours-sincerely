@@ -38,10 +38,12 @@ export const afterSessionChanged = async () => {
 export const afterProfileUpdated = async () =>
   await Promise.all([refreshProfileData(), refreshWorkspaceIdentity()]);
 
-/** The like's response already carried the post's new state, which the like
-    handlers wrote into the cache: mark it stale, don't refetch, because
-    refetching an infinite query walks every loaded page in series, one round
-    trip per page. */
+/**
+ * The like's response already carried the post's new state, which the like
+ * handlers wrote into the cache: mark it stale, don't refetch, because
+ * refetching an infinite query walks every loaded page in series, one round
+ * trip per page.
+ */
 export const afterLikeSettled = async () =>
   await Promise.all([
     queryClient.invalidateQueries({
@@ -62,9 +64,11 @@ export const afterPostCreated = async () =>
     refreshProfileData(),
   ]);
 
-/** The letter leaves the feed and its author's profile counts change. Unlike
-    web, its own query refetches too: the permalink screen stays put and turns
-    into "This letter is gone". */
+/**
+ * The letter leaves the feed and its author's profile counts change. Unlike
+ * web, its own query refetches too: the permalink screen stays put and turns
+ * into "This letter is gone".
+ */
 export const afterPostDeleted = async () =>
   await Promise.all([refreshPostContent(), refreshProfileData()]);
 
@@ -72,9 +76,11 @@ export const afterPostDeleted = async () =>
 export const afterPostFlagged = async () =>
   await Promise.all([refreshPostContent(), refreshWorkspaceIdentityIfAnonymous()]);
 
-/** Blocking or unblocking changes both the viewer's block inventory and which
-    letters the feed is allowed to show them. Refresh both, or an unblocked author
-    stays invisible until the app is restarted. */
+/**
+ * Blocking or unblocking changes both the viewer's block inventory and which
+ * letters the feed is allowed to show them. Refresh both, or an unblocked author
+ * stays invisible until the app is restarted.
+ */
 export const afterBlocksChanged = async () =>
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: orpc.block.listBlocks.key() }),

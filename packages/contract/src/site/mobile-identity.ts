@@ -10,9 +10,11 @@ export const MOBILE_ANDROID_CERT_SHA256_FINGERPRINTS = Object.freeze([
 
 export const WEB_HOST = "yourssincerely.org";
 
-/** Route prefixes the mobile app handles as universal/app links. iOS AASA
-    patterns and Android intent filters both derive from this list — it must
-    match real routes in both apps or deep links break silently. */
+/**
+ * Route prefixes the mobile app handles as universal/app links. iOS AASA
+ * patterns and Android intent filters both derive from this list — it must
+ * match real routes in both apps or deep links break silently.
+ */
 export const MOBILE_DEEP_LINK_PATH_PREFIXES = Object.freeze([
   "/posts/",
   "/profile/",

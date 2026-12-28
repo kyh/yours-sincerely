@@ -13,9 +13,11 @@ export const OG_IMAGE = {
   width: 1920,
 } as const;
 
-/** The og:video, rendered by `pnpm og:video` (`apps/web/scripts/og-video.ts`):
-    beside the logo icon and tagline, a letter card arrives, writes, is liked,
-    and its ink fades word by word before the card floats away. */
+/**
+ * The og:video, rendered by `pnpm og:video` (`apps/web/scripts/og-video.ts`):
+ * beside the logo icon and tagline, a letter card arrives, writes, is liked,
+ * and its ink fades word by word before the card floats away.
+ */
 export const OG_VIDEO = {
   description:
     "Beside the Yours Sincerely icon and tagline, a letter card springs into place, a love letter writes itself and is signed and liked, then its disappearing ink lifts away word by word as the expiry ring runs out and the empty card floats off.",
@@ -48,8 +50,10 @@ export interface PageCard {
   description: string;
 }
 
-/** The standing pages that get a share card of their own, drawn at
-    `/api/og/page/<key>`. The home page keeps `og.jpg`. */
+/**
+ * The standing pages that get a share card of their own, drawn at
+ * `/api/og/page/<key>`. The home page keeps `og.jpg`.
+ */
 export const PAGE_CARDS = {
   about: {
     description:
@@ -89,8 +93,10 @@ interface PageMetadataInput {
 const shareImage = (card: ShareCardImage | undefined) =>
   card ? { ...SHARE_CARD_SIZE, alt: card.alt, url: card.url } : OG_IMAGE;
 
-/** Child metadata replaces the root's `openGraph` and `twitter` wholesale, so a
-    page that needs its own `og:url` restates every field here once. */
+/**
+ * Child metadata replaces the root's `openGraph` and `twitter` wholesale, so a
+ * page that needs its own `og:url` restates every field here once.
+ */
 export const pageMetadata: (input: PageMetadataInput) => Metadata = ({
   path,
   title,
@@ -177,8 +183,10 @@ export interface SeoLetter {
 export const letterPath = (id: string) => `/posts/${id}`;
 export const letterImagePath = (id: string) => `/api/og/letter/${encodeURIComponent(id)}`;
 
-/** A letter whose ink has faded (past the feed window) keeps its permalink, but
-    is no longer offered to search engines or quoted in share cards. */
+/**
+ * A letter whose ink has faded (past the feed window) keeps its permalink, but
+ * is no longer offered to search engines or quoted in share cards.
+ */
 export const isLetterIndexable = (letter: Pick<SeoLetter, "createdAt">, now = new Date()) =>
   !getExpiryProgress(letter.createdAt, now).isExpired;
 

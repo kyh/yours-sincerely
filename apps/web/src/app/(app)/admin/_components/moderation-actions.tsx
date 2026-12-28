@@ -176,8 +176,10 @@ export const BanToggle = ({
   return disabled ? <UnbanUserButton {...props} /> : <BanUserButton {...props} />;
 };
 
-/** Publishes a held or hidden letter for everyone and clears its reports, so
-    the same reports can't hold it again. */
+/**
+ * Publishes a held or hidden letter for everyone and clears its reports, so
+ * the same reports can't hold it again.
+ */
 export const RestorePostButton = ({ postId }: { postId: string }) => {
   const queryClient = useQueryClient();
 
@@ -207,9 +209,11 @@ export const RestorePostButton = ({ postId }: { postId: string }) => {
   );
 };
 
-/** Clears the reports on a letter that is still showing. Refused if it was
-    held or hidden, or reported again, since the queue loaded, which refreshes
-    the queue. */
+/**
+ * Clears the reports on a letter that is still showing. Refused if it was
+ * held or hidden, or reported again, since the queue loaded, which refreshes
+ * the queue.
+ */
 export const DismissReportsButton = ({
   postId,
   reportsSeenAt,
@@ -248,8 +252,10 @@ export const DismissReportsButton = ({
   );
 };
 
-/** Keeps a letter out of view for everyone but its writer, and closes its
-    reports. */
+/**
+ * Keeps a letter out of view for everyone but its writer, and closes its
+ * reports.
+ */
 export const HidePostButton = ({ postId }: { postId: string }) => {
   const queryClient = useQueryClient();
 

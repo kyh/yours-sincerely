@@ -68,8 +68,10 @@ export const copyLegacySession: (
   return "copied";
 };
 
-/** Runs once per cold start. Returns whether the stored session's provenance
-    is the legacy jar — only then may finalization later clear that jar. */
+/**
+ * Runs once per cold start. Returns whether the stored session's provenance
+ * is the legacy jar — only then may finalization later clear that jar.
+ */
 export const migrateLegacySession: (
   deps: MigrateLegacySessionDependencies,
 ) => Promise<{ result: MigrateLegacySessionResult; legacyProvenance: boolean }> = async (deps) => {
@@ -128,11 +130,13 @@ export const finalizeLegacySession: (
   return "cleared";
 };
 
-/** The user ended their session on this device (sign-out, account deletion).
-    Until finalization has run, the next cold start would copy the legacy
-    cookie again and silently sign them back in — so reach the terminal
-    checkpoint now. Clearing the jar is best-effort: the checkpoint alone is
-    what stops the resurrection, and a cookie nothing reads is harmless. */
+/**
+ * The user ended their session on this device (sign-out, account deletion).
+ * Until finalization has run, the next cold start would copy the legacy
+ * cookie again and silently sign them back in — so reach the terminal
+ * checkpoint now. Clearing the jar is best-effort: the checkpoint alone is
+ * what stops the resurrection, and a cookie nothing reads is harmless.
+ */
 export const retireLegacySession: (
   deps: RetireLegacySessionDependencies,
 ) => Promise<"retired" | "already-complete"> = async (deps) => {

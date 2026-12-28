@@ -10,13 +10,15 @@ import { AnimatedView } from "#/lib/css-interop.ts";
 import { getAvatarSource } from "#/lib/avatars.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 
-/** Deterministic avatar — same hash as web, rendered from bundled SVGs.
-    Web recolors the line art for dark themes via `dark:invert`; expo-image
-    has no filter equivalent, but the avatars are monochrome (black on
-    transparent), so `tintColor` — which recolors every non-transparent
-    pixel — reproduces the same result as inverting a pure-black source.
-    Shows initials on a muted circle until the avatar image loads, mirroring
-    the web AvatarFallback. */
+/**
+ * Deterministic avatar — same hash as web, rendered from bundled SVGs.
+ * Web recolors the line art for dark themes via `dark:invert`; expo-image
+ * has no filter equivalent, but the avatars are monochrome (black on
+ * transparent), so `tintColor` — which recolors every non-transparent
+ * pixel — reproduces the same result as inverting a pure-black source.
+ * Shows initials on a muted circle until the avatar image loads, mirroring
+ * the web AvatarFallback.
+ */
 interface Props {
   name?: string;
   src?: string;

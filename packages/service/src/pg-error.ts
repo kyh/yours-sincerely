@@ -15,10 +15,12 @@ const isRejectedQuery = (
 export const pgErrorCode = (cause: unknown) =>
   isRejectedQuery(cause) ? cause.cause.code : undefined;
 
-/** Awaits a write and, when Postgres rejects it with `code`, throws `toError()` in
-    its place. oRPC reports any other error as INTERNAL_SERVER_ERROR and the route
-    logs it as a fault, so an expected race (the letter was just deleted, the email
-    was just taken) would otherwise look to the client exactly like a server bug. */
+/**
+ * Awaits a write and, when Postgres rejects it with `code`, throws `toError()` in
+ * its place. oRPC reports any other error as INTERNAL_SERVER_ERROR and the route
+ * logs it as a fault, so an expected race (the letter was just deleted, the email
+ * was just taken) would otherwise look to the client exactly like a server bug.
+ */
 export const rethrowPgError = async <T>(
   write: PromiseLike<T>,
   code: string,

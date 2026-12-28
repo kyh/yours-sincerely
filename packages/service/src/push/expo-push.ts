@@ -9,9 +9,11 @@ import type { PushMessage } from "./expo-push-core.ts";
 
 const expo = new Expo({ accessToken: env.EXPO_ACCESS_TOKEN });
 
-/** The user's tokens still worth sending to. Rows idle past the cut-off are
-    deleted on the way, so a dead device stops costing a send the first time it
-    would have been paid for. */
+/**
+ * The user's tokens still worth sending to. Rows idle past the cut-off are
+ * deleted on the way, so a dead device stops costing a send the first time it
+ * would have been paid for.
+ */
 export const findLivePushTokens = async (userId: string) => {
   await db
     .delete(pushToken)

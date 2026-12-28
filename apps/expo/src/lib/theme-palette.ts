@@ -1,9 +1,11 @@
 import type { ResolvedThemeId } from "@repo/contract/client/preferences";
 
-/** Raw palette values for props NativeWind classes can't reach
-    (placeholderTextColor, SVG fills, navigation themes, spinners).
-    `theme-palette.test.ts` holds these equal to the variables in
-    src/styles.css, which is the copy NativeWind compiles. */
+/**
+ * Raw palette values for props NativeWind classes can't reach
+ * (placeholderTextColor, SVG fills, navigation themes, spinners).
+ * `theme-palette.test.ts` holds these equal to the variables in
+ * src/styles.css, which is the copy NativeWind compiles.
+ */
 export interface ThemeColors {
   background: string;
   foreground: string;

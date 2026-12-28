@@ -8,9 +8,11 @@ type Permission = `${PermissionStatus}`;
  */
 type RegistrationPhase = "idle" | "registering" | "retrying" | "failed";
 
-/** Push registration state for one account. The coordinator holding it stays
-    mounted across account changes, so a registration still in flight for the
-    previous account must not write into the next one's state. */
+/**
+ * Push registration state for one account. The coordinator holding it stays
+ * mounted across account changes, so a registration still in flight for the
+ * previous account must not write into the next one's state.
+ */
 interface PushSession {
   userId: string | null;
   expoPushToken: string | null;
@@ -27,8 +29,10 @@ type AccountEvent =
   | { type: "registered"; userId: string; token: string }
   | { type: "registrationFailed"; userId: string };
 
-/** Every event but `accountChanged` names the account it is for, and lands
-    only while that account still owns the session. */
+/**
+ * Every event but `accountChanged` names the account it is for, and lands
+ * only while that account still owns the session.
+ */
 type PushSessionEvent = { type: "accountChanged"; userId: string | null } | AccountEvent;
 
 export const createPushSession: (userId: string | null) => PushSession = (userId) => ({
@@ -108,8 +112,10 @@ const promptAction = {
   undetermined: "enable",
 } as const satisfies Record<Permission, string>;
 
-/** What the registration banner offers, or `null` while it stays hidden:
-    before the permission is known, and once a granted device has registered. */
+/**
+ * What the registration banner offers, or `null` while it stays hidden:
+ * before the permission is known, and once a granted device has registered.
+ */
 export const getPushPrompt = ({
   permission,
   registration,

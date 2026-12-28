@@ -2,13 +2,15 @@ import { defineRelations } from "drizzle-orm";
 
 import * as schema from "./drizzle-schema.ts";
 
-/** The one relation graph, keyed by the schema's export names. `drizzle-client.ts`
-    hands it to `drizzle()`, which is what makes `db.query.<table>` exist.
-
-    Where two relations point at the same table — a block's blocker and blocking
-    user, a notification's comment and letter, a post's parent and children — the
-    `alias` pairs each `one` with its reverse `many`, and the `many` also spells
-    its `from`/`to` so nothing is left to inference. */
+/**
+ * The one relation graph, keyed by the schema's export names. `drizzle-client.ts`
+ * hands it to `drizzle()`, which is what makes `db.query.<table>` exist.
+ *
+ * Where two relations point at the same table — a block's blocker and blocking
+ * user, a notification's comment and letter, a post's parent and children — the
+ * `alias` pairs each `one` with its reverse `many`, and the `many` also spells
+ * its `from`/`to` so nothing is left to inference.
+ */
 export const relations = defineRelations(schema, (r) => ({
   block: {
     user_blockerId: r.one.user({

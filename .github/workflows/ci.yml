@@ -42,11 +42,11 @@ jobs:
         ports:
           - 5432:5432
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/setup@v2.1.0
+      - uses: pnpm/setup@v3.2.0
         id: pnpm
         with:
           cache: true
@@ -118,11 +118,11 @@ jobs:
         ports:
           - 5432:5432
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/setup@v2.1.0
+      - uses: pnpm/setup@v3.2.0
         id: pnpm
         with:
           cache: true
@@ -167,7 +167,7 @@ jobs:
   lockfile:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 

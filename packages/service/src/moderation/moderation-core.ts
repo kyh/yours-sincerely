@@ -13,8 +13,10 @@ const MODERATION_CATEGORIES = [
   "other",
 ] as const;
 
-/** What the model answers. Kept flat and free of string constraints so it fits
-    structured outputs' supported JSON Schema subset. */
+/**
+ * What the model answers. Kept flat and free of string constraints so it fits
+ * structured outputs' supported JSON Schema subset.
+ */
 export const moderationVerdict = z.object({
   allowed: z.boolean(),
   category: z.enum(MODERATION_CATEGORIES),
@@ -41,18 +43,22 @@ Answer with allowed, category ("none" when allowed) and a reason of at most 20 w
 /** The model's input: the letter as data, fenced so it cannot pose as the prompt. */
 export const moderationUserMessage = (content: string) => `<letter>\n${content}\n</letter>`;
 
-/** The fields of a parsed chat completion choice that decide the verdict.
-    OpenAI sends `refusal: null` with an ordinary answer; the AI Gateway may
-    leave the key out, although the SDK types it as always there. */
+/**
+ * The fields of a parsed chat completion choice that decide the verdict.
+ * OpenAI sends `refusal: null` with an ordinary answer; the AI Gateway may
+ * leave the key out, although the SDK types it as always there.
+ */
 export interface ClassifierChoice {
   finish_reason: string | null;
   message: { parsed: ModerationVerdict | null; refusal?: string | null };
 }
 
-/** Turns a model answer into a verdict. A refusal or a provider content filter
-    means the letter itself tripped the model's own safety checks, so it is
-    held; an answer that did not parse is an error, and errors fail open. Only
-    refusal text is a refusal: a missing, null or empty one is not. */
+/**
+ * Turns a model answer into a verdict. A refusal or a provider content filter
+ * means the letter itself tripped the model's own safety checks, so it is
+ * held; an answer that did not parse is an error, and errors fail open. Only
+ * refusal text is a refusal: a missing, null or empty one is not.
+ */
 export const verdictFromChoice = (choice: ClassifierChoice) => {
   const refusal = choice.message.refusal ?? "";
 

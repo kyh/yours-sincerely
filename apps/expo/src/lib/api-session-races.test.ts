@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { setImmediate } from "node:timers/promises";
-import { it } from "node:test";
+import { it, mock } from "node:test";
 import { inSequence } from "@repo/contract/in-sequence";
 
 interface Settlement {
@@ -15,102 +15,103 @@ interface PendingRequest {
   reject: (error: Error) => void;
 }
 
-it("keeps identity changes ordered without serializing ordinary reads", async (context) => {
-  const persisted = new Map<string, string>();
-  let writeError: Error | null = null;
-  let retirementError: Error | null = null;
-  let delayDeletion = false;
-  let delayRetirement = false;
-  let deletionCount = 0;
-  const pendingDeletions: (() => void)[] = [];
-  const pendingRetirements: (() => void)[] = [];
-  context.mock.module("expo-secure-store", {
-    exports: {
-      deleteItemAsync: async (key: string) => {
-        deletionCount += 1;
+const persisted = new Map<string, string>();
+let writeError: Error | null = null;
+let retirementError: Error | null = null;
+let delayDeletion = false;
+let delayRetirement = false;
+let deletionCount = 0;
+const pendingDeletions: (() => void)[] = [];
+const pendingRetirements: (() => void)[] = [];
 
-        if (delayDeletion) {
-          const released = new EventTarget();
-          pendingDeletions.push(() => {
-            released.dispatchEvent(new Event("release"));
-          });
-          await once(released, "release");
-        }
+mock.module("expo-secure-store", {
+  exports: {
+    deleteItemAsync: async (key: string) => {
+      deletionCount += 1;
 
-        persisted.delete(key);
-      },
-      getItem: (key: string) => persisted.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        if (writeError !== null) {
-          throw writeError;
-        }
-
-        persisted.set(key, value);
-      },
-    },
-  });
-  context.mock.module("./legacy-session-migration.ts", {
-    exports: {
-      ensureLegacySessionMigrated: async () => await Promise.resolve("complete"),
-      retireLegacySessionMigration: async () => {
-        if (retirementError !== null) {
-          throw retirementError;
-        }
-
-        if (delayRetirement) {
-          const released = new EventTarget();
-          pendingRetirements.push(() => {
-            released.dispatchEvent(new Event("release"));
-          });
-          await once(released, "release");
-        }
-      },
-    },
-  });
-  const pending: PendingRequest[] = [];
-  context.mock.method(
-    globalThis,
-    "fetch",
-    async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
-      const settled = new EventTarget();
-      let headers: Record<string, string> = {};
-      const outcome: Settlement = { failure: null };
-      pending.push({
-        cookie: new Headers(init?.headers).get("cookie"),
-        pathname: new URL(input instanceof Request ? input.url : input).pathname,
-        reject: (error) => {
-          outcome.failure = error;
-          settled.dispatchEvent(new Event("settle"));
-        },
-        respond: (cookie) => {
-          headers = cookie === undefined ? {} : { "set-cookie": cookie };
-          settled.dispatchEvent(new Event("settle"));
-        },
-      });
-      await once(settled, "settle");
-
-      if (outcome.failure !== null) {
-        throw outcome.failure;
+      if (delayDeletion) {
+        const released = new EventTarget();
+        pendingDeletions.push(() => {
+          released.dispatchEvent(new Event("release"));
+        });
+        await once(released, "release");
       }
 
-      return new Response("{}", { headers });
+      persisted.delete(key);
     },
-  );
-  const { fetchWithSession } = await import("./api-fetch.ts");
+    getItem: (key: string) => persisted.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (writeError !== null) {
+        throw writeError;
+      }
 
-  const { deleteSessionCookie, getSessionCookie, setSessionCookie } =
-    await import("./session-store.ts");
+      persisted.set(key, value);
+    },
+  },
+});
 
-  const request = async (procedure: string) =>
-    await fetchWithSession(`https://yourssincerely.org/api/orpc/${procedure}`, { method: "POST" });
+mock.module("./legacy-session-migration.ts", {
+  exports: {
+    ensureLegacySessionMigrated: async () => await Promise.resolve("complete"),
+    retireLegacySessionMigration: async () => {
+      if (retirementError !== null) {
+        throw retirementError;
+      }
 
-  const requestAt = (index: number) => {
-    const value = pending[index];
-    assert.ok(value);
+      if (delayRetirement) {
+        const released = new EventTarget();
+        pendingRetirements.push(() => {
+          released.dispatchEvent(new Event("release"));
+        });
+        await once(released, "release");
+      }
+    },
+  },
+});
 
-    return value;
-  };
+const pending: PendingRequest[] = [];
 
+mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+  const settled = new EventTarget();
+  let headers: Record<string, string> = {};
+  const outcome: Settlement = { failure: null };
+  pending.push({
+    cookie: new Headers(init?.headers).get("cookie"),
+    pathname: new URL(input instanceof Request ? input.url : input).pathname,
+    reject: (error) => {
+      outcome.failure = error;
+      settled.dispatchEvent(new Event("settle"));
+    },
+    respond: (cookie) => {
+      headers = cookie === undefined ? {} : { "set-cookie": cookie };
+      settled.dispatchEvent(new Event("settle"));
+    },
+  });
+  await once(settled, "settle");
+
+  if (outcome.failure !== null) {
+    throw outcome.failure;
+  }
+
+  return new Response("{}", { headers });
+});
+
+const { fetchWithSession } = await import("./api-fetch.ts");
+
+const { deleteSessionCookie, getSessionCookie, setSessionCookie } =
+  await import("./session-store.ts");
+
+const request = async (procedure: string) =>
+  await fetchWithSession(`https://yourssincerely.org/api/orpc/${procedure}`, { method: "POST" });
+
+const requestAt = (index: number) => {
+  const value = pending[index];
+  assert.ok(value);
+
+  return value;
+};
+
+it("keeps identity changes ordered without serializing ordinary reads", async (context) => {
   await context.test("caller headers cannot override the stored session", async () => {
     const url = "https://yourssincerely.org/api/orpc/auth/workspace";
     const requestInput = new Request(url, { headers: { cookie: "__session=caller" } });

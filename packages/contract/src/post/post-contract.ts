@@ -10,8 +10,10 @@ import {
   getPostsByUserInput,
 } from "./post-schema.ts";
 
-/** A row of the `Feed` view plus the viewer's like. The view holds root posts
-    only, so `parentId` is always null here. */
+/**
+ * A row of the `Feed` view plus the viewer's like. The view holds root posts
+ * only, so `parentId` is always null here.
+ */
 export interface FeedPost {
   commentCount: number;
   content: string;
@@ -54,9 +56,11 @@ interface CreatedPost {
   userId: string;
 }
 
-/** Outputs are `type<T>()`, not zod: they are checked at compile time against
-    each handler's return and pass through untouched at runtime, so declaring
-    them adds no validation, no stripping and no cost to the wire. */
+/**
+ * Outputs are `type<T>()`, not zod: they are checked at compile time against
+ * each handler's return and pass through untouched at runtime, so declaring
+ * them adds no validation, no stripping and no cost to the wire.
+ */
 export const postContract = {
   createPost: mintingBase.input(createPostInput).output(type<{ post: CreatedPost | undefined }>()),
   deletePost: protectedBase

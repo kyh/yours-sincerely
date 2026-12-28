@@ -46,6 +46,31 @@ export type Flow = AndroidFlow | BrowserFlow;
 
 const SEEN_WITHIN_MS = 30_000;
 
+const CONTROLS_HYDRATED = `(() => {
+  const controls = [...document.querySelectorAll("button, input")];
+
+  return controls.length > 0 && controls.every((control) =>
+    Object.keys(control).some((key) => key.startsWith("__reactProps$")));
+})()`;
+
+const hydrated = async (page: Page) => {
+  await page.waitForFunction(CONTROLS_HYDRATED, undefined, { timeout: SEEN_WITHIN_MS });
+};
+
+/** Opens a page and waits until React answers its controls. */
+export const openHydrated = async (page: Page, url: string) => {
+  const response = await page.goto(url);
+
+  await hydrated(page);
+
+  return response;
+};
+
+const reloadHydrated = async (page: Page) => {
+  await page.reload();
+  await hydrated(page);
+};
+
 const see = async (locator: Locator) => {
   const shown = locator.filter({ visible: true }).first();
 
@@ -134,7 +159,7 @@ export const FLOWS = {
 
       await logOut.click();
       await page.waitForURL(`${baseUrl}/`, { timeout: SEEN_WITHIN_MS });
-      await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
+      await openHydrated(page, `${baseUrl}/settings`);
       await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
       await fillCredentials(page, email, password);
       await page.getByRole("button", { name: "Login" }).click();
@@ -161,7 +186,7 @@ export const FLOWS = {
 
       const blocked = await see(page.getByText("You have blocked this user"));
 
-      await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
+      await openHydrated(page, `${baseUrl}/settings`);
 
       const listed = await see(page.getByRole("listitem").filter({ hasText: "E2E Stranger" }));
 
@@ -202,7 +227,7 @@ export const FLOWS = {
 
       await page.waitForURL(`${baseUrl}/`, { timeout: SEEN_WITHIN_MS });
 
-      const response = await page.goto(letterUrl, { waitUntil: "networkidle" });
+      const response = await openHydrated(page, letterUrl);
 
       if (response?.status() !== 404) {
         throw new Error(`the deleted letter answers HTTP ${response?.status()}, not 404`);
@@ -224,7 +249,7 @@ export const FLOWS = {
 
       await page.getByRole("button", { name: "Delete my account" }).click();
       await page.waitForURL((url) => url.pathname !== "/settings", { timeout: SEEN_WITHIN_MS });
-      await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
+      await openHydrated(page, `${baseUrl}/settings`);
 
       const signIn = page.getByRole("main").getByRole("link", { name: "Sign in" });
 
@@ -248,7 +273,7 @@ export const FLOWS = {
       await page.getByRole("button", { name: "Open menu" }).click();
       await page.getByRole("menuitem", { name: "Layout" }).click();
       await composer.waitFor({ state: "detached", timeout: SEEN_WITHIN_MS });
-      await page.reload({ waitUntil: "networkidle" });
+      await reloadHydrated(page);
 
       return [`after a reload: ${await see(page.getByRole("button", { name: "New Post" }))}`];
     },
@@ -269,7 +294,7 @@ export const FLOWS = {
         throw new Error(`like.createLike answered HTTP ${response.status()}`);
       }
 
-      await page.reload({ waitUntil: "networkidle" });
+      await reloadHydrated(page);
 
       return [
         `after a reload: ${await see(page.getByRole("button", { name: "click to unlike" }))}`,
@@ -353,7 +378,7 @@ export const FLOWS = {
 
       const saved = await see(page.getByText("Profile successfully updated"));
 
-      await page.reload({ waitUntil: "networkidle" });
+      await reloadHydrated(page);
 
       return [saved, `after a reload: ${await name.inputValue()}`];
     },
@@ -376,7 +401,7 @@ export const FLOWS = {
       const published = await publish(page, letterText(stamp));
 
       await see(article(page, letterText(stamp)));
-      await page.reload({ waitUntil: "networkidle" });
+      await reloadHydrated(page);
 
       return [published, `after a reload: ${await see(article(page, letterText(stamp)))}`];
     },

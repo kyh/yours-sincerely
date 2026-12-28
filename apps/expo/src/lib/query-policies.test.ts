@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { getEventListeners, once } from "node:events";
 import { registerHooks } from "node:module";
-import { it } from "node:test";
+import { after, it, mock } from "node:test";
 import { createORPCClient } from "@orpc/client";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
@@ -18,33 +18,35 @@ interface Feed {
   liked: boolean;
 }
 
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { gcTime: Infinity, retry: false, staleTime: Infinity } },
+});
+
+const client: ContractClient = createORPCClient({
+  call: async () => await Promise.reject(new Error("No network in unit tests")),
+});
+
+const orpc = createTanstackQueryUtils(client);
+const apiModule = new URL("api.tsx", import.meta.url).href;
+
+const imports = registerHooks({
+  load: (url, context, nextLoad) =>
+    url === apiModule || url.startsWith(`${apiModule}?`)
+      ? { format: "module", shortCircuit: true, source: "" }
+      : nextLoad(url, context),
+  resolve: (specifier, context, nextResolve) =>
+    nextResolve(specifier === "./api" ? "./api.tsx" : specifier, context),
+});
+
+after(() => {
+  imports.deregister();
+});
+
+mock.module("./api", { exports: { orpc, queryClient } });
+
+const { afterSessionChanged } = await import("./query-policies.ts");
+
 it("updates retained tab observers and drops inactive account data on account change and signout", async (t) => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { gcTime: Infinity, retry: false, staleTime: Infinity } },
-  });
-
-  const client: ContractClient = createORPCClient({
-    call: async () => await Promise.reject(new Error("No network in unit tests")),
-  });
-
-  const orpc = createTanstackQueryUtils(client);
-  const apiModule = new URL("api.tsx", import.meta.url).href;
-
-  const imports = registerHooks({
-    load: (url, context, nextLoad) =>
-      url === apiModule || url.startsWith(`${apiModule}?`)
-        ? { format: "module", shortCircuit: true, source: "" }
-        : nextLoad(url, context),
-    resolve: (specifier, context, nextResolve) =>
-      nextResolve(specifier === "./api" ? "./api.tsx" : specifier, context),
-  });
-
-  t.after(() => {
-    imports.deregister();
-  });
-  t.mock.module("./api", { exports: { orpc, queryClient } });
-  const { afterSessionChanged } = await import("./query-policies.ts");
-
   const workspaceKey = orpc.auth.workspace.key();
   const feedKey = orpc.post.getFeed.key();
   const inactiveKey = orpc.notification.list.key();

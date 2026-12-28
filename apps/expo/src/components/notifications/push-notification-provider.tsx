@@ -16,9 +16,11 @@ const releaseDevice = async () => {
   }
 };
 
-/** Runs push registration for the signed-in user. Signed out, it keeps
-    retrying the server-side release of a device record that the sign-out could
-    not clear, a registration still unanswered included. */
+/**
+ * Runs push registration for the signed-in user. Signed out, it keeps
+ * retrying the server-side release of a device record that the sign-out could
+ * not clear, a registration still unanswered included.
+ */
 export const PushNotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user, pushCleanupCapability, isPending, isError } = useWorkspaceUser();
 

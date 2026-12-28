@@ -28,12 +28,14 @@ const refreshProfileData = async (queryClient: QueryClient) =>
     queryClient.invalidateQueries({ queryKey: orpc.user.getUserStats.key() }),
   ]);
 
-/** Sign-in, sign-up, sign-out and password reset: nearly every cached answer
-    (isLiked, block filtering, the block list, the inbox) belonged to the old
-    identity, and no query key names it. Expo uses `resetQueries`; web does not,
-    because it would put mounted suspense queries back to pending and swap the
-    page for its loading fallback. Inactive entries are dropped instead, and
-    mounted ones refetch behind the data they already show. */
+/**
+ * Sign-in, sign-up, sign-out and password reset: nearly every cached answer
+ * (isLiked, block filtering, the block list, the inbox) belonged to the old
+ * identity, and no query key names it. Expo uses `resetQueries`; web does not,
+ * because it would put mounted suspense queries back to pending and swap the
+ * page for its loading fallback. Inactive entries are dropped instead, and
+ * mounted ones refetch behind the data they already show.
+ */
 export const afterSessionChanged = async (queryClient: QueryClient) => {
   queryClient.getMutationCache().clear();
   queryClient.removeQueries({ queryKey: orpc.notification.key() });
@@ -46,10 +48,12 @@ export const afterSessionChanged = async (queryClient: QueryClient) => {
 export const afterProfileUpdated = async (queryClient: QueryClient) =>
   await Promise.all([refreshProfileData(queryClient), refreshWorkspaceIdentity(queryClient)]);
 
-/** The like's response already carried the post's new state, which the like
-    handlers wrote into the cache: mark it stale, don't refetch, because
-    refetching an infinite query walks every loaded page in series, one round
-    trip per page. */
+/**
+ * The like's response already carried the post's new state, which the like
+ * handlers wrote into the cache: mark it stale, don't refetch, because
+ * refetching an infinite query walks every loaded page in series, one round
+ * trip per page.
+ */
 export const afterLikeSettled = async (queryClient: QueryClient) =>
   await Promise.all([
     queryClient.invalidateQueries({
@@ -70,9 +74,11 @@ export const afterPostCreated = async (queryClient: QueryClient) =>
     refreshProfileData(queryClient),
   ]);
 
-/** The letter leaves the feed and its author's profile counts change. Its own
-    query is only marked stale: the permalink is still mounted while it
-    navigates away, and a refetch there can only answer NOT_FOUND. */
+/**
+ * The letter leaves the feed and its author's profile counts change. Its own
+ * query is only marked stale: the permalink is still mounted while it
+ * navigates away, and a refetch there can only answer NOT_FOUND.
+ */
 export const afterPostDeleted = async (queryClient: QueryClient, postId: string) => {
   const deletedPost = orpc.post.getPost.queryKey({ input: { postId } });
   const deletedPostHash = hashKey(deletedPost);
@@ -95,9 +101,11 @@ export const afterPostFlagged = async (queryClient: QueryClient) =>
     refreshWorkspaceIdentityIfAnonymous(queryClient),
   ]);
 
-/** Blocking or unblocking changes both the viewer's block inventory and which
-    letters the feed is allowed to show them. Refresh both, or an unblocked author
-    stays invisible until a hard reload. */
+/**
+ * Blocking or unblocking changes both the viewer's block inventory and which
+ * letters the feed is allowed to show them. Refresh both, or an unblocked author
+ * stays invisible until a hard reload.
+ */
 export const afterBlocksChanged = async (queryClient: QueryClient) =>
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: orpc.block.listBlocks.key() }),
@@ -118,8 +126,10 @@ const refreshModeration = async (queryClient: QueryClient) => {
   await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
 };
 
-/** Web only: the admin dashboard has no native screen. Restoring or hiding a
-    letter moves it between queues and in or out of the feed. */
+/**
+ * Web only: the admin dashboard has no native screen. Restoring or hiding a
+ * letter moves it between queues and in or out of the feed.
+ */
 export const afterModerationChanged = async (queryClient: QueryClient) =>
   await Promise.all([refreshModeration(queryClient), refreshPostContent(queryClient)]);
 

@@ -1,6 +1,8 @@
-/** Ports of the motion/popmotion math helpers used by the web card stack
-    (apps/web posts/_components/card-stack.tsx). Pure functions — safe in
-    render code and worklets. */
+/**
+ * Ports of the motion/popmotion math helpers used by the web card stack
+ * (apps/web posts/_components/card-stack.tsx). Pure functions — safe in
+ * render code and worklets.
+ */
 
 export const mix = (from: number, to: number, t: number) => {
   "worklet";

@@ -6,17 +6,21 @@ type DbPost = typeof post.$inferSelect;
 
 interface ConvertOptions {
   isLiked: boolean;
-  /** Explicit, because the two callers legitimately differ: a post's own
-      `commentCount` column counts ALL children, while `getPost` reports the
-      comments it actually returns (hidden ones are filtered out first). */
+  /**
+   * Explicit, because the two callers legitimately differ: a post's own
+   * `commentCount` column counts ALL children, while `getPost` reports the
+   * comments it actually returns (hidden ones are filtered out first).
+   */
   commentCount: number;
   comments?: WirePost[];
 }
 
-/** Reads the denormalized counters (`sql/085-triggers.sql`) instead of counting loaded
-    rows. `getPost` used to load every `Like` and `Flag` row for a post AND each
-    of its comments purely to derive two integers and a boolean — a popular
-    letter shipped thousands of rows to Node to do it. */
+/**
+ * Reads the denormalized counters (`sql/085-triggers.sql`) instead of counting loaded
+ * rows. `getPost` used to load every `Like` and `Flag` row for a post AND each
+ * of its comments purely to derive two integers and a boolean — a popular
+ * letter shipped thousands of rows to Node to do it.
+ */
 export const convertDbPostToFeedPost: (dbPost: DbPost, options: ConvertOptions) => WirePost = (
   dbPost,
   options,

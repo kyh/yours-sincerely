@@ -5,9 +5,11 @@ import { useCssElement } from "react-native-css";
 import { GestureHandlerRootView as RNGestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
-/** react-native-css only auto-wraps core RN components. Third-party
-    components need `className` mapped to `style` by hand — import
-    these wrappers instead of the originals when styling with classes. */
+/**
+ * react-native-css only auto-wraps core RN components. Third-party
+ * components need `className` mapped to `style` by hand — import
+ * these wrappers instead of the originals when styling with classes.
+ */
 type WithClassName<P> = P & { className?: string };
 
 const classNameToStyle = { className: "style" } as const;
