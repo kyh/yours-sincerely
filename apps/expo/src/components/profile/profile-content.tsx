@@ -27,7 +27,7 @@ import { ignoreRejection } from "#/lib/ignore-rejection.ts";
 type UserStats = RouterOutputs["user"]["getUserStats"]["userStats"];
 
 const StatsCard = ({ userStats }: { userStats: UserStats | undefined }) => (
-  <Card className="min-h-60 flex-1 items-center justify-center py-8 lg:rounded-br-[33px]">
+  <Card className="min-h-60 flex-1 items-center justify-center" sheet="bottom-right" tall>
     <ActivityStats
       posts={userStats?.totalPostCount ?? 0}
       likes={userStats?.totalLikeCount ?? 0}
@@ -79,9 +79,7 @@ export const ProfileContent = ({ userId }: Props) => {
   if (user === undefined || user === null) {
     return (
       <View className="flex-1 items-center justify-center px-5 py-5">
-        <Text className="text-center">
-          Hmm, can&apos;t seem to find the person you&apos;re looking for
-        </Text>
+        <Text align="center">Hmm, can&apos;t seem to find the person you&apos;re looking for</Text>
       </View>
     );
   }
@@ -105,19 +103,21 @@ export const ProfileContent = ({ userId }: Props) => {
       contentContainerStyle={{ gap: 16, paddingVertical: 20 }}
       keyboardDismissMode="on-drag"
     >
-      <Card className="lg:rounded-t-[33px]">
+      <Card sheet="top">
         <ProfileForm userId={userId} readonly={!allowEdit} />
         <ActivityCalendar heatmap={heatmapData} theme={theme} />
       </Card>
       <View className={cn("gap-4", width >= 1024 && "flex-row")}>
-        <Card className="min-h-60 flex-1 items-center justify-center py-8 lg:rounded-bl-[33px]">
-          <Text className="text-center text-sm font-bold">
+        <Card className="min-h-60 flex-1 items-center justify-center" sheet="bottom-left" tall>
+          <Text align="center" size="sm" weight="bold">
             {dailyData.max.day === "none" ? (
               "No daily stats yet"
             ) : (
               <>
                 Favorite day to write is on{" "}
-                <Text className="text-primary text-sm font-bold">{favoriteDay}s</Text>
+                <Text tone="primary" size="sm" weight="bold">
+                  {favoriteDay}s
+                </Text>
               </>
             )}
           </Text>

@@ -62,7 +62,7 @@ const DropdownItem = ({
     onPress={onPress}
   >
     {icon}
-    <Text className="text-sm">{label}</Text>
+    <Text size="sm">{label}</Text>
   </Pressable>
 );
 
@@ -163,7 +163,7 @@ export const AvatarMenu = () => {
       await Linking.openURL(url);
       close();
     } catch {
-      toast.error("Couldn't open the link. Please try again.");
+      toast.error("Couldn’t open the link. Please try again.");
     }
   };
 

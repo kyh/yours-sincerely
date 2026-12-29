@@ -58,7 +58,7 @@ export const Profile = ({ userId }: ProfileProps) => {
   return (
     <section className="grid grid-cols-1 gap-4 lg:grid-cols-6 lg:grid-rows-2">
       <div className="lg:col-span-6">
-        <Card className="lg:rounded-t-[calc(2rem+1px)]">
+        <Card sheet="top">
           <ProfileForm userId={userId} readonly={!allowEdit} />
           <div className="mx-auto">
             <ActivityCalendar heatmap={heatmapData} theme={theme} />
@@ -66,7 +66,7 @@ export const Profile = ({ userId }: ProfileProps) => {
         </Card>
       </div>
       <div className="lg:col-span-3">
-        <Card className="h-60 items-center justify-center lg:rounded-bl-[calc(2rem+1px)]">
+        <Card className="h-60 items-center justify-center" sheet="bottom-left">
           <h2 className="text-sm font-bold">
             {dailyData.max.day === "none" ? (
               <>No daily stats yet</>
@@ -81,7 +81,7 @@ export const Profile = ({ userId }: ProfileProps) => {
         </Card>
       </div>
       <div className="lg:col-span-3">
-        <Card className="h-60 items-center justify-center lg:rounded-br-[calc(2rem+1px)]">
+        <Card className="h-60 items-center justify-center" sheet="bottom-right">
           <ActivityStats
             posts={userStats?.totalPostCount ?? 0}
             likes={userStats?.totalLikeCount ?? 0}

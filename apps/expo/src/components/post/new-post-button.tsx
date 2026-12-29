@@ -7,6 +7,7 @@ import { BottomDrawer } from "#/components/ui/bottom-drawer.tsx";
 import { Dialog } from "#/components/ui/dialog.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
 import { orpc } from "#/lib/api.tsx";
+import { artworkColors } from "#/lib/theme-palette.ts";
 import { PostForm } from "./post-form";
 
 /** Web's FAB opens a drawer below 640px, a centered dialog above it. */
@@ -27,7 +28,7 @@ export const NewPostButton = ({ bottom, right }: { bottom: number; right: number
           elevation: 4,
           position: "absolute",
           right,
-          shadowColor: "#000",
+          shadowColor: artworkColors.shade,
           shadowOffset: { height: 2, width: 0 },
           shadowOpacity: 0.2,
           shadowRadius: 4,

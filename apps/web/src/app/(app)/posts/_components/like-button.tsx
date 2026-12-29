@@ -12,6 +12,7 @@ import { m } from "motion/react";
 import type { FeedPost } from "@repo/contract";
 import { afterLikeSettled, afterPostGone } from "#/lib/query-policies.ts";
 import { useIdentityScope } from "./use-identity-scope.ts";
+import { Button } from "@repo/ui/components/button";
 import { orpc } from "#/orpc/browser.ts";
 
 const CircleAnimation = () => {
@@ -199,7 +200,7 @@ export const LikeButton = ({ post }: Props) => {
   const { isLiked, likeCount } = post;
 
   const toggleLike = () => {
-    if (!post.id) {
+    if (!post.id || mutationPending) {
       return;
     }
 
@@ -212,10 +213,11 @@ export const LikeButton = ({ post }: Props) => {
   };
 
   return (
-    <button
-      type="button"
-      disabled={mutationPending}
-      className="hover:bg-accent relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg p-2 transition"
+    <Button
+      variant="ghost"
+      size="action"
+      className="cursor-pointer"
+      aria-busy={mutationPending}
       onClick={toggleLike}
     >
       <div className="relative">
@@ -257,10 +259,10 @@ export const LikeButton = ({ post }: Props) => {
           </m.svg>
         )}
       </div>
-      <span className="min-w-[0.75rem]">
+      <span className="min-w-3">
         <NumberFlow value={likeCount} />
         <span className="sr-only"> likes, click to {isLiked ? "unlike" : "like"}</span>
       </span>
-    </button>
+    </Button>
   );
 };

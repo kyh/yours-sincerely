@@ -49,7 +49,7 @@ const ReportForm = ({ postId, onReported }: ReportFormProps) => {
       onError: (error) => toast.error(error.message),
       onSuccess: () => {
         onReported();
-        toast.success("Thank you. We'll review this letter shortly.");
+        toast.success("Thank you. We’ll review this letter shortly.");
         void afterPostFlagged(queryClient);
       },
       scope: identityScope,
@@ -129,9 +129,7 @@ const ReportForm = ({ postId, onReported }: ReportFormProps) => {
               <FormControl>
                 <Input type="email" autoComplete="email" placeholder="you@example.com" {...field} />
               </FormControl>
-              <FormDescription className="text-xs">
-                Only if you’d like us to follow up with you.
-              </FormDescription>
+              <FormDescription>Only if you’d like us to follow up with you.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -158,7 +156,7 @@ export const ReportDialog = ({ postId, open, onOpenChange }: ReportDialogProps) 
   <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
     <ResponsiveDialogContent
       title="Report this letter"
-      description="Tell us what's wrong with this letter"
+      description="Tell us what’s wrong with this letter"
     >
       <ReportForm
         postId={postId}

@@ -20,6 +20,7 @@ import {
 } from "@repo/ui/components/responsive-menu";
 import { toast } from "@repo/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@repo/ui/components/button";
 import { BanIcon, FlagIcon, MoreVerticalIcon, Trash2Icon } from "lucide-react";
 
 import type { FeedPost } from "@repo/contract";
@@ -143,7 +144,7 @@ export const MoreButton = ({ post, onDeleted }: Props) => {
         <ResponsiveMenuTrigger
           ref={triggerRef}
           aria-label="Post settings"
-          className="hover:bg-accent size-8 cursor-pointer rounded-lg p-2 transition"
+          render={<Button variant="ghost" size="icon-action" className="cursor-pointer" />}
         >
           <MoreVerticalIcon aria-hidden="true" className="size-4" />
         </ResponsiveMenuTrigger>

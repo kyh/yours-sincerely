@@ -40,7 +40,9 @@ export const ProfileAvatar = ({ name, src, size = 80 }: Props) => {
           exiting={reduceMotionEnabled ? undefined : FadeOut}
           className="bg-muted absolute inset-0 items-center justify-center"
         >
-          <Text className="text-muted-foreground text-sm uppercase">{initial}</Text>
+          <Text tone="muted" size="sm" uppercase>
+            {initial}
+          </Text>
         </AnimatedView>
       )}
       <Image

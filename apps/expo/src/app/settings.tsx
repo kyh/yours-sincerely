@@ -160,8 +160,10 @@ const SettingsScreen = () => {
             {user !== null && (
               <>
                 <View className="border-border gap-2 border-b px-3 py-4">
-                  <Text className="text-sm font-medium">Email</Text>
-                  <Text className="text-muted-foreground text-xs">
+                  <Text size="sm" weight="medium">
+                    Email
+                  </Text>
+                  <Text tone="muted" size="xs">
                     You will continue to be anonymous, this email is just used for account recovery.
                   </Text>
                   <Input
@@ -182,17 +184,21 @@ const SettingsScreen = () => {
                     returnKeyType="done"
                   />
                   {updateUser.isPending && (
-                    <Text className="text-muted-foreground text-xs">Saving…</Text>
+                    <Text tone="muted" size="xs">
+                      Saving…
+                    </Text>
                   )}
                   {emailError !== null && (
-                    <Text accessibilityRole="alert" className="text-destructive text-xs">
+                    <Text accessibilityRole="alert" tone="destructive" size="xs">
                       {emailError}
                     </Text>
                   )}
                 </View>
 
                 <View className="border-border gap-2 border-b px-3 py-4">
-                  <Text className="text-sm font-medium">Password</Text>
+                  <Text size="sm" weight="medium">
+                    Password
+                  </Text>
                   <Button
                     variant="secondary"
                     disabled={updateUser.isPending || email !== (user.email ?? "")}
@@ -214,7 +220,9 @@ const SettingsScreen = () => {
             )}
 
             <View className="border-border gap-4 border-b px-3 py-4">
-              <Text className="text-sm font-medium">Appearance</Text>
+              <Text size="sm" weight="medium">
+                Appearance
+              </Text>
               <View
                 accessibilityRole="radiogroup"
                 className="flex-row flex-wrap gap-4"
@@ -245,13 +253,7 @@ const SettingsScreen = () => {
                         boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
                       }}
                     />
-                    <Text
-                      className={
-                        theme === option.id
-                          ? "text-center text-xs"
-                          : "text-muted-foreground text-center text-xs"
-                      }
-                    >
+                    <Text align="center" size="xs" tone={theme === option.id ? "default" : "muted"}>
                       {option.label}
                     </Text>
                   </Pressable>
@@ -306,10 +308,10 @@ const SettingsScreen = () => {
       >
         <View className="gap-6">
           <View className="gap-2">
-            <Text accessibilityRole="header" className="pr-7 text-base leading-none font-medium">
+            <Text accessibilityRole="header" className="mr-7" size="base-tight" weight="medium">
               Delete account?
             </Text>
-            <Text className="text-muted-foreground text-sm">
+            <Text tone="muted" size="sm">
               This permanently deletes your account, letters, and likes. This cannot be undone.
             </Text>
           </View>

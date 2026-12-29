@@ -22,13 +22,19 @@ const SignInScreen = () => {
             accessibilityRole="link"
             className="min-h-11 min-w-11 items-center justify-center"
           >
-            <Text className="text-muted-foreground text-xs underline">Sign up</Text>
+            <Text tone="muted" size="xs" underline>
+              Sign up
+            </Text>
           </Pressable>
         </Link>
-        <Text className="text-muted-foreground text-xs">·</Text>
+        <Text tone="muted" size="xs">
+          ·
+        </Text>
         <Link href="/auth/password-reset" asChild>
           <Pressable accessibilityRole="link" className="min-h-11 items-center justify-center">
-            <Text className="text-muted-foreground text-xs underline">Forgot password?</Text>
+            <Text tone="muted" size="xs" underline>
+              Forgot password?
+            </Text>
           </Pressable>
         </Link>
       </View>

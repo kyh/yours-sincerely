@@ -23,6 +23,7 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
         "icon-sm": "size-8 rounded-md",
         lg: "min-h-10 gap-1.5 px-2.5",
+        row: "h-16.5 gap-1.5 rounded-sm px-8",
         sm: "min-h-8 gap-1 rounded-md px-2.5",
       },
       variant: {
@@ -58,12 +59,11 @@ type ButtonProps = Omit<PressableProps, "children"> &
     loading?: boolean;
     /** Plain strings are wrapped in a styled Text; nodes render as-is. */
     children?: ReactNode;
-    textClassName?: string;
     className?: string;
   };
 
 const buttonLabel = z.string();
-const buttonHitSlop = { default: 4, icon: 4, "icon-lg": 2, "icon-sm": 6, lg: 2, sm: 6 };
+const buttonHitSlop = { default: 4, icon: 4, "icon-lg": 2, "icon-sm": 6, lg: 2, row: 0, sm: 6 };
 
 const loadingBackground = {
   default: "bg-primary",
@@ -76,7 +76,6 @@ const loadingBackground = {
 
 export const Button = ({
   className,
-  textClassName,
   variant = "default",
   size,
   loading,
@@ -113,7 +112,7 @@ export const Button = ({
       {...props}
     >
       {label.success ? (
-        <Text className={cn("text-center", buttonTextVariants({ variant }), textClassName)}>
+        <Text align="center" className={buttonTextVariants({ variant })}>
           {label.data}
         </Text>
       ) : (

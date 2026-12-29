@@ -39,7 +39,7 @@ const PasswordResetScreen = () => {
       {requestReset.isSuccess ? (
         <View className="gap-4">
           <View className="rounded-md bg-green-50 p-4 dark:bg-green-900/20">
-            <Text className="text-center text-sm text-green-800 dark:text-green-200">
+            <Text tone="success" align="center" size="sm">
               Password reset email sent! Check your inbox and follow the instructions to reset your
               password.
             </Text>

@@ -41,7 +41,7 @@ export const FormField = ({
         position === "single" && "rounded-md",
       )}
     >
-      <Text className={cn("text-sm font-medium", error !== undefined && "text-destructive")}>
+      <Text size="sm" tone={error === undefined ? "default" : "destructive"} weight="medium">
         {label}
       </Text>
       <Input
@@ -49,7 +49,8 @@ export const FormField = ({
         ref={ref}
         accessibilityLabel={label}
         aria-invalid={error !== undefined}
-        className={cn("min-h-0 rounded-none border-0 bg-transparent p-0", className)}
+        variant="bare"
+        className={className}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
@@ -60,7 +61,7 @@ export const FormField = ({
         }}
       />
       {error !== undefined && (
-        <Text accessibilityRole="alert" className="text-destructive text-sm">
+        <Text accessibilityRole="alert" tone="destructive" size="sm">
           {error}
         </Text>
       )}

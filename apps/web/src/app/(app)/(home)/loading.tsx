@@ -5,7 +5,7 @@ import { PageContent, PageHeader } from "#/components/layout/page-layout.tsx";
 const Loading = () => (
   <>
     <PageHeader title="Home" />
-    <PageContent className="flex justify-center py-5">
+    <PageContent className="flex justify-center">
       <Spinner />
     </PageContent>
   </>

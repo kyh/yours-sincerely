@@ -1,6 +1,8 @@
 import Link from "next/link";
 import NumberFlow from "@number-flow/react";
 import { MessageCircleIcon } from "lucide-react";
+import { buttonVariants } from "@repo/ui/components/button";
+import { cn } from "cn";
 
 import type { FeedPost } from "@repo/contract";
 
@@ -10,11 +12,11 @@ interface Props {
 
 export const CommentButton = ({ post }: Props) => (
   <Link
-    className="hover:bg-accent relative flex h-8 items-center gap-1.5 rounded-lg p-2 transition"
+    className={cn(buttonVariants({ size: "action", variant: "ghost" }))}
     href={`/posts/${post.id}`}
   >
     <MessageCircleIcon className="size-4" />
-    <span className="min-w-[0.75rem]">
+    <span className="min-w-3">
       <NumberFlow value={post.commentCount} />
       <span className="sr-only"> comments, click to see details</span>
     </span>

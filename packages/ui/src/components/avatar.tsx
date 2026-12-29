@@ -23,10 +23,21 @@ const Avatar = ({
   />
 );
 
-const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
+const AvatarImage = ({
+  className,
+  invertOnDark = false,
+  ...props
+}: AvatarPrimitive.Image.Props & {
+  /** For line art drawn in black. */
+  invertOnDark?: boolean;
+}) => (
   <AvatarPrimitive.Image
     data-slot="avatar-image"
-    className={cn("aspect-square size-full rounded-full object-cover", className)}
+    className={cn(
+      "aspect-square size-full rounded-full object-cover",
+      invertOnDark && "dark:invert",
+      className,
+    )}
     {...props}
   />
 );
@@ -35,7 +46,7 @@ const AvatarFallback = ({ className, ...props }: AvatarPrimitive.Fallback.Props)
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
-      "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
+      "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground uppercase animate-in fade-in group-data-[size=sm]/avatar:text-xs",
       className,
     )}
     {...props}

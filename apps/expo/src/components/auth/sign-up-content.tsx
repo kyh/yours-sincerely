@@ -12,11 +12,11 @@ export const SignUpContent = ({ next }: { next: Href }) => (
     <View className="mt-2">
       <AuthForm type="signup" next={next} />
     </View>
-    <Text className="text-muted-foreground px-8 text-center text-xs">
+    <Text className="mx-8" tone="muted" align="center" size="xs">
       By clicking continue, you agree to our{" "}
       <Text
         accessibilityRole="link"
-        className="underline"
+        underline
         onPress={() => {
           void (async () => {
             try {
@@ -32,7 +32,7 @@ export const SignUpContent = ({ next }: { next: Href }) => (
       and{" "}
       <Text
         accessibilityRole="link"
-        className="underline"
+        underline
         onPress={() => {
           void (async () => {
             try {

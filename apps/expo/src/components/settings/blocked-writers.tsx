@@ -50,7 +50,11 @@ export const BlockedWriters = () => {
   let list: ReactNode;
 
   if (blocks.isPending) {
-    list = <Text className="text-muted-foreground text-xs">Loading…</Text>;
+    list = (
+      <Text tone="muted" size="xs">
+        Loading…
+      </Text>
+    );
   } else if (blocks.isError && blocks.data === undefined) {
     list = (
       <QueryErrorState
@@ -62,7 +66,7 @@ export const BlockedWriters = () => {
     );
   } else if (blocked.length === 0) {
     list = (
-      <Text className="text-muted-foreground text-xs">
+      <Text tone="muted" size="xs">
         You haven&apos;t blocked anyone. Blocking a writer hides all of their letters from your
         feed.
       </Text>
@@ -76,7 +80,7 @@ export const BlockedWriters = () => {
           return (
             <View key={writer.blockingId} className="flex-row items-center gap-3">
               <ProfileAvatar name={displayName} src={writer.displayImage ?? undefined} size={36} />
-              <Text className="flex-1 text-sm" numberOfLines={1}>
+              <Text className="flex-1" size="sm" numberOfLines={1}>
                 {displayName}
               </Text>
               <Button
@@ -101,7 +105,9 @@ export const BlockedWriters = () => {
 
   return (
     <View className="border-border gap-3 rounded-md border px-3 py-4">
-      <Text className="text-sm font-medium">Blocked writers</Text>
+      <Text size="sm" weight="medium">
+        Blocked writers
+      </Text>
       {list}
     </View>
   );

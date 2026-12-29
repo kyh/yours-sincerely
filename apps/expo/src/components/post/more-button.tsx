@@ -97,15 +97,16 @@ export const MoreButton = ({ post }: Props) => {
       <Button
         key={item.label}
         variant="ghost"
-        className="rounded-sm px-8"
+        size="row"
         style={{
           borderBottomColor: index < items.length - 1 ? colors.border : "transparent",
-          height: 66,
         }}
         onPress={item.handlePress}
       >
         {item.icon}
-        <Text className="text-foreground text-sm font-medium">{item.label}</Text>
+        <Text size="sm" weight="medium">
+          {item.label}
+        </Text>
       </Button>
     ) : (
       <DrawerItem key={item.label} icon={item.icon} label={item.label} onPress={item.handlePress} />

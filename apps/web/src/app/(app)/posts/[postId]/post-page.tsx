@@ -55,7 +55,7 @@ export const PostPage = ({ postId }: Props) => {
           }}
         />
       </Card>
-      <PostForm parentId={post.id} placeholder="Comment on this love letter..." />
+      <PostForm parentId={post.id} placeholder="Comment on this love letter…" />
       <div>
         <h3 className="flex items-center gap-2 py-3">
           <span className="text-muted-foreground text-sm">Comments ({post.commentCount})</span>

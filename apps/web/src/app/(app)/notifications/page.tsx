@@ -20,7 +20,7 @@ const Page = async () => {
     return (
       <>
         <PageHeader title="Notifications" />
-        <PageContent className="flex flex-col items-center gap-4 py-5">
+        <PageContent className="flex flex-col items-center gap-4">
           <p className="text-muted-foreground text-center text-sm">
             Sign in to see replies to your love letters.
           </p>

@@ -54,7 +54,7 @@ export const PostFeed = ({ layout = "list", filters = EMPTY_FILTERS, header }: P
 
   let emptyState: ReactNode = (
     <View className="flex-1 items-center justify-center py-10">
-      <Text className="text-sm">No posts</Text>
+      <Text size="sm">No posts</Text>
     </View>
   );
 
@@ -78,8 +78,8 @@ export const PostFeed = ({ layout = "list", filters = EMPTY_FILTERS, header }: P
   const loadError =
     isError && data !== undefined ? (
       <View className="items-center gap-3 py-5">
-        <Text className="text-center text-sm">
-          {isFetchNextPageError ? "Couldn't load more posts" : "Couldn't refresh posts"}
+        <Text align="center" size="sm">
+          {isFetchNextPageError ? "Couldn’t load more posts" : "Couldn’t refresh posts"}
         </Text>
         <Button
           size="sm"

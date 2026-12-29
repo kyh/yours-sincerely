@@ -37,7 +37,7 @@ const ProfilePreview = ({ userId, displayName }: Props) => {
           currentStreak={data.userStats?.currentPostStreak ?? 0}
         />
       ) : (
-        <div className="grid h-[104px] w-[180px] animate-pulse grid-cols-2 gap-2">
+        <div className="grid h-26 w-45 animate-pulse grid-cols-2 gap-2">
           <div className="bg-muted rounded" />
           <div className="bg-muted rounded" />
           <div className="bg-muted rounded" />
@@ -51,12 +51,16 @@ const ProfilePreview = ({ userId, displayName }: Props) => {
 export const ProfileLink = ({ userId, displayName }: Props) => (
   <HoverCard>
     <HoverCardTrigger
-      className="inline-flex underline decoration-dotted underline-offset-2"
-      render={<Link href={`/profile/${userId}`} />}
+      render={
+        <Link
+          className="inline-flex underline decoration-dotted underline-offset-2"
+          href={`/profile/${userId}`}
+        />
+      }
     >
       {resolveDisplayName(displayName)}
     </HoverCardTrigger>
-    <HoverCardContent side="top" className="w-fit px-3 py-1.5 text-xs">
+    <HoverCardContent side="top" size="tip">
       <Link href={`/profile/${userId}`}>
         <ProfilePreview userId={userId} displayName={displayName} />
       </Link>

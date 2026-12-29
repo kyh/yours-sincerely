@@ -95,7 +95,9 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
           ))}
         </Svg>
         <View className="w-full flex-row items-center justify-end gap-1">
-          <Text className="text-muted-foreground text-xs">Less</Text>
+          <Text tone="muted" size="xs">
+            Less
+          </Text>
           <Svg width={(BLOCK_SIZE + BLOCK_MARGIN) * 5 - BLOCK_MARGIN} height={BLOCK_SIZE}>
             {LEGEND_LEVELS.map((level) => (
               <Rect
@@ -110,7 +112,9 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
               />
             ))}
           </Svg>
-          <Text className="text-muted-foreground text-xs">More</Text>
+          <Text tone="muted" size="xs">
+            More
+          </Text>
         </View>
       </View>
     </ScrollView>

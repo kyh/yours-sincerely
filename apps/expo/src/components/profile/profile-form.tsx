@@ -81,7 +81,9 @@ export const ProfileForm = ({ userId, readonly = false }: Props) => {
               : user.displayName
           }
         />
-        <Text className="px-3 py-1 text-center text-xl font-bold">{displayName}</Text>
+        <Text className="mx-3 my-1" align="center" size="xl" weight="bold">
+          {displayName}
+        </Text>
       </View>
     );
   }
@@ -116,9 +118,13 @@ export const ProfileForm = ({ userId, readonly = false }: Props) => {
         className="text-foreground min-h-11 w-full rounded px-3 py-1 font-sans text-xl font-bold"
         style={{ textAlign: "center" }}
       />
-      {updateUser.isPending && <Text className="text-muted-foreground text-xs">Saving…</Text>}
+      {updateUser.isPending && (
+        <Text tone="muted" size="xs">
+          Saving…
+        </Text>
+      )}
       {error !== null && (
-        <Text accessibilityRole="alert" className="text-destructive text-xs">
+        <Text accessibilityRole="alert" tone="destructive" size="xs">
           {error}
         </Text>
       )}

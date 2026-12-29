@@ -115,25 +115,27 @@ const Blocks = ({ blocks, scope }: { blocks: Block[]; scope: string }) =>
 export const ProsePage = ({ page }: { page: ProsePageData }) => (
   <>
     <PageHeader title={page.title} />
-    <PageContent className="prose dark:prose-invert select-text">
-      <Blocks blocks={page.intro ?? []} scope="intro" />
-      {page.sections.map((section) => (
-        <Fragment key={section.heading}>
-          <h4
-            id={headingId(section.heading)}
-            className="scroll-mt-[calc(var(--header-height)_+_1rem)]"
-          >
-            {section.heading}
-          </h4>
-          <Blocks blocks={section.blocks} scope={section.heading} />
-        </Fragment>
-      ))}
-      {page.footnote ? (
-        <>
-          <hr />
-          <Blocks blocks={page.footnote} scope="footnote" />
-        </>
-      ) : null}
+    <PageContent>
+      <div className="prose dark:prose-invert select-text">
+        <Blocks blocks={page.intro ?? []} scope="intro" />
+        {page.sections.map((section) => (
+          <Fragment key={section.heading}>
+            <h4
+              id={headingId(section.heading)}
+              className="scroll-mt-[calc(var(--header-height)_+_1rem)]"
+            >
+              {section.heading}
+            </h4>
+            <Blocks blocks={section.blocks} scope={section.heading} />
+          </Fragment>
+        ))}
+        {page.footnote ? (
+          <>
+            <hr />
+            <Blocks blocks={page.footnote} scope="footnote" />
+          </>
+        ) : null}
+      </div>
     </PageContent>
   </>
 );

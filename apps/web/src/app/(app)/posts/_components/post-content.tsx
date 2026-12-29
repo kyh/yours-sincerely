@@ -42,7 +42,7 @@ export const PostContent = ({
   );
 
   return (
-    <article className={cn("wrap-break-word", layout === "stack" && "flex h-full w-full flex-col")}>
+    <article className={cn("wrap-break-word", layout === "stack" && "flex size-full flex-col")}>
       {asLink ? (
         <Link href={`/posts/${post.id}`}>
           <p className={contentClass}>{post.content}</p>

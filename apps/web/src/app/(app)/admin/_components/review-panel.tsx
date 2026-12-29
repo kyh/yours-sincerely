@@ -92,7 +92,7 @@ export const ReviewPanel = ({ postId }: { postId?: string | undefined }) => {
                     {report.resolved && " · closed"}
                     {!report.resolved &&
                       report.countsTowardHide === false &&
-                      " · new account, doesn't count toward hide"}
+                      " · new account, doesn’t count toward hide"}
                   </span>
                   {report.comment !== null && <span>{report.comment}</span>}
                   {report.contactEmail !== null && (

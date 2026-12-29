@@ -74,7 +74,7 @@ const Card = ({
 
   return (
     <m.div
-      className="absolute top-0 h-full w-full cursor-grab overflow-auto rounded-2xl"
+      className="absolute top-0 size-full cursor-grab overflow-auto rounded-2xl"
       style={{
         rotate,
         x,
@@ -190,7 +190,7 @@ export const CardStack = <T extends { id: string }>({
 
   return (
     <div className="card-stack flex h-full flex-col items-center gap-3">
-      <div ref={ref} className="relative h-full w-full">
+      <div ref={ref} className="relative size-full">
         {windowed.map(({ item, node, index }) => (
           <Card
             key={item.id}

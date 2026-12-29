@@ -7,7 +7,6 @@ import { parseServerDate } from "@repo/contract/server-date";
 import { describeNotification } from "@repo/contract/notification/notification-schema";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { formatDistanceToNowStrict } from "date-fns";
-import { cn } from "cn";
 import { toast } from "sonner-native";
 
 import type { RouterOutputs } from "#/lib/api.tsx";
@@ -44,11 +43,13 @@ const NotificationRowItem = ({ item, onPress }: { item: NotificationRow; onPress
     >
       <ProfileAvatar name={item.actorName} size={36} />
       <View className="flex-1 gap-1">
-        <Text className={cn("text-sm", isUnread && "font-medium")}>{description}</Text>
-        <Text className="text-muted-foreground text-sm" numberOfLines={2}>
+        <Text size="sm" weight={isUnread ? "medium" : undefined}>
+          {description}
+        </Text>
+        <Text tone="muted" size="sm" numberOfLines={2}>
           {item.preview}
         </Text>
-        <Text className="text-muted-foreground text-xs">
+        <Text tone="muted" size="xs">
           {formatDistanceToNowStrict(parseServerDate(item.createdAt), { addSuffix: true })}
         </Text>
       </View>
@@ -132,7 +133,7 @@ const NotificationFeed = () => {
   if (isError) {
     footer = (
       <View className="items-center gap-3 py-5">
-        <Text className="text-sm">Couldn&apos;t load notifications</Text>
+        <Text size="sm">Couldn&apos;t load notifications</Text>
         <Button
           size="sm"
           variant="outline"
@@ -171,7 +172,7 @@ const NotificationFeed = () => {
       )}
       ListEmptyComponent={
         <View className="items-center justify-center py-10">
-          <Text className="text-sm">No notifications</Text>
+          <Text size="sm">No notifications</Text>
         </View>
       }
       ListFooterComponent={footer}
@@ -215,7 +216,7 @@ const NotificationsScreen = () => {
   } else if (user === null) {
     content = (
       <View className="flex-1 items-center justify-center gap-4 px-5 py-5">
-        <Text className="text-muted-foreground text-center text-sm">
+        <Text tone="muted" align="center" size="sm">
           Sign in to see replies to your love letters.
         </Text>
         <Button

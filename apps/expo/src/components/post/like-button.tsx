@@ -305,7 +305,7 @@ export const LikeButton = ({ post }: Props) => {
         )}
       </View>
       <View className="min-w-3">
-        <AnimatedNumber value={post.likeCount} className="text-base" />
+        <AnimatedNumber value={post.likeCount} size="base" />
       </View>
     </Pressable>
   );

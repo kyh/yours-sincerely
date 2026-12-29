@@ -28,6 +28,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
+import { artworkColors } from "#/lib/theme-palette.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { createBalloonScene, projectBalloon } from "./balloon-scene";
 
@@ -137,15 +138,15 @@ const BalloonGraphic = ({
           y2={606}
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset={0} stopColor="#ffffff" />
-          <Stop offset={0.474934} stopColor="#808080" stopOpacity={0.1} />
-          <Stop offset={0.722707} stopColor="#ffffff" stopOpacity={0.6} />
-          <Stop offset={0.93469} stopColor="#808080" stopOpacity={0.7} />
-          <Stop offset={1} stopColor="#ffffff" stopOpacity={0} />
+          <Stop offset={0} stopColor={artworkColors.light} />
+          <Stop offset={0.474934} stopColor={artworkColors.mid} stopOpacity={0.1} />
+          <Stop offset={0.722707} stopColor={artworkColors.light} stopOpacity={0.6} />
+          <Stop offset={0.93469} stopColor={artworkColors.mid} stopOpacity={0.7} />
+          <Stop offset={1} stopColor={artworkColors.light} stopOpacity={0} />
         </LinearGradient>
         <RadialGradient id="body-shadow" cx={134} cy={149.5} r={78} gradientUnits="userSpaceOnUse">
-          <Stop offset={0} stopColor="#000000" stopOpacity={1} />
-          <Stop offset={1} stopColor="#000000" stopOpacity={0} />
+          <Stop offset={0} stopColor={artworkColors.shade} stopOpacity={1} />
+          <Stop offset={1} stopColor={artworkColors.shade} stopOpacity={0} />
         </RadialGradient>
         <Filter id="string-blur">
           <FeGaussianBlur stdDeviation={1} />

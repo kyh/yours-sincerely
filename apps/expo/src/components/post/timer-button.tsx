@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FeedPost } from "#/lib/api.tsx";
 import { Text } from "#/components/ui/text.tsx";
 import { useThemeColors } from "#/components/theme-colors.ts";
+import { artworkColors } from "#/lib/theme-palette.ts";
 import { sectorPath } from "./timer-geometry";
 
 const SIZE = 16;
@@ -85,7 +86,7 @@ const ExpiryTooltip = ({
               width: 10,
             }}
           />
-          <Text className="text-xs" style={{ color: colors.background }}>
+          <Text size="xs" style={{ color: colors.background }}>
             {text}
           </Text>
         </View>
@@ -125,15 +126,15 @@ export const TimerButton = ({ post }: Props) => {
               cx={RADIUS}
               cy={RADIUS}
               r={RADIUS}
-              fill={percentage === 0 ? "rgba(120, 120, 120, 0.5)" : "rgba(120, 120, 120, 0.1)"}
+              fill={percentage === 0 ? artworkColors.timeLeft : artworkColors.timeSpent}
             />
           ) : (
             <>
-              <Path d={sectorPath(percentage, RADIUS)} fill="rgba(120, 120, 120, 0.1)" />
+              <Path d={sectorPath(percentage, RADIUS)} fill={artworkColors.timeSpent} />
               <Path
                 d={sectorPath(100 - percentage, RADIUS)}
                 transform={`rotate(${percentage * 3.6} ${RADIUS} ${RADIUS})`}
-                fill="rgba(120, 120, 120, 0.5)"
+                fill={artworkColors.timeLeft}
               />
             </>
           )}

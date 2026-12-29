@@ -106,8 +106,8 @@ export const PushNotificationRegistration = () => {
   return (
     <View className="bg-card border-border mb-3 gap-3 rounded-xl border p-4">
       <View className="gap-1">
-        <Text className="font-semibold">Never miss a reply</Text>
-        <Text className="text-muted-foreground text-sm">
+        <Text weight="semibold">Never miss a reply</Text>
+        <Text tone="muted" size="sm">
           {prompt.action === "retry"
             ? "Notifications are allowed, but this device still needs to register."
             : "Get a quiet notification when someone responds to your letter."}
