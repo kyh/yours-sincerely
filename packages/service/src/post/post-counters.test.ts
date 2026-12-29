@@ -111,7 +111,7 @@ test("counters survive like, unlike, flag and comment", { skip: dbSuiteSkip }, a
     assert.equal(afterUnlike?.likeCount, 0);
     await assertNoDrift("unlike");
 
-    await fixture.flaggerCaller.flag.createFlag({ postId: fixture.rootId });
+    await fixture.flaggerCaller.flag.reportPost({ postId: fixture.rootId });
     const afterFlag = await counters(fixture.rootId);
     assert.equal(afterFlag?.flagCount, 1);
     await assertNoDrift("flag");
@@ -136,7 +136,7 @@ test("a flag from a fresh identity moves no counter", { skip: dbSuiteSkip }, asy
     await db.insert(user).values({ displayName: "Fresh", id: freshId });
     const freshCaller = await callerFor(freshId);
 
-    await freshCaller.flag.createFlag({ postId: fixture.rootId });
+    await freshCaller.flag.reportPost({ postId: fixture.rootId });
 
     const flags = await db
       .select()
@@ -168,7 +168,7 @@ test("counters survive the deletePost bulk cascade", { skip: dbSuiteSkip }, asyn
 
     await fixture.ownerCaller.like.createLike({ postId: commentId });
     await fixture.flaggerCaller.like.createLike({ postId: fixture.rootId });
-    await fixture.flaggerCaller.flag.createFlag({ postId: fixture.rootId });
+    await fixture.flaggerCaller.flag.reportPost({ postId: fixture.rootId });
     await assertNoDrift("before cascade");
 
     await fixture.ownerCaller.post.deletePost({ postId: fixture.rootId });
@@ -201,7 +201,7 @@ test("counters survive the deleteUser bulk cascade", { skip: dbSuiteSkip }, asyn
     });
 
     await fixture.flaggerCaller.like.createLike({ postId: survivorPostId });
-    await fixture.flaggerCaller.flag.createFlag({ postId: survivorPostId });
+    await fixture.flaggerCaller.flag.reportPost({ postId: survivorPostId });
     await fixture.flaggerCaller.post.createPost({
       content: "A comment that leaves with its author",
       parentId: survivorPostId,
@@ -307,7 +307,7 @@ test(
 
     try {
       await fixture.flaggerCaller.like.createLike({ postId: reader.readerPostId });
-      await fixture.flaggerCaller.flag.createFlag({ postId: reader.readerPostId });
+      await fixture.flaggerCaller.flag.reportPost({ postId: reader.readerPostId });
       await fixture.ownerCaller.post.createPost({
         content: "A reply outside the thread",
         parentId: reader.readerPostId,
@@ -327,8 +327,8 @@ test(
       await inSequence(threadIds, async (postId) => {
         await fixture.flaggerCaller.like.createLike({ postId });
         await reader.readerCaller.like.createLike({ postId });
-        await fixture.flaggerCaller.flag.createFlag({ postId });
-        await reader.readerCaller.flag.createFlag({ postId });
+        await fixture.flaggerCaller.flag.reportPost({ postId });
+        await reader.readerCaller.flag.reportPost({ postId });
       });
 
       assert.deepEqual(await rowsOn(threadIds), { flags: 8, likes: 8, notifications: 3, posts: 4 });
@@ -409,11 +409,11 @@ test(
 
       await inSequence(leavingIds, async (postId) => {
         await fixture.ownerCaller.like.createLike({ postId });
-        await reader.readerCaller.flag.createFlag({ postId });
+        await reader.readerCaller.flag.reportPost({ postId });
       });
 
       await leaver.like.createLike({ postId: fixture.rootId });
-      await leaver.flag.createFlag({ postId: fixture.rootId });
+      await leaver.flag.reportPost({ postId: fixture.rootId });
       await leaver.like.createLike({ postId: reader.readerPostId });
       await leaver.block.createBlock({ blockingId: reader.readerId });
       await fixture.ownerCaller.block.createBlock({ blockingId: leaverId });
