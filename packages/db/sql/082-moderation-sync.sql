@@ -1,6 +1,6 @@
 -- Reports hold a letter through `Post."status"`, like the moderation model does.
 --
--- `post.createPost`, `flag.createFlag` and `flag.reportPost` move a letter to
+-- `post.createPost` and `flag.reportPost` move a letter to
 -- `HELD` the moment its counting flags pass the threshold (`nextModerationState`
 -- in `packages/service/src/moderation/moderation-state.ts`, `FLAG_HIDE_THRESHOLD`
 -- = 3). Before that, the Feed view and `postVisibleTo` hid a letter by reading
