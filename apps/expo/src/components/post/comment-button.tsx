@@ -26,7 +26,7 @@ export const CommentButton = ({ post }: Props) => {
     >
       <MessageCircle size={16} color={colors.mutedForeground} />
       <View className="min-w-3">
-        <AnimatedNumber value={post.commentCount} className="text-base" />
+        <AnimatedNumber value={post.commentCount} size="base" />
       </View>
     </Pressable>
   );

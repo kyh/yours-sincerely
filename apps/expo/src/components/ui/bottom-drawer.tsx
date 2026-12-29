@@ -89,7 +89,9 @@ export const DrawerItem = ({
     onPress={onPress}
   >
     {icon}
-    <Text className="text-sm font-medium">{label}</Text>
+    <Text size="sm" weight="medium">
+      {label}
+    </Text>
   </Pressable>
 );
 
@@ -212,7 +214,7 @@ export const BottomDrawer = ({ open, onClose, onExitComplete, children }: Bottom
               >
                 <GestureDetector gesture={pan}>
                   <View className="items-center pt-4" hitSlop={HANDLE_HIT_SLOP}>
-                    <View className="bg-muted h-1.5 w-[100px] rounded-full" />
+                    <View className="bg-muted h-1.5 w-25 rounded-full" />
                   </View>
                 </GestureDetector>
                 <ScrollView

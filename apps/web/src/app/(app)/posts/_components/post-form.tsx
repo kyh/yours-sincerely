@@ -180,7 +180,7 @@ export const PostForm = ({ placeholder, parentId, onSuccess, textareaRef }: Post
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage size="xs" />
                   </FormItem>
                 )}
               />

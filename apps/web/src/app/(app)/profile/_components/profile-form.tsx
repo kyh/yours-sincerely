@@ -58,7 +58,7 @@ export const ProfileForm = ({ userId, readonly }: ProfileFormProps) => {
 
     toast.promise(promise, {
       error: "Could not update profile. Please try again.",
-      loading: "Updating profile...",
+      loading: "Updating profile…",
       success: "Profile successfully updated",
     });
   };
@@ -90,7 +90,7 @@ export const ProfileForm = ({ userId, readonly }: ProfileFormProps) => {
               <FormLabel className="sr-only">Display name</FormLabel>
               <FormControl>
                 <Input
-                  className="enabled:hover:bg-accent rounded px-3 py-1 text-center text-xl font-bold transition"
+                  variant="title"
                   placeholder="Your name"
                   disabled={readonly}
                   {...field}

@@ -32,7 +32,7 @@ const PostScreen = () => {
   if (isGone) {
     content = (
       <View className="flex-1 items-center justify-center px-5 py-5">
-        <Text className="text-sm">This letter is gone</Text>
+        <Text size="sm">This letter is gone</Text>
       </View>
     );
   } else if (isError && post === undefined) {
@@ -65,7 +65,7 @@ const PostScreen = () => {
           <View className="gap-5">
             <View className="flex-row items-center justify-between">
               <BackButton fallback="/" label="Back" />
-              <Text className="text-xs">{getReadingTime(post.content).text}</Text>
+              <Text size="xs">{getReadingTime(post.content).text}</Text>
             </View>
             {isError && (
               <QueryErrorState
@@ -79,15 +79,21 @@ const PostScreen = () => {
               <PostContent post={post} layout="stack" asLink={false} showComment={false} />
             </Card>
 
-            <PostForm parentId={post.id} placeholder="Comment on this love letter..." />
+            <PostForm parentId={post.id} placeholder="Comment on this love letter…" />
 
             <View className="flex-row items-center gap-2 py-3">
-              <Text className="text-muted-foreground text-sm">Comments ({post.commentCount})</Text>
+              <Text tone="muted" size="sm">
+                Comments ({post.commentCount})
+              </Text>
               <View className="bg-border h-px flex-1" />
             </View>
           </View>
         }
-        ListEmptyComponent={<Text className="py-5 text-center text-sm">No comments</Text>}
+        ListEmptyComponent={
+          <Text className="my-5" align="center" size="sm">
+            No comments
+          </Text>
+        }
         renderItem={({ item }) => (
           <View className="border-border border-b pt-5 pb-3">
             <PostContent post={item} showTimer={false} showComment={false} />

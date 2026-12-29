@@ -38,10 +38,10 @@ export const ConnectivityBanner = () => {
       )}
     >
       <View className="flex-1 gap-0.5">
-        <Text className={cn("text-sm font-semibold", dark ? "text-neutral-900" : "text-white")}>
+        <Text size="sm" tone="inverse" weight="semibold">
           You&apos;re offline
         </Text>
-        <Text className={cn("text-xs", dark ? "text-neutral-600" : "text-neutral-300")}>
+        <Text size="xs" tone="inverse-muted">
           Already loaded letters remain available. New activity will load when you reconnect.
         </Text>
       </View>
@@ -52,7 +52,7 @@ export const ConnectivityBanner = () => {
         accessibilityState={{ busy: checking, disabled: checking }}
         hitSlop={8}
         className={cn(
-          "h-11 w-11 items-center justify-center rounded-full",
+          "size-11 items-center justify-center rounded-full",
           dark ? "bg-black/10 active:bg-black/20" : "bg-white/10 active:bg-white/20",
         )}
         onPress={() => {

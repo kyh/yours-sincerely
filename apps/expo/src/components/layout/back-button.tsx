@@ -35,7 +35,11 @@ export const BackButton = ({ fallback, label }: Props) => {
       }}
     >
       <ArrowLeft size={16} color={colors.foreground} />
-      {label !== undefined && <Text className="text-sm font-medium">{label}</Text>}
+      {label !== undefined && (
+        <Text size="sm" weight="medium">
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 };

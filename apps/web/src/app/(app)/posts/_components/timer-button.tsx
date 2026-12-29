@@ -5,6 +5,7 @@ import { getExpiryProgress } from "@repo/contract/post/post-content";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
 import { formatDistance } from "date-fns";
 
+import { Button } from "@repo/ui/components/button";
 import type { FeedPost } from "@repo/contract";
 
 interface Props {
@@ -31,10 +32,10 @@ export const TimerButton = ({ post }: Props) => {
     >
       <PopoverTrigger
         openOnHover
-        className="hover:bg-accent grid size-8 cursor-pointer place-items-center rounded-lg p-2 transition"
+        render={<Button variant="ghost" size="icon-action" className="cursor-pointer" />}
       >
         <span
-          className="relative inline-block h-4 w-4 rounded-full bg-[length:150%] bg-center bg-blend-overlay"
+          className="relative inline-block size-4 rounded-full bg-[length:150%] bg-center bg-blend-overlay"
           style={{
             backgroundImage: `conic-gradient(
               rgba(120, 120, 120, 0.1) calc(3.6deg * ${percentage}),
@@ -46,7 +47,7 @@ export const TimerButton = ({ post }: Props) => {
           <span className="sr-only">{formattedTime}</span>
         </span>
       </PopoverTrigger>
-      <PopoverContent side="top" className="w-fit px-3 py-1.5 text-xs">
+      <PopoverContent side="top" size="tip">
         {formattedTime}
       </PopoverContent>
     </Popover>

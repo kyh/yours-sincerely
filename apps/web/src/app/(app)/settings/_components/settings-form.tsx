@@ -137,7 +137,7 @@ export const SettingsForm = () => {
 
     toast.promise(promise, {
       error: "Could not update Settings. Please try again.",
-      loading: "Updating Settings...",
+      loading: "Updating Settings…",
       success: "Settings successfully updated",
     });
   };
@@ -149,7 +149,7 @@ export const SettingsForm = () => {
 
     toast.promise(promise, {
       error: "Could not send password reset email. Please try again.",
-      loading: "Requesting password reset...",
+      loading: "Requesting password reset…",
       success: "Password reset email sent",
     });
   };
@@ -166,7 +166,7 @@ export const SettingsForm = () => {
             control={form.control}
             name="email"
             render={({ field }) => (
-              <FormItem className="last-of-type:rounded-b-none">
+              <FormItem joinedBelow>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
                   <input
@@ -181,7 +181,7 @@ export const SettingsForm = () => {
                     }}
                   />
                 </FormControl>
-                <FormDescription className="text-xs">
+                <FormDescription>
                   You will continue to be anonymous, this email is just used for account recovery.
                 </FormDescription>
                 <FormMessage />

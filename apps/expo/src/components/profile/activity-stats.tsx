@@ -12,8 +12,12 @@ interface Props {
 
 const Stat = ({ label, value }: { label: string; value: number }) => (
   <View accessible accessibilityLabel={`${label}: ${value}`} className="w-[45%] items-center gap-1">
-    <Text className="text-lg font-extrabold tabular-nums">{value}</Text>
-    <Text className="text-muted-foreground text-xs">{label}</Text>
+    <Text size="lg" weight="extrabold" tabular>
+      {value}
+    </Text>
+    <Text tone="muted" size="xs">
+      {label}
+    </Text>
   </View>
 );
 

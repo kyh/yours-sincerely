@@ -40,7 +40,7 @@ export const ReportForm = ({ postId, onReported }: Props) => {
       onError: () => toast.error("Could not send your report. Please try again."),
       onSuccess: () => {
         onReported();
-        toast.success("Thank you. We'll review this letter shortly.");
+        toast.success("Thank you. We’ll review this letter shortly.");
         void ignoreRejection(afterPostFlagged());
       },
     }),
@@ -63,10 +63,10 @@ export const ReportForm = ({ postId, onReported }: Props) => {
   return (
     <View className="gap-5">
       <View className="gap-1.5">
-        <Text accessibilityRole="header" className="text-foreground text-base font-medium">
+        <Text accessibilityRole="header" size="base" weight="medium">
           Report this letter
         </Text>
-        <Text className="text-muted-foreground text-sm">
+        <Text tone="muted" size="sm">
           Tell us what’s wrong. Reports are private: the writer never learns who sent one.
         </Text>
       </View>
@@ -76,10 +76,10 @@ export const ReportForm = ({ postId, onReported }: Props) => {
         className="gap-1"
       >
         <Text
-          className={cn(
-            "text-foreground mb-1 text-sm font-medium",
-            reason.error !== undefined && "text-destructive",
-          )}
+          className="mb-1"
+          size="sm"
+          tone={reason.error === undefined ? "default" : "destructive"}
+          weight="medium"
         >
           What’s wrong? (optional)
         </Text>
@@ -104,12 +104,12 @@ export const ReportForm = ({ postId, onReported }: Props) => {
               >
                 {checked && <View className="bg-primary-foreground size-2 rounded-full" />}
               </View>
-              <Text className="text-foreground text-sm">{FLAG_REASON_LABELS[option]}</Text>
+              <Text size="sm">{FLAG_REASON_LABELS[option]}</Text>
             </Pressable>
           );
         })}
         {reason.error !== undefined && (
-          <Text accessibilityRole="alert" className="text-destructive text-sm">
+          <Text accessibilityRole="alert" tone="destructive" size="sm">
             {reason.error}
           </Text>
         )}
@@ -126,7 +126,7 @@ export const ReportForm = ({ postId, onReported }: Props) => {
       <FormField
         {...form.field("contactEmail")}
         label="Your email (optional)"
-        placeholder="Only if you'd like us to follow up"
+        placeholder="Only if you’d like us to follow up"
         autoCapitalize="none"
         autoComplete="email"
         autoCorrect={false}

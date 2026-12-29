@@ -52,7 +52,7 @@ export const PostContent = ({
 
   const content = (
     <Text
-      className="text-base leading-6"
+      size="base"
       style={minHeight ? { minHeight: height * 0.5 } : undefined}
       selectable={!asLink}
     >
@@ -76,7 +76,9 @@ export const PostContent = ({
         )}
       >
         <View className="flex-row flex-wrap items-center gap-1">
-          <Text className="text-sm italic">Yours Sincerely,</Text>
+          <Text size="sm" italic>
+            Yours Sincerely,
+          </Text>
           {post.userId !== null && (
             <Pressable
               className="shrink"
@@ -85,7 +87,9 @@ export const PostContent = ({
               accessibilityLabel={`Open ${post.createdBy}'s profile`}
               onPress={openProfile}
             >
-              <Text className="text-sm italic">{resolveDisplayName(post.createdBy)}</Text>
+              <Text size="sm" italic>
+                {resolveDisplayName(post.createdBy)}
+              </Text>
               <View pointerEvents="none" className="absolute right-0 bottom-0.5 left-0">
                 <Svg width="100%" height={1}>
                   <Line

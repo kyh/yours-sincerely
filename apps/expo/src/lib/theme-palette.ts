@@ -21,6 +21,15 @@ export interface ThemeColors {
   border: string;
 }
 
+/** Colors that stay the same in every theme: drawn light and shade, and the letter timer. */
+export const artworkColors = {
+  light: "#ffffff",
+  mid: "#808080",
+  shade: "#000000",
+  timeLeft: "rgba(120, 120, 120, 0.5)",
+  timeSpent: "rgba(120, 120, 120, 0.1)",
+};
+
 const light: ThemeColors = {
   accent: "hsl(47, 27%, 87%)",
   background: "hsl(45, 60%, 96%)",

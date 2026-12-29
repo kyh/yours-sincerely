@@ -13,8 +13,10 @@ import Animated, {
 import type { CounterState } from "#/components/ui/odometer.ts";
 import { nextCounterState, odometerColumns } from "#/components/ui/odometer.ts";
 import { Text } from "#/components/ui/text.tsx";
+import type { TextVariants } from "#/components/ui/text.tsx";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
-import { cn } from "cn";
+
+type Size = NonNullable<TextVariants["size"]>;
 
 const SPRING = { damping: 20, mass: 1, stiffness: 170 };
 
@@ -26,12 +28,12 @@ const DigitTile = ({
   digit,
   position,
   height,
-  className,
+  size,
 }: {
   digit: number;
   position: SharedValue<number>;
   height: number;
-  className?: string;
+  size: Size;
 }) => {
   const tileStyle = useAnimatedStyle(() => {
     let offset = (((digit - position.get()) % 10) + 10) % 10;
@@ -47,7 +49,8 @@ const DigitTile = ({
     <Animated.View style={[{ left: 0, position: "absolute", right: 0, top: 0 }, tileStyle]}>
       <Text
         style={[TABULAR, { height, lineHeight: height, textAlign: "center" }]}
-        className={cn("text-muted-foreground text-sm", className)}
+        size={size}
+        tone="muted"
       >
         {digit}
       </Text>
@@ -61,14 +64,14 @@ const Digit = ({
   initialValue,
   initialWhole,
   height,
-  className,
+  size,
 }: {
   value: number;
   whole: number;
   initialValue: number;
   initialWhole: number;
   height: number;
-  className?: string;
+  size: Size;
 }) => {
   const position = useSharedValue(initialValue);
   const target = useRef(initialValue);
@@ -94,26 +97,17 @@ const Digit = ({
 
   return (
     <View style={{ height, overflow: "hidden" }}>
-      <Text
-        style={[TABULAR, { height, lineHeight: height, opacity: 0 }]}
-        className={cn("text-muted-foreground text-sm", className)}
-      >
+      <Text style={[TABULAR, { height, lineHeight: height, opacity: 0 }]} size={size} tone="muted">
         0
       </Text>
       {DIGITS.map((digit) => (
-        <DigitTile
-          key={digit}
-          digit={digit}
-          position={position}
-          height={height}
-          className={className}
-        />
+        <DigitTile key={digit} digit={digit} position={position} height={height} size={size} />
       ))}
     </View>
   );
 };
 
-export const AnimatedNumber = ({ value, className }: { value: number; className?: string }) => {
+export const AnimatedNumber = ({ value, size = "sm" }: { value: number; size?: Size }) => {
   const reduceMotionEnabled = useReducedMotion();
   const safe = Math.max(0, Math.trunc(value));
   const text = String(safe);
@@ -131,11 +125,7 @@ export const AnimatedNumber = ({ value, className }: { value: number; className?
 
   if (from === null) {
     return (
-      <Text
-        accessibilityLabel={text}
-        style={TABULAR}
-        className={cn("text-muted-foreground text-sm", className)}
-      >
+      <Text accessibilityLabel={text} style={TABULAR} size={size} tone="muted">
         {text}
       </Text>
     );
@@ -148,13 +138,14 @@ export const AnimatedNumber = ({ value, className }: { value: number; className?
           setHeight(e.nativeEvent.layout.height);
         }}
         style={[TABULAR, { opacity: 0, position: "absolute" }]}
-        className={cn("text-muted-foreground text-sm", className)}
+        size={size}
+        tone="muted"
       >
         0
       </Text>
 
       {height === 0 ? (
-        <Text style={TABULAR} className={cn("text-muted-foreground text-sm", className)}>
+        <Text style={TABULAR} size={size} tone="muted">
           {String(from)}
         </Text>
       ) : (
@@ -170,7 +161,7 @@ export const AnimatedNumber = ({ value, className }: { value: number; className?
               initialValue={column.from ?? column.digit}
               initialWhole={from}
               height={height}
-              className={className}
+              size={size}
             />
           </Animated.View>
         ))

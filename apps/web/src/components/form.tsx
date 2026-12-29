@@ -76,8 +76,13 @@ const useFormField = () => {
 const FormItem = ({
   className,
   noStyles,
+  joinedBelow,
   ...props
-}: React.ComponentProps<"div"> & { noStyles?: boolean }) => {
+}: React.ComponentProps<"div"> & {
+  /** Keeps the bottom corners square, for an item with another section under it. */
+  joinedBelow?: boolean;
+  noStyles?: boolean;
+}) => {
   const id = React.useId();
   const [hasDescription, setHasDescription] = React.useState(false);
 
@@ -102,6 +107,7 @@ const FormItem = ({
           noStyles === true
             ? null
             : "group outline-border focus-within:outline-primary flex flex-col gap-1.5 px-3 pt-4 pb-3 outline -outline-offset-1 first-of-type:rounded-t-md last-of-type:rounded-b-md focus-within:relative focus-within:outline focus-within:-outline-offset-1 [&>input]:focus-visible:outline-0",
+          joinedBelow === true && "last-of-type:rounded-b-none",
           className,
         )}
         {...props}
@@ -110,21 +116,10 @@ const FormItem = ({
   );
 };
 
-const FormLabel = ({
-  className,
-  ...props
-}: Omit<React.ComponentProps<typeof Label>, "htmlFor">) => {
+const FormLabel = ({ ...props }: Omit<React.ComponentProps<typeof Label>, "htmlFor">) => {
   const { error, formItemId } = useFormField();
 
-  return (
-    <Label
-      data-slot="form-label"
-      data-error={!!error}
-      className={cn("data-[error=true]:text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
-    />
-  );
+  return <Label data-slot="form-label" data-error={!!error} htmlFor={formItemId} {...props} />;
 };
 
 const FormControl = ({ ...props }: React.ComponentProps<typeof Slot>) => {
@@ -154,13 +149,17 @@ const FormDescription = ({ className, ...props }: React.ComponentProps<"p">) => 
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-xs", className)}
       {...props}
     />
   );
 };
 
-const FormMessage = ({ className, ...props }: React.ComponentProps<"p">) => {
+const FormMessage = ({
+  className,
+  size = "sm",
+  ...props
+}: React.ComponentProps<"p"> & { size?: "sm" | "xs" }) => {
   const { error, formMessageId } = useFormField();
   const body = error ? (error.message ?? "") : props.children;
 
@@ -172,7 +171,11 @@ const FormMessage = ({ className, ...props }: React.ComponentProps<"p">) => {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("text-destructive text-sm select-text", className)}
+      className={cn(
+        "text-destructive select-text",
+        size === "xs" ? "text-xs" : "text-sm",
+        className,
+      )}
       {...props}
     >
       {body}

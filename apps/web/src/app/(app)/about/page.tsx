@@ -15,7 +15,7 @@ const Page = () => (
         Stories about us, written by you
       </h1>
       <section className="flex flex-wrap gap-5">
-        <Card className="h-fit -rotate-2 sm:w-1/2">
+        <Card className="h-fit sm:w-1/2" tilt="left">
           <p>An ephemeral anonymous blog to send each other tiny beautiful letters</p>
           <footer className="flex items-center gap-1 text-sm italic">
             <span>Yours Sincerely,</span>
@@ -31,7 +31,7 @@ const Page = () => (
             />
           </div>
         </Card>
-        <Card className="ml-auto h-fit rotate-2">
+        <Card className="ml-auto h-fit" tilt="right">
           <p>Notes to no one</p>
           <footer className="flex items-center gap-1 text-sm italic">
             <span>Yours Sincerely,</span>
@@ -63,7 +63,7 @@ const Page = () => (
             />
           </div>
         </Card>
-        <Card className="h-fit -rotate-2">
+        <Card className="h-fit" tilt="left">
           <p>I&apos;m signing the cast of a popular kid at school</p>
           <footer className="flex items-center gap-1 text-sm italic">
             <span>Yours Sincerely,</span>
@@ -79,7 +79,7 @@ const Page = () => (
             />
           </div>
         </Card>
-        <Card className="ml-auto h-fit w-2/3 rotate-1">
+        <Card className="ml-auto h-fit w-2/3" tilt="right-slight">
           <p>
             YS is a public art project with optional anonymity. It&apos;s a direct channel to the
             inner lives of other humans who, in other contexts, rarely reveal such vulnerability

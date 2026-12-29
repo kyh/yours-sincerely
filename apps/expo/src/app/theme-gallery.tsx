@@ -41,13 +41,15 @@ const ThemeGallery = () => {
           </Pressable>
         ))}
       </View>
-      <Text className="text-muted-foreground text-sm">Active: {theme}</Text>
+      <Text tone="muted" size="sm">
+        Active: {theme}
+      </Text>
 
       <Card>
-        <Text className="text-lg font-semibold">A tiny beautiful letter</Text>
-        <Text className="text-muted-foreground">
-          This is what a card looks like — muted text on the card surface.
+        <Text size="lg" weight="semibold">
+          A tiny beautiful letter
         </Text>
+        <Text tone="muted">This is what a card looks like — muted text on the card surface.</Text>
         <View className="flex-row gap-2">
           <Button>Publish</Button>
           <Button variant="outline">Outline</Button>
@@ -60,17 +62,19 @@ const ThemeGallery = () => {
         </View>
       </Card>
 
-      <Input placeholder="Write a little love letter..." />
+      <Input placeholder="Write a little love letter…" />
 
       <View className="flex-row items-center gap-3">
         <Spinner />
-        <Text className="font-sans">Regular 400</Text>
-        <Text className="font-medium">Medium 500</Text>
-        <Text className="font-bold">Bold 700</Text>
+        <Text>Regular 400</Text>
+        <Text weight="medium">Medium 500</Text>
+        <Text weight="bold">Bold 700</Text>
       </View>
 
       <View className="bg-primary rounded-lg p-3">
-        <Text className="text-primary-foreground text-center font-medium">Primary surface</Text>
+        <Text tone="primary-foreground" align="center" weight="medium">
+          Primary surface
+        </Text>
       </View>
     </ScrollView>
   );

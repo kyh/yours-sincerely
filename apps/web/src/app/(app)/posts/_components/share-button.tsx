@@ -10,6 +10,7 @@ import {
 } from "@repo/ui/components/responsive-menu";
 import { WEB_ORIGIN } from "@repo/contract/site/site";
 import { toast } from "@repo/ui/components/sonner";
+import { Button } from "@repo/ui/components/button";
 import { ClipboardCopyIcon, ShareIcon } from "lucide-react";
 
 import type { FeedPost } from "@repo/contract";
@@ -64,7 +65,9 @@ export const ShareButton = ({ post }: Props) => {
 
   return (
     <ResponsiveMenu open={isOpen} onOpenChange={handleOpenChange}>
-      <ResponsiveMenuTrigger className="hover:bg-accent size-8 cursor-pointer rounded-lg p-2 transition">
+      <ResponsiveMenuTrigger
+        render={<Button variant="ghost" size="icon-action" className="cursor-pointer" />}
+      >
         <span className="sr-only">Share post</span>
         <ShareIcon className="size-4" />
       </ResponsiveMenuTrigger>

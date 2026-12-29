@@ -26,6 +26,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => (
   <NextThemeProvider
     attribute="class"
     defaultTheme="system"
+    disableTransitionOnChange
     enableSystem
     enableColorScheme={false}
     themes={themes.map((theme) => theme.id)}

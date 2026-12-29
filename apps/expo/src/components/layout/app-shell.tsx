@@ -71,7 +71,11 @@ const NavLink = ({
       }}
     >
       {children}
-      {wide && <Text className="text-sm font-medium">{label}</Text>}
+      {wide && (
+        <Text size="sm" weight="medium">
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 };
@@ -109,7 +113,7 @@ const openLink = async (url: string) => {
   try {
     await Linking.openURL(url);
   } catch {
-    toast.error("Couldn't open the link. Please try again.");
+    toast.error("Couldn’t open the link. Please try again.");
   }
 };
 
@@ -118,12 +122,12 @@ const SidebarFooter = () => {
 
   return (
     <View className="border-border mt-auto gap-2 border-t py-4">
-      <Text className="text-xs">
+      <Text size="xs">
         ©{year}, Made with{" "}
         <Text
           accessibilityLabel="View source on GitHub"
           accessibilityRole="link"
-          className="text-xs"
+          size="xs"
           onPress={() => {
             void (async () => {
               await openLink("https://github.com/kyh/yours-sincerely");
@@ -145,7 +149,7 @@ const SidebarFooter = () => {
               })();
             }}
           >
-            <Text className="text-xs">{label}</Text>
+            <Text size="xs">{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -199,7 +203,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
             className="border-border flex-row items-center justify-between gap-2 border-b"
             style={{ minHeight: headerHeight }}
           >
-            <Text accessibilityRole="header" className="shrink text-2xl font-bold tracking-tight">
+            <Text accessibilityRole="header" className="shrink" size="2xl" weight="bold">
               {pageTitle(pathname)}
             </Text>
             {pathname === "/notifications" && <MarkAllReadButton />}

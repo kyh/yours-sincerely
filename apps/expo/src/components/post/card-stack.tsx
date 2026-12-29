@@ -221,7 +221,7 @@ export const CardStack = <T extends { id: string }>({
     >
       <View className="flex-1 items-center gap-3 pb-4">
         <View
-          className="relative h-full w-full flex-1"
+          className="relative size-full flex-1"
           onLayout={(event) => {
             setWidth(event.nativeEvent.layout.width);
           }}
