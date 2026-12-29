@@ -75,9 +75,11 @@ interface ReviewItem {
   reports: AdminReport[];
 }
 
-/** Every procedure needs `User.role = 'ADMIN'`: `@repo/service` implements the
-    router with `os.admin.use(requireAdmin)`, so anyone else gets 401 or 403
-    before their input is read. */
+/**
+ * Every procedure needs `User.role = 'ADMIN'`: `@repo/service` implements the
+ * router with `os.admin.use(requireAdmin)`, so anyone else gets 401 or 403
+ * before their input is read.
+ */
 export const adminContract = {
   banUser: protectedBase
     .input(banUserInput)

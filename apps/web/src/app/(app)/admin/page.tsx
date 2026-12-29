@@ -16,10 +16,12 @@ export const metadata: Metadata = {
   title: "Admin",
 };
 
-/** The moderation dashboard. Anyone who isn't an admin gets the 404 page, so
-    the route doesn't advertise itself. The first page is awaited, not
-    prefetched: the panels page with `useQuery`, which does not suspend, so a
-    streamed answer would hydrate over server HTML that showed "Loading…". */
+/**
+ * The moderation dashboard. Anyone who isn't an admin gets the 404 page, so
+ * the route doesn't advertise itself. The first page is awaited, not
+ * prefetched: the panels page with `useQuery`, which does not suspend, so a
+ * streamed answer would hydrate over server HTML that showed "Loading…".
+ */
 const Page = async ({ searchParams }: PageProps<"/admin">) => {
   try {
     await fetchOrNotFound(orpc.admin.overview.queryOptions());

@@ -1,15 +1,19 @@
-/** A counter shows plain text until its value first changes, and only then
-    mounts the odometer. `from` is the value before the latest change — where
-    a freshly mounted column starts, so the first change still rolls — or
-    null while the plain text should show. */
+/**
+ * A counter shows plain text until its value first changes, and only then
+ * mounts the odometer. `from` is the value before the latest change — where
+ * a freshly mounted column starts, so the first change still rolls — or
+ * null while the plain text should show.
+ */
 export interface CounterState {
   value: number;
   from: number | null;
 }
 
-/** Returns `state` itself when nothing changed, so a render can compare by
-    identity before setting state. Reduce motion shows plain text and forgets
-    `from`: turning it back off must not roll from a stale value. */
+/**
+ * Returns `state` itself when nothing changed, so a render can compare by
+ * identity before setting state. Reduce motion shows plain text and forgets
+ * `from`: turning it back off must not roll from a stale value.
+ */
 export const nextCounterState = (state: CounterState, value: number, reduceMotion: boolean) => {
   if (value !== state.value) {
     return { from: reduceMotion ? null : state.value, value };
@@ -22,10 +26,12 @@ export const nextCounterState = (state: CounterState, value: number, reduceMotio
   return state;
 };
 
-/** One column per digit of `value`. `position` is the place value (ones = 0), so a
-    column keeps its identity as leading digits come and go. `from` is the digit that
-    place showed before the change, or null for a place the previous value did not
-    have: that column fades in on its own digit. */
+/**
+ * One column per digit of `value`. `position` is the place value (ones = 0), so a
+ * column keeps its identity as leading digits come and go. `from` is the digit that
+ * place showed before the change, or null for a place the previous value did not
+ * have: that column fades in on its own digit.
+ */
 export const odometerColumns = (value: number, from: number) => {
   const digits = Array.from(String(value), Number);
   const fromDigits = Array.from(String(from), Number);

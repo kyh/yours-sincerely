@@ -28,9 +28,11 @@ export const findUserByEmail = async (db: Db, address: string) => {
   return others.length === 0 ? match : undefined;
 };
 
-/** Case-insensitive, so no new account can differ from an existing one only in
-    case. `exceptUserId` lets a user re-case their own address. Not race-proof;
-    a unique index on `lower(email)` would be, once case-twins are merged. */
+/**
+ * Case-insensitive, so no new account can differ from an existing one only in
+ * case. `exceptUserId` lets a user re-case their own address. Not race-proof;
+ * a unique index on `lower(email)` would be, once case-twins are merged.
+ */
 export const isEmailTaken = async (db: Db, address: string, exceptUserId?: string) => {
   const [holder] = await db
     .select({ id: user.id })

@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-/** What a report says is wrong, in the order both report forms list them.
-    Mirrors the `FlagReason` Postgres enum; `@repo/service` tests that the two match. */
+/**
+ * What a report says is wrong, in the order both report forms list them.
+ * Mirrors the `FlagReason` Postgres enum; `@repo/service` tests that the two match.
+ */
 export const FLAG_REASONS = [
   "harassment",
   "hate",
@@ -29,9 +31,11 @@ export const REPORT_DETAILS_MAX = 1000;
 const blankToUndefined = (value: string | undefined) =>
   value === undefined || value === "" ? undefined : value;
 
-/** A report: a flag, optionally saying why, emailed to whoever moderates.
-    Every field but the post is optional, so a report is never refused for
-    what it leaves out; blanks are dropped, not stored. */
+/**
+ * A report: a flag, optionally saying why, emailed to whoever moderates.
+ * Every field but the post is optional, so a report is never refused for
+ * what it leaves out; blanks are dropped, not stored.
+ */
 export const reportPostInput = z.object({
   contactEmail: z
     .string()

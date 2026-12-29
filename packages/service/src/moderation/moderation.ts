@@ -73,14 +73,18 @@ const moderationDependencies = (timeout: number) =>
     },
   }) satisfies ModerationDependencies;
 
-/** Publish or hold a new letter, asking an OpenAI model through the Vercel AI
-    Gateway. Never throws; fails open. See `moderatePostCore`. */
+/**
+ * Publish or hold a new letter, asking an OpenAI model through the Vercel AI
+ * Gateway. Never throws; fails open. See `moderatePostCore`.
+ */
 export const moderatePost = async (content: string) =>
   await moderatePostCore(content, moderationDependencies(MODERATION_TIMEOUT_MS));
 
-/** Checks a letter again that published because `moderatePost` could not check
-    it, and holds it if the model flags it. Answers whether it is still
-    published. Never throws. See `recheckPostCore`. */
+/**
+ * Checks a letter again that published because `moderatePost` could not check
+ * it, and holds it if the model flags it. Answers whether it is still
+ * published. Never throws. See `recheckPostCore`.
+ */
 export const recheckPost = async (database: Db, postId: string, content: string) =>
   await recheckPostCore(content, {
     ...moderationDependencies(RECHECK_TIMEOUT_MS),

@@ -22,15 +22,19 @@ export const userRole = pgEnum("UserRole", ["USER", "ADMIN"]);
 export const notificationKind = pgEnum("NotificationKind", ["COMMENT"]);
 export const pushPlatform = pgEnum("PushPlatform", ["ios", "android"]);
 
-/** Where a letter is in moderation. `HELD` waits for an admin's review, `HIDDEN`
-    is one an admin reviewed and kept hidden; both are served to their author
-    alone, never to the feed. Every change goes through `nextModerationState` in
-    `@repo/service`. Mirrored by `PostStatus` in `@repo/contract/post/post-schema`,
-    which this package cannot import. */
+/**
+ * Where a letter is in moderation. `HELD` waits for an admin's review, `HIDDEN`
+ * is one an admin reviewed and kept hidden; both are served to their author
+ * alone, never to the feed. Every change goes through `nextModerationState` in
+ * `@repo/service`. Mirrored by `PostStatus` in `@repo/contract/post/post-schema`,
+ * which this package cannot import.
+ */
 export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD", "HIDDEN"]);
 
-/** Who took a letter out of view: the model at `createPost`, reports past the
-    threshold, or an admin. Mirrored by `ModerationSource` in the contract. */
+/**
+ * Who took a letter out of view: the model at `createPost`, reports past the
+ * threshold, or an admin. Mirrored by `ModerationSource` in the contract.
+ */
 export const moderationSource = pgEnum("ModerationSource", ["MODEL", "REPORTS", "ADMIN"]);
 
 /** `FLAG_REASONS` in `@repo/contract/flag/flag-schema`; a service test checks the two match. */
@@ -54,9 +58,11 @@ export const user = pgTable(
     displayImage: text(),
     displayName: text(),
     email: text(),
-    /** Nothing reads or writes it. It stays until no build inside the rollback window
-        declares it: those builds name it in every `User` INSERT, and some in the
-        per-request session lookup, so dropping it early turns a rollback into an outage. */
+    /**
+     * Nothing reads or writes it. It stays until no build inside the rollback window
+     * declares it: those builds name it in every `User` INSERT, and some in the
+     * per-request session lookup, so dropping it early turns a rollback into an outage.
+     */
     emailVerified: timestamp({ mode: "string", precision: 3 }),
     id: text()
       .primaryKey()
@@ -77,9 +83,11 @@ export const user = pgTable(
 export const post = pgTable(
   "Post",
   {
-    /** A SEEDED OFFSET, not a count of rows. The feed shows
-        `baseLikeCount + likeCount`. Conflating the two silently rewrites the
-        like count of every seeded post. */
+    /**
+     * A SEEDED OFFSET, not a count of rows. The feed shows
+     * `baseLikeCount + likeCount`. Conflating the two silently rewrites the
+     * like count of every seeded post.
+     */
     baseLikeCount: integer(),
     // WARNING: these counters are kept only by the triggers in sql/085-triggers.sql; a new write path to Like, Flag or a child Post must go through them.
     /** Direct child posts. */
@@ -89,11 +97,13 @@ export const post = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     createdBy: text(),
-    /** Flags that COUNT toward auto-hide — i.e. `Flag."countsTowardHide"` only,
-        never a raw count of `Flag` rows. A raw count here would silently undo the
-        censorship fix in `sql/010-flagger.sql` and let four cookieless requests
-        hide any post again. Past the threshold the service holds the post
-        (`status`); this count alone hides nothing. */
+    /**
+     * Flags that COUNT toward auto-hide — i.e. `Flag."countsTowardHide"` only,
+     * never a raw count of `Flag` rows. A raw count here would silently undo the
+     * censorship fix in `sql/010-flagger.sql` and let four cookieless requests
+     * hide any post again. Past the threshold the service holds the post
+     * (`status`); this count alone hides nothing.
+     */
     flagCount: integer().default(0).notNull(),
     id: text()
       .primaryKey()
@@ -103,8 +113,10 @@ export const post = pgTable(
     heldBy: moderationSource(),
     /** Real `Like` rows for this post. NOT including `baseLikeCount`. */
     likeCount: integer().default(0).notNull(),
-    /** Why the model held the post (`category: reason`); null otherwise.
-        Admin-only: it never goes on the wire. */
+    /**
+     * Why the model held the post (`category: reason`); null otherwise.
+     * Admin-only: it never goes on the wire.
+     */
     moderationNote: text(),
     parentId: text(),
     status: postStatus().default("PUBLISHED").notNull(),
@@ -289,9 +301,11 @@ export const flag = pgTable(
   ],
 );
 
-/** One row per thing a user should hear about. Today that is only a comment on
-    a letter they wrote. Every FK cascades: a deleted comment, letter or account
-    takes its notifications with it, so a row can never point at nothing. */
+/**
+ * One row per thing a user should hear about. Today that is only a comment on
+ * a letter they wrote. Every FK cascades: a deleted comment, letter or account
+ * takes its notifications with it, so a row can never point at nothing.
+ */
 export const notification = pgTable(
   "Notification",
   {
@@ -347,8 +361,10 @@ export const notification = pgTable(
   ],
 );
 
-/** Expo push tokens, one row per device. The token is the identity: a device
-    that changes hands moves to its new user on the next register call. */
+/**
+ * Expo push tokens, one row per device. The token is the identity: a device
+ * that changes hands moves to its new user on the next register call.
+ */
 export const pushToken = pgTable(
   "PushToken",
   {
@@ -372,8 +388,10 @@ export const pushToken = pgTable(
   ],
 );
 
-/** One fixed-window counter per rate-limit bucket (`packages/service/src/rate-limit`).
-    `bucket` is the rule name plus a hash of what it is keyed on, never a raw email or IP. */
+/**
+ * One fixed-window counter per rate-limit bucket (`packages/service/src/rate-limit`).
+ * `bucket` is the rule name plus a hash of what it is keyed on, never a raw email or IP.
+ */
 export const rateLimit = pgTable(
   "RateLimit",
   {

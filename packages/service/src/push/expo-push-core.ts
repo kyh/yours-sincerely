@@ -3,8 +3,10 @@ import { inSequence } from "@repo/contract/in-sequence";
 import { PUSH_TOKEN_MAX_IDLE_DAYS } from "@repo/contract/push/push-schema";
 import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk";
 
-/** Every payload a push can carry, so a client parses a tapped notification
-    back into one of @repo/contract's shapes rather than a loose dictionary. */
+/**
+ * Every payload a push can carry, so a client parses a tapped notification
+ * back into one of @repo/contract's shapes rather than a loose dictionary.
+ */
 type PushData = NewCommentNotificationData;
 
 export interface PushMessage {
@@ -35,14 +37,16 @@ export const redactPushToken = (token: string) => token.replace(/\[.*\]$/u, "[â€
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The oldest `lastSeenAt` a token is still sent to, as a Postgres
-    `timestamp`-comparable ISO string (the column is `mode: "string"`).
-
-    Expo reports an uninstalled device as `DeviceNotRegistered` only in the
-    push receipts, which nothing here fetches, so without a cut-off a token
-    would outlive its app forever and keep the sender throttled by APNs/FCM.
-    `push.register` refreshes `lastSeenAt` on every launch, so a device that
-    comes back re-registers itself. */
+/**
+ * The oldest `lastSeenAt` a token is still sent to, as a Postgres
+ * `timestamp`-comparable ISO string (the column is `mode: "string"`).
+ *
+ * Expo reports an uninstalled device as `DeviceNotRegistered` only in the
+ * push receipts, which nothing here fetches, so without a cut-off a token
+ * would outlive its app forever and keep the sender throttled by APNs/FCM.
+ * `push.register` refreshes `lastSeenAt` on every launch, so a device that
+ * comes back re-registers itself.
+ */
 export const getPushTokenIdleCutoff = (now: Date = new Date()) =>
   new Date(now.getTime() - PUSH_TOKEN_MAX_IDLE_DAYS * DAY_MS).toISOString();
 

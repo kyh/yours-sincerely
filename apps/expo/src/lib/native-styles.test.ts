@@ -31,6 +31,10 @@ const postcss: (plugins: TailwindPlugin[]) => Processor = createRequire(
 it("the Tailwind-to-native pipeline preserves web typography, spacing, and radii", async (context) => {
   context.mock.module(require.resolve("react-native"), {
     exports: {
+      AccessibilityInfo: {
+        addEventListener: () => null,
+        isReduceMotionEnabled: async () => await Promise.resolve(false),
+      },
       Appearance: {
         addChangeListener: () => null,
         getColorScheme: () => "light",
@@ -91,7 +95,7 @@ it("the Tailwind-to-native pipeline preserves web typography, spacing, and radii
 
     const stylesheet = compile(output.css).stylesheet();
     const utilities = new Map(stylesheet.s);
-    assert.deepEqual(utilities.get("px-5")?.[0]?.d, [{ paddingInline: 20 }]);
+    assert.deepEqual(utilities.get("px-5")?.[0]?.d, [{ paddingHorizontal: 20 }]);
     assert.deepEqual(utilities.get("min-h-11")?.[0]?.d, [{ minHeight: 44 }]);
     assert.deepEqual(utilities.get("rounded-xl")?.[0]?.d, [{ borderRadius: 11.2 }]);
     assert.deepEqual(utilities.get("rounded-2xl")?.[0]?.d, [{ borderRadius: 14.4 }]);

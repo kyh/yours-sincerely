@@ -10,7 +10,7 @@ import { openAppSession } from "../app-session.ts";
 import type { AppSession } from "../app-session.ts";
 import { appUrl, chromiumPath, databaseUrl } from "../env.ts";
 import { installAndroidApp } from "./android.ts";
-import { FLOWS } from "./flows.ts";
+import { FLOWS, openHydrated } from "./flows.ts";
 import type { AndroidFlow, BrowserFlow, Flow, FlowName } from "./flows.ts";
 
 const LOCAL_DATABASE_HOSTS = new Set(["127.0.0.1", "localhost"]);
@@ -117,7 +117,7 @@ const driveBrowser = async (browser: Browser, name: FlowName, flow: BrowserFlow)
       await context.addCookies(
         [...visitor.cookies].map(([cookie, value]) => ({ name: cookie, url: BASE_URL, value })),
       );
-      await page.goto(`${BASE_URL}${start}`, { waitUntil: "networkidle" });
+      await openHydrated(page, `${BASE_URL}${start}`);
       await page.screenshot({ caret: "initial", path: path.join(dir, "before.png") });
 
       return { error: null, seen: await flow.run(flowContext) };

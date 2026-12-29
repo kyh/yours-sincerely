@@ -32,15 +32,17 @@ import { AnimatedView } from "#/lib/css-interop.ts";
 import { useReducedMotion } from "#/lib/use-reduced-motion.ts";
 import { usePresence } from "./use-presence";
 
-/** Bottom sheet used where the web app opens a Drawer
-    (share menu, post options, new-post form). Hand-rolled gesture sheet
-    (reanimated + gesture-handler) mirroring vaul's feel: smooth spring-in,
-    finger-tracking drag on the grab handle, resisted upward pull,
-    velocity/distance dismiss, scrim opacity tied to position.
-
-    Every close path goes through `onClose` — the sheet keeps its Modal
-    mounted until the exit spring finishes, so item-select closes animate
-    out just like drag/scrim/back closes. */
+/**
+ * Bottom sheet used where the web app opens a Drawer
+ * (share menu, post options, new-post form). Hand-rolled gesture sheet
+ * (reanimated + gesture-handler) mirroring vaul's feel: smooth spring-in,
+ * finger-tracking drag on the grab handle, resisted upward pull,
+ * velocity/distance dismiss, scrim opacity tied to position.
+ *
+ * Every close path goes through `onClose` — the sheet keeps its Modal
+ * mounted until the exit spring finishes, so item-select closes animate
+ * out just like drag/scrim/back closes.
+ */
 interface BottomDrawerProps {
   open: boolean;
   onClose: () => void;

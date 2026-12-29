@@ -24,9 +24,11 @@ const EMPTY_LABELS: Record<ReviewQueue, string> = {
   pending: "Nothing to review. All caught up.",
 };
 
-/** Letters the model held, letters reports held, and showing letters with open
-    reports. Restore publishes one; Keep hidden takes it out of the queue. With
-    `postId`, only that letter, whatever its status. */
+/**
+ * Letters the model held, letters reports held, and showing letters with open
+ * reports. Restore publishes one; Keep hidden takes it out of the queue. With
+ * `postId`, only that letter, whatever its status.
+ */
 export const ReviewPanel = ({ postId }: { postId?: string | undefined }) => {
   const [view, setView] = useState<{ page: number; queue: ReviewQueue }>({
     page: 0,

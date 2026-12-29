@@ -1,77 +1,83 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { it } from "node:test";
+import { after, it, mock } from "node:test";
 
 import type { LegacySessionMigrationCheckpoint } from "./legacy-session-migration-core.ts";
 
-it("blocks failed imports, retries, and shares migration before sending session requests", async (t) => {
-  const legacy = "signed%2Evalue%3D%3D";
-  let stored: string | null = null;
-  let checkpoint: LegacySessionMigrationCheckpoint = null;
-  let persistenceError: Error | null = null;
-  let checkpointError: Error | null = null;
-  let readError: Error | null = new Error("native jar unavailable");
+const legacy = "signed%2Evalue%3D%3D";
+let stored: string | null = null;
+let checkpoint: LegacySessionMigrationCheckpoint = null;
+let persistenceError: Error | null = null;
+let checkpointError: Error | null = null;
+let readError: Error | null = new Error("native jar unavailable");
 
-  const read = t.mock.fn(async () =>
-    readError === null ? await Promise.resolve(legacy) : await Promise.reject(readError),
-  );
+const read = mock.fn(async () =>
+  readError === null ? await Promise.resolve(legacy) : await Promise.reject(readError),
+);
 
-  const clear = t.mock.fn(async () => await Promise.reject(new Error("native jar unavailable")));
+const clear = mock.fn(async () => await Promise.reject(new Error("native jar unavailable")));
 
-  const legacyModule = "../../modules/legacy-cookie/src/legacy-cookie-module";
+const legacyModule = "../../modules/legacy-cookie/src/legacy-cookie-module";
 
-  const imports = registerHooks({
-    resolve: (specifier, context, nextResolve) =>
-      nextResolve(specifier === legacyModule ? `${specifier}.ts` : specifier, context),
-  });
+const imports = registerHooks({
+  resolve: (specifier, context, nextResolve) =>
+    nextResolve(specifier === legacyModule ? `${specifier}.ts` : specifier, context),
+});
 
-  t.after(() => {
-    imports.deregister();
-  });
-  t.mock.module(legacyModule, {
-    exports: { default: { clear, read } },
-  });
-  t.mock.module("expo-secure-store", {
-    exports: {
-      deleteItemAsync: async () => {
-        stored = null;
+after(() => {
+  imports.deregister();
+});
 
-        await Promise.resolve();
-      },
-      getItem: (key: string) => (key === "session-cookie" ? stored : checkpoint),
-      setItem: (key: string, value: string) => {
-        if (key === "session-cookie") {
-          if (persistenceError !== null) {
-            throw persistenceError;
-          }
+mock.module(legacyModule, {
+  exports: { default: { clear, read } },
+});
 
-          stored = value;
-        } else {
-          if (checkpointError !== null) {
-            throw checkpointError;
-          }
+mock.module("expo-secure-store", {
+  exports: {
+    deleteItemAsync: async () => {
+      stored = null;
 
-          assert.ok(value === "cleanup-pending" || value === "complete");
-          checkpoint = value;
+      await Promise.resolve();
+    },
+    getItem: (key: string) => (key === "session-cookie" ? stored : checkpoint),
+    setItem: (key: string, value: string) => {
+      if (key === "session-cookie") {
+        if (persistenceError !== null) {
+          throw persistenceError;
         }
-      },
+
+        stored = value;
+      } else {
+        if (checkpointError !== null) {
+          throw checkpointError;
+        }
+
+        assert.ok(value === "cleanup-pending" || value === "complete");
+        checkpoint = value;
+      }
     },
-  });
-  const requestHeaders: Headers[] = [];
+  },
+});
 
-  const network = t.mock.method(
-    globalThis,
-    "fetch",
-    async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
-      requestHeaders.push(new Headers(init?.headers));
-      assert.equal(init?.credentials, "omit");
+const requestHeaders: Headers[] = [];
 
-      return await Promise.resolve(new Response("{}"));
-    },
-  );
+const network = mock.method(
+  globalThis,
+  "fetch",
+  async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    requestHeaders.push(new Headers(init?.headers));
+    assert.equal(init?.credentials, "omit");
 
-  t.mock.method(console, "warn", () => {});
-  const { fetchWithSession } = await import("./api-fetch.ts");
+    return await Promise.resolve(new Response("{}"));
+  },
+);
+
+mock.method(console, "warn", () => {});
+
+const { fetchWithSession } = await import("./api-fetch.ts");
+const { retireLegacySessionMigration } = await import("./legacy-session-migration.ts");
+
+it("blocks failed imports, retries, and shares migration before sending session requests", async () => {
   const endpoint = "https://yourssincerely.org/api/orpc/like/createLike";
 
   const failedRead = Promise.all([
@@ -118,7 +124,6 @@ it("blocks failed imports, retries, and shares migration before sending session 
   assert.equal(read.mock.callCount(), 4);
   assert.equal(network.mock.callCount(), 3);
 
-  const { retireLegacySessionMigration } = await import("./legacy-session-migration.ts");
   checkpointError = new Error("checkpoint unavailable");
   await assert.rejects(retireLegacySessionMigration(), /checkpoint unavailable/u);
   assert.equal(clear.mock.callCount(), 0);

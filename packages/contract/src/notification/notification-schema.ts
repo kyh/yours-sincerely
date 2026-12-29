@@ -2,9 +2,11 @@ import { z } from "zod";
 
 import { serverTimestamp } from "../server-date.ts";
 
-/** Push payload. The API sends it and every client routes a tapped
-    notification by it, so a renamed key here silently breaks deep-opening
-    the letter. */
+/**
+ * Push payload. The API sends it and every client routes a tapped
+ * notification by it, so a renamed key here silently breaks deep-opening
+ * the letter.
+ */
 export const newCommentNotificationData = z.object({
   commentPostId: z.string().min(1),
   parentPostId: z.string().min(1),
@@ -12,8 +14,10 @@ export const newCommentNotificationData = z.object({
 
 export type NewCommentNotificationData = z.infer<typeof newCommentNotificationData>;
 
-/** What a client needs to open the right letter from a tapped notification.
-    Parsed at the tap boundary; unknown extra keys are dropped. */
+/**
+ * What a client needs to open the right letter from a tapped notification.
+ * Parsed at the tap boundary; unknown extra keys are dropped.
+ */
 export const notificationTargetData = newCommentNotificationData.pick({ parentPostId: true });
 
 export type NotificationTargetData = z.infer<typeof notificationTargetData>;
@@ -25,9 +29,11 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 /** Bounded like the feed: both clients page in small batches. */
 export const NOTIFICATION_PAGE_SIZE = 20;
 
-/** `unreadCount` stops counting here. Every client only asks whether it is zero,
-    and a popular author's unread backlog would otherwise be recounted, row by
-    row, on every poll. */
+/**
+ * `unreadCount` stops counting here. Every client only asks whether it is zero,
+ * and a popular author's unread backlog would otherwise be recounted, row by
+ * row, on every poll.
+ */
 export const UNREAD_COUNT_CAP = 100;
 
 export const listNotificationsInput = z.object({
@@ -48,8 +54,10 @@ export const markNotificationsReadInput = z.discriminatedUnion("scope", [
 /** How many characters of the comment a notification row shows. */
 export const NOTIFICATION_PREVIEW_MAX_CHARS = 140;
 
-/** The one sentence both the in-app row and the push body use, so the two
-    never describe the same event differently. */
+/**
+ * The one sentence both the in-app row and the push body use, so the two
+ * never describe the same event differently.
+ */
 export const describeNotification = (input: { kind: NotificationKind; actorName: string }) => {
   switch (input.kind) {
     case "COMMENT": {

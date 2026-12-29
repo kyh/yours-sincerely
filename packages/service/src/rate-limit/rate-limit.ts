@@ -109,8 +109,10 @@ export const enforceRateLimits = async (
   }
 };
 
-/** Emails are compared case-insensitively here even though lookup is exact-first, so
-    case variants of one address share a bucket. */
+/**
+ * Emails are compared case-insensitively here even though lookup is exact-first, so
+ * case variants of one address share a bucket.
+ */
 export const rateLimitEmailKey = (email: string) => email.trim().toLowerCase();
 
 const expandIPv6 = (ip: string) => {
@@ -122,11 +124,13 @@ const expandIPv6 = (ip: string) => {
   return [...headParts, ...zeros, ...tailParts].map((part) => Number.parseInt(part, 16));
 };
 
-/** One ISP subscriber holds a whole IPv6 prefix and can rotate through it, so IPv6
-    addresses share a bucket per /56 (express-rate-limit's default). IPv4, and IPv6 with an
-    embedded IPv4 tail, are keyed as given.
-
-    @see https://express-rate-limit.mintlify.app/reference/configuration#ipv6subnet */
+/**
+ * One ISP subscriber holds a whole IPv6 prefix and can rotate through it, so IPv6
+ * addresses share a bucket per /56 (express-rate-limit's default). IPv4, and IPv6 with an
+ * embedded IPv4 tail, are keyed as given.
+ *
+ * @see https://express-rate-limit.mintlify.app/reference/configuration#ipv6subnet
+ */
 export const rateLimitIpKey = (ip: string | undefined) => {
   if (ip === undefined || !isIPv6(ip) || ip.includes(".")) {
     return ip;

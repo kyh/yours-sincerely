@@ -1,22 +1,28 @@
 import type { ModerationSource, PostStatus } from "@repo/contract/post/post-schema";
 
-/** More than this many COUNTING flags (`Post.flagCount`) holds a letter for
-    review. Mirrored by the literal 3 in `sql/082-moderation-sync.sql`, which
-    cannot import it. */
+/**
+ * More than this many COUNTING flags (`Post.flagCount`) holds a letter for
+ * review. Mirrored by the literal 3 in `sql/082-moderation-sync.sql`, which
+ * cannot import it.
+ */
 export const FLAG_HIDE_THRESHOLD = 3;
 
-/** The moderation columns of a `Post` row. `heldBy` and `moderationNote` are
-    null while it is `PUBLISHED`. */
+/**
+ * The moderation columns of a `Post` row. `heldBy` and `moderationNote` are
+ * null while it is `PUBLISHED`.
+ */
 export interface ModerationState {
   heldBy: ModerationSource | null;
   moderationNote: string | null;
   status: PostStatus;
 }
 
-/** What can happen to a letter. Two sources take it out of view, the model when
-    it is written and reports once enough of them count; an admin's review then
-    puts it back or keeps it hidden. Every source goes through the same
-    transitions, so a held letter looks the same in the queue whoever held it. */
+/**
+ * What can happen to a letter. Two sources take it out of view, the model when
+ * it is written and reports once enough of them count; an admin's review then
+ * puts it back or keeps it hidden. Every source goes through the same
+ * transitions, so a held letter looks the same in the queue whoever held it.
+ */
 export type ModerationEvent =
   | { kind: "modelFlagged"; note: string }
   | { kind: "reported" }

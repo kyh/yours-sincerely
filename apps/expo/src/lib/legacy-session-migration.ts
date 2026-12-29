@@ -52,8 +52,10 @@ const copyLegacySession: () => Promise<MigrationResult> = async () => {
   return result;
 };
 
-/** Share startup work across requests. A failed import blocks requests and
-    remains retryable, so a temporary native error cannot replace the identity. */
+/**
+ * Share startup work across requests. A failed import blocks requests and
+ * remains retryable, so a temporary native error cannot replace the identity.
+ */
 export const ensureLegacySessionMigrated = async () => {
   const attemptMigration = async () => {
     try {
@@ -70,9 +72,11 @@ export const ensureLegacySessionMigrated = async () => {
   return await migration;
 };
 
-/** Delete the legacy cookie only after the server accepted a session that is
-    also present in SecureStore. Failures remain retryable and never destroy
-    the only copy of a user's session. */
+/**
+ * Delete the legacy cookie only after the server accepted a session that is
+ * also present in SecureStore. Failures remain retryable and never destroy
+ * the only copy of a user's session.
+ */
 export const finalizeLegacySessionMigration = async (authenticated: boolean) => {
   const legacyCookie = LegacyCookie;
 
@@ -111,8 +115,10 @@ export const finalizeLegacySessionMigration = async (authenticated: boolean) => 
   await finalization;
 };
 
-/** Call when the user ends their session here (sign-out, account deletion) so
-    the legacy jar can never sign them back in on the next cold start. */
+/**
+ * Call when the user ends their session here (sign-out, account deletion) so
+ * the legacy jar can never sign them back in on the next cold start.
+ */
 export const retireLegacySessionMigration = async () => {
   const legacyCookie = LegacyCookie;
 

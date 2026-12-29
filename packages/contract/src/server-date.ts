@@ -13,10 +13,12 @@ export const parseServerDate = (value: string) => {
   return new Date(`${iso}Z`);
 };
 
-/** A server timestamp echoed back as input, as keyset cursors do. Postgres rejects
-    anything else with a cast error, which would reach the client as a 500 instead
-    of a 400. `z.iso.datetime` cannot express it: it demands the `T` that Postgres
-    prints as a space. */
+/**
+ * A server timestamp echoed back as input, as keyset cursors do. Postgres rejects
+ * anything else with a cast error, which would reach the client as a 500 instead
+ * of a 400. `z.iso.datetime` cannot express it: it demands the `T` that Postgres
+ * prints as a space.
+ */
 export const serverTimestamp = z
   .string()
   .regex(

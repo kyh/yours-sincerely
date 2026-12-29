@@ -238,10 +238,12 @@ export const postRouter = {
     };
   }),
 
-  /** Feeds the profile heatmap and the day-of-week histogram, both of which need
-      only dates. It is public and takes an arbitrary `userId`, so it must not
-      hand out post IDs: that turned any author into an enumerable archive of
-      every letter they ever wrote, permalink by permalink. Dates only. */
+  /**
+   * Feeds the profile heatmap and the day-of-week histogram, both of which need
+   * only dates. It is public and takes an arbitrary `userId`, so it must not
+   * hand out post IDs: that turned any author into an enumerable archive of
+   * every letter they ever wrote, permalink by permalink. Dates only.
+   */
   getPostsByUser: os.post.getPostsByUser.handler(async ({ context, input }) => {
     const posts = await context.db.query.post.findMany({
       columns: {

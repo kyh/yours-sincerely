@@ -8,11 +8,13 @@ import { os, requireUser } from "../orpc.ts";
 const authed = os.push.use(requireUser);
 
 export const pushRouter = {
-  /** The token is the row's identity, so a device that signs into a second
-      account simply moves: the previous owner stops receiving pushes on it.
-      The capability must be the caller's own: a request queued across an account
-      change carries the next account's session, and the row it wrote would be
-      one the device keeps no capability for. */
+  /**
+   * The token is the row's identity, so a device that signs into a second
+   * account simply moves: the previous owner stops receiving pushes on it.
+   * The capability must be the caller's own: a request queued across an account
+   * change carries the next account's session, and the row it wrote would be
+   * one the device keeps no capability for.
+   */
   register: authed.register.handler(async ({ context, input }) => {
     if (verifyPushCleanupCapability(input.capability) !== context.user.id) {
       throw new ORPCError("FORBIDDEN");
@@ -36,8 +38,10 @@ export const pushRouter = {
     return { success: true };
   }),
 
-  /** Public because it runs AFTER sign-out, when the device no longer has a
-      session — the capability minted while signed in is what authorizes it. */
+  /**
+   * Public because it runs AFTER sign-out, when the device no longer has a
+   * session — the capability minted while signed in is what authorizes it.
+   */
   unregister: os.push.unregister.handler(async ({ context, input }) => {
     const userId = verifyPushCleanupCapability(input.capability);
 
