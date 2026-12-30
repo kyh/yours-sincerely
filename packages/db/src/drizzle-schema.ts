@@ -37,6 +37,9 @@ export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD", "HIDDEN"]);
  */
 export const moderationSource = pgEnum("ModerationSource", ["MODEL", "REPORTS", "ADMIN"]);
 
+/** What an admin decided about a letter: `SHOWN` overrules the model's hold, `KEPT` keeps it hidden. */
+export const reviewDecision = pgEnum("ReviewDecision", ["SHOWN", "KEPT"]);
+
 /** `FLAG_REASONS` in `@repo/contract/flag/flag-schema`; a service test checks the two match. */
 export const flagReason = pgEnum("FlagReason", [
   "harassment",
@@ -385,6 +388,28 @@ export const pushToken = pgTable(
       name: "PushToken_userId_fkey",
     }).onDelete("cascade"),
     index("PushToken_userId_idx").using("btree", table.userId.asc().nullsLast().op("text_ops")),
+  ],
+);
+
+/**
+ * What the moderation model learns from: an admin's latest decision on a letter,
+ * one row per letter. `note` is the model's own `category: reason`, never the
+ * letter's text, and the row goes when the letter is deleted.
+ */
+export const moderationReview = pgTable(
+  "ModerationReview",
+  {
+    decision: reviewDecision().notNull(),
+    note: text().notNull(),
+    postId: text().primaryKey().notNull(),
+    reviewedAt: timestamp({ mode: "string", precision: 3 }).notNull().$defaultFn(isoNow),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.postId],
+      foreignColumns: [post.id],
+      name: "ModerationReview_postId_fkey",
+    }).onDelete("cascade"),
   ],
 );
 

@@ -5,6 +5,7 @@ import { ORPCError } from "@orpc/server";
 
 import type { ModerationEvent } from "./moderation-state.ts";
 import { nextModerationState } from "./moderation-state.ts";
+import { recordHide, recordRestore } from "./reviews.ts";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -23,6 +24,9 @@ const postNotFound = () => new ORPCError("NOT_FOUND", { message: "Post not found
  *   a letter that is still showing: once it is held or hidden, the admin was
  *   looking at a stale queue and gets CONFLICT rather than a silent restore.
  * - `adminHid` closes the open reports as upheld and leaves them counting.
+ *
+ * A restore or hide that changes the letter is also recorded as a review, which
+ * the model check learns from (`reviews.ts`).
  *
  * `writeFirst` runs inside the same transaction, after the lock and before the
  * letter is read, so a report and the hold it causes commit together.
@@ -72,6 +76,12 @@ export const applyModeration = async (
 
     if (next !== null) {
       await tx.update(post).set(next).where(eq(post.id, postId));
+
+      if (event.kind === "adminRestored") {
+        await recordRestore(tx, postId, current);
+      } else if (event.kind === "adminHid") {
+        await recordHide(tx, postId, current);
+      }
     }
 
     if (event.kind === "adminRestored" || event.kind === "adminDismissed") {

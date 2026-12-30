@@ -5,7 +5,9 @@ import { ORPCError } from "@orpc/server";
 
 import type { ORPCContext } from "../orpc.ts";
 import { os, requireAdmin } from "../orpc.ts";
+import { afterResponse } from "../after-response.ts";
 import { applyModeration } from "../moderation/apply-moderation.ts";
+import { describeHiddenPost } from "../moderation/moderation.ts";
 
 const admin = os.admin.use(requireAdmin);
 
@@ -143,9 +145,15 @@ export const adminRouter = {
     },
   })),
 
-  hidePost: admin.hidePost.handler(async ({ context, input }) => ({
-    post: { status: await applyModeration(context.db, input.postId, { kind: "adminHid" }) },
-  })),
+  hidePost: admin.hidePost.handler(async ({ context, input }) => {
+    const status = await applyModeration(context.db, input.postId, { kind: "adminHid" });
+
+    await afterResponse(async () => {
+      await describeHiddenPost(context.db, input.postId);
+    });
+
+    return { post: { status } };
+  }),
 
   listPosts: admin.listPosts.handler(async ({ context, input }) => {
     const { limit, offset } = pageWindow(input.page);

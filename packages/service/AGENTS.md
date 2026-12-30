@@ -63,6 +63,16 @@ Every change goes through one pure state machine, `nextModerationState` (`src/mo
 - **Dismiss reports** (`admin.dismissReports`): the same to the reports, only while the letter is still showing; CONFLICT once it is held or hidden, so a stale queue never republishes it.
 - **Keep hidden** (`admin.hidePost`): `HIDDEN`, keeping `heldBy` (or `ADMIN` if it was showing), and resolves its open flags.
 
+**The model check learns from Restore and Keep hidden.** `applyModeration` records each one in `ModerationReview` (`src/moderation/reviews.ts`), one row per letter with the latest decision and the model's own `category: reason`, never the letter's text; it is deleted with the letter. Once there are reviews, `learningClassifier` (`learning-core.ts`) asks the model twice at the same time, once with the plain prompt and once with the reviews added, and `settleVerdicts` picks:
+
+- The plain answer stands unless a review **in the same category** backs the change: a kept back letter to start holding, a shown one to stop.
+- **Showing a letter never loosens `threats`, `self_harm`, `sexual` or `other`**, or a refusal. Those reviews never reach the prompt, and a plain hold there is final whatever the second answer says. Don't move that into the prompt: a prompt can be talked round, this can't.
+- A letter hidden after the model let it through has no reason to learn from, so `describeHiddenPost` asks the model for one after the response. It skips letters older than the check, which the model was never sent.
+- A reason was written about an untrusted letter, so `lessonFromReview` cuts it to one short line and drops any with a link, handle or number.
+- If the reviews can't be read or the second call fails, the plain answer is used and the log says `[moderation] past reviews not used`.
+
+A status changed straight in the database teaches nothing: use the admin page.
+
 The gateway is reached with the OpenAI SDK pointed at `https://ai-gateway.vercel.sh/v1` (chat completions, structured output). On Vercel it authenticates with the deployment's OIDC token (`@vercel/oidc`, read per request because it rotates), so production and previews need no key; anywhere else `AI_GATEWAY_API_KEY` turns it on ([AI Gateway: OIDC](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc)). Locally without a key the check is off.
 
 The check **fails open**: a timeout (4s, no retries), gateway error or unparseable answer publishes the letter, logs `[moderation] check failed` and gives it one second look after the response (`recheckPost`, 20s), which holds it if the model flags it. A reply is pushed only after that second look, and only if it is still published. If the second look fails too, the letter stays up and the log says `[moderation] second look failed`. A production server that is neither on Vercel nor has a key warns once at boot.
