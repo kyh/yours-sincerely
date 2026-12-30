@@ -50,8 +50,11 @@ const createFixture = async (state: ModerationState, createdAt = new Date().toIS
 
 const uniqueNote = () => `harassment: Mocks an athlete ${randomUUID()}`;
 
-const decisionsOn = async (note: string) =>
-  (await loadReviews(db)).filter((review) => review.note === note).map(({ decision }) => decision);
+const decisionsOn = async (note: string) => {
+  const reviews = await loadReviews(db);
+
+  return reviews.filter((review) => review.note === note).map(({ decision }) => decision);
+};
 
 test(
   "showing a letter the model held is a lesson, and hiding it again turns that around",
