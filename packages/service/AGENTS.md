@@ -49,6 +49,8 @@ Without `RESEND_API_KEY`, `auth.requestPasswordReset` writes the reset link to t
 
 Notifications need no key of their own — the feed is the `Notification` table (`src/notification`) and push goes through Expo's service (`src/push`), authenticated with `EXPO_ACCESS_TOKEN` when it is set ([Expo: push security](https://docs.expo.dev/push-notifications/sending-notifications/#additional-security)). Once enhanced push security is on in the Expo dashboard, a send without the token is refused with `UNAUTHORIZED`, so the token is in production before that switch flips.
 
+A reply alerts the letter's author and everyone who has replied to it, once each and never the replier (`findReplyRecipients`, `src/post/reply-recipients.ts`). Only people who can open the letter are told: while it is held or hidden that is its author alone, and nobody hears from a writer they blocked. The stored row is the same for all of them; `notification.list` derives `isOwnLetter`, which picks the wording.
+
 ## Moderation
 
 `Post.status` is the one visibility rule: `PUBLISHED` shows to everyone, `HELD` (waiting for review) and `HIDDEN` (an admin kept it out) show only to their author. The `Feed` view and `postVisibleTo` read nothing else, and a post that isn't published sends no notification or push. `Post.heldBy` says who took it out of view (`MODEL`, `REPORTS` or `ADMIN`) and `Post.moderationNote` holds the model's `category: reason`; both are admin-only. The writer is never told: `createPost` does not return `status`, and the client celebrates as usual.

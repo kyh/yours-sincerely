@@ -22,7 +22,7 @@ const Page = async () => {
         <PageHeader title="Notifications" />
         <PageContent className="flex flex-col items-center gap-4">
           <p className="text-muted-foreground text-center text-sm">
-            Sign in to see replies to your love letters.
+            Sign in to see replies to letters you wrote or commented on.
           </p>
           <Link href="/auth/sign-in?next=/notifications" className={buttonVariants()}>
             Sign in

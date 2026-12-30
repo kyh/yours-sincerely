@@ -99,6 +99,8 @@ const letterText = (stamp: string) => `A letter written by an end-to-end test, r
 
 const commentText = (stamp: string) => `A reply written by an end-to-end test, run ${stamp}.`;
 
+const answerText = (stamp: string) => `An answer written by an end-to-end test, run ${stamp}.`;
+
 const publish = async (page: Page, content: string, form: Locator = page.locator("body")) => {
   await form.getByRole("textbox", { name: "Post content" }).fill(content);
   await form.getByRole("button", { name: "Publish" }).click();
@@ -365,6 +367,35 @@ export const FLOWS = {
       return "/notifications";
     },
     summary: "Hear about a reply to your letter, and open the letter from it",
+    visitor: "member",
+  },
+  "notifications-commented": {
+    files: [
+      `${APP}/notifications/notifications-page.tsx`,
+      "packages/service/src/post/reply-recipients.ts",
+    ],
+    route: "/notifications",
+    run: async ({ page, stamp }) => {
+      const row = page.getByRole("link", { name: "replied to a letter you commented on" });
+      const listed = await see(row);
+
+      await row.click();
+
+      return [
+        listed,
+        await see(article(page, letterText(stamp))),
+        await see(article(page, answerText(stamp))),
+      ];
+    },
+    start: async ({ stamp, stranger, visitor }) => {
+      const letterId = await write(stranger, letterText(stamp));
+
+      await write(visitor, commentText(stamp), letterId);
+      await write(stranger, answerText(stamp), letterId);
+
+      return "/notifications";
+    },
+    summary: "Hear about a new reply on a letter you commented on, and open the letter from it",
     visitor: "member",
   },
   "profile-name": {

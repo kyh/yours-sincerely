@@ -30,7 +30,7 @@ type NotificationCursor = NotificationPage["nextCursor"];
 type NotificationRow = NotificationPage["notifications"][number];
 
 const NotificationRowItem = ({ item, onPress }: { item: NotificationRow; onPress: () => void }) => {
-  const description = describeNotification({ actorName: item.actorName, kind: item.kind });
+  const description = describeNotification(item);
   const isUnread = item.readAt === null;
 
   return (
@@ -217,7 +217,7 @@ const NotificationsScreen = () => {
     content = (
       <View className="flex-1 items-center justify-center gap-4 px-5 py-5">
         <Text tone="muted" align="center" size="sm">
-          Sign in to see replies to your love letters.
+          Sign in to see replies to letters you wrote or commented on.
         </Text>
         <Button
           onPress={() => {

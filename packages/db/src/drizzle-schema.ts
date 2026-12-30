@@ -303,7 +303,7 @@ export const flag = pgTable(
 
 /**
  * One row per thing a user should hear about. Today that is only a comment on
- * a letter they wrote. Every FK cascades: a deleted comment, letter or account
+ * a letter they wrote or commented on. Every FK cascades: a deleted comment, letter or account
  * takes its notifications with it, so a row can never point at nothing.
  */
 export const notification = pgTable(

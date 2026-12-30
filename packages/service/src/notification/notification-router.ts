@@ -36,6 +36,7 @@ export const notificationRouter = {
         createdAt: notification.createdAt,
         id: notification.id,
         kind: notification.kind,
+        letterAuthorId: letter.userId,
         postId: notification.postId,
         readAt: notification.readAt,
       })
@@ -57,8 +58,9 @@ export const notificationRouter = {
     const hasMore = rows.length > limit;
     const pageItems = hasMore ? rows.slice(0, limit) : rows;
 
-    const notifications = pageItems.map(({ content, ...row }) => ({
+    const notifications = pageItems.map(({ content, letterAuthorId, ...row }) => ({
       ...row,
+      isOwnLetter: letterAuthorId === context.user.id,
       preview: previewOf(content),
     }));
 

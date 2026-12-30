@@ -27,12 +27,15 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const createFixture = async () => {
   const authorId = randomUUID();
   const commenterId = randomUUID();
+  const otherId = randomUUID();
+  const userIds = [authorId, commenterId, otherId];
   const letterId = randomUUID();
   const updatedAt = new Date().toISOString();
 
   await db.insert(user).values([
     { displayName: "Author", id: authorId },
     { displayName: "Commenter", id: commenterId },
+    { displayName: "Other", id: otherId },
   ]);
   await db.insert(post).values({
     content: "A letter that will be replied to",
@@ -43,9 +46,9 @@ const createFixture = async () => {
   });
 
   const cleanup = async () => {
-    await db.delete(block).where(inArray(block.blockerId, [authorId, commenterId]));
-    await db.delete(post).where(inArray(post.userId, [authorId, commenterId]));
-    await db.delete(user).where(inArray(user.id, [authorId, commenterId]));
+    await db.delete(block).where(inArray(block.blockerId, userIds));
+    await db.delete(post).where(inArray(post.userId, userIds));
+    await db.delete(user).where(inArray(user.id, userIds));
   };
 
   return {
@@ -55,8 +58,19 @@ const createFixture = async () => {
     commenter: await callerFor(commenterId),
     commenterId,
     letterId,
+    other: await callerFor(otherId),
+    otherId,
     updatedAt,
   };
+};
+
+const storedRecipients = async (commentId: string) => {
+  const rows = await db
+    .select({ userId: notification.userId })
+    .from(notification)
+    .where(eq(notification.commentId, commentId));
+
+  return rows.map((row) => row.userId).toSorted();
 };
 
 const capabilityOf = async (caller: Awaited<ReturnType<typeof callerFor>>) => {
@@ -126,6 +140,7 @@ test("a reply notifies the letter's author with a preview", { skip: dbSuiteSkip 
     const [row] = notifications;
     assert.ok(row);
     assert.equal(row.kind, "COMMENT");
+    assert.equal(row.isOwnLetter, true);
     assert.equal(row.postId, fixture.letterId);
     assert.equal(row.commentId, reply.id);
     assert.equal(row.actorName, "Commenter");
@@ -262,6 +277,194 @@ test(
     }
   },
 );
+
+test(
+  "a reply alerts the author and everyone who commented before, once each",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const { letterId: parentId } = fixture;
+
+    try {
+      const { post: first } = await fixture.commenter.post.createPost({
+        content: "First",
+        parentId,
+      });
+
+      const { post: second } = await fixture.commenter.post.createPost({
+        content: "Second",
+        parentId,
+      });
+
+      const { post: reply } = await fixture.other.post.createPost({
+        content: "Somebody else joins in",
+        createdBy: "Other",
+        parentId,
+      });
+
+      assert.ok(first && second && reply);
+      assert.deepEqual(await storedRecipients(first.id), [fixture.authorId]);
+      assert.deepEqual(await storedRecipients(second.id), [fixture.authorId]);
+      assert.deepEqual(
+        await storedRecipients(reply.id),
+        [fixture.authorId, fixture.commenterId].toSorted(),
+      );
+
+      const { notifications } = await fixture.commenter.notification.list({});
+      assert.equal(notifications.length, 1);
+      const [row] = notifications;
+      assert.ok(row);
+      assert.equal(row.commentId, reply.id);
+      assert.equal(row.postId, parentId);
+      assert.equal(row.actorName, "Other");
+      assert.equal(row.isOwnLetter, false);
+      assert.deepEqual(await fixture.commenter.notification.unreadCount(), { count: 1 });
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
+  "the author's own reply alerts the commenters, never the author",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const { letterId: parentId } = fixture;
+
+    try {
+      await fixture.commenter.post.createPost({ content: "A question", parentId });
+      const { post: answer } = await fixture.author.post.createPost({ content: "Yes", parentId });
+      assert.ok(answer);
+      assert.deepEqual(await storedRecipients(answer.id), [fixture.commenterId]);
+
+      const { post: thanks } = await fixture.commenter.post.createPost({
+        content: "Thank you",
+        parentId,
+      });
+
+      assert.ok(thanks);
+      assert.deepEqual(await storedRecipients(thanks.id), [fixture.authorId]);
+
+      const { notifications } = await fixture.author.notification.list({});
+      assert.ok(notifications.every((row) => row.isOwnLetter));
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
+  "a commenter who blocked the replier or the letter's author is not alerted",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const { letterId: parentId } = fixture;
+
+    try {
+      await fixture.commenter.post.createPost({ content: "Before any block", parentId });
+      await fixture.commenter.block.createBlock({ blockingId: fixture.otherId });
+
+      const { post: fromBlocked } = await fixture.other.post.createPost({
+        content: "Words the commenter asked never to see",
+        parentId,
+      });
+
+      assert.ok(fromBlocked);
+      assert.deepEqual(await storedRecipients(fromBlocked.id), [fixture.authorId]);
+
+      await fixture.commenter.block.deleteBlock({ blockingId: fixture.otherId });
+      await fixture.commenter.block.createBlock({ blockingId: fixture.authorId });
+
+      const { post: onBlockedLetter } = await fixture.other.post.createPost({
+        content: "On a letter the commenter can no longer open",
+        parentId,
+      });
+
+      assert.ok(onBlockedLetter);
+      assert.deepEqual(await storedRecipients(onBlockedLetter.id), [fixture.authorId]);
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test(
+  "a letter out of view alerts its author alone, and commenters lose what it sent",
+  { skip: dbSuiteSkip },
+  async () => {
+    const fixture = await createFixture();
+    const { letterId: parentId } = fixture;
+
+    try {
+      await fixture.commenter.post.createPost({ content: "While it showed", parentId });
+      await fixture.other.post.createPost({ content: "Also while it showed", parentId });
+      assert.deepEqual(await fixture.commenter.notification.unreadCount(), { count: 1 });
+
+      await db.update(post).set({ heldBy: "REPORTS", status: "HELD" }).where(eq(post.id, parentId));
+
+      const { post: late } = await fixture.other.post.createPost({
+        content: "After it was held",
+        parentId,
+      });
+
+      assert.ok(late);
+      assert.deepEqual(await storedRecipients(late.id), [fixture.authorId]);
+      assert.deepEqual(await fixture.commenter.notification.unreadCount(), { count: 0 });
+      const listed = await fixture.commenter.notification.list({});
+      assert.equal(listed.notifications.length, 0);
+      assert.deepEqual(await fixture.author.notification.unreadCount(), { count: 3 });
+    } finally {
+      await fixture.cleanup();
+    }
+  },
+);
+
+test("a held reply leaves a commenter's list and badge", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+  const { letterId: parentId } = fixture;
+
+  try {
+    await fixture.commenter.post.createPost({ content: "Here first", parentId });
+
+    const { post: reply } = await fixture.other.post.createPost({
+      content: "The community will hide this",
+      parentId,
+    });
+
+    assert.ok(reply);
+    assert.deepEqual(await fixture.commenter.notification.unreadCount(), { count: 1 });
+
+    await db.update(post).set({ heldBy: "REPORTS", status: "HELD" }).where(eq(post.id, reply.id));
+
+    assert.deepEqual(await fixture.commenter.notification.unreadCount(), { count: 0 });
+    const listed = await fixture.commenter.notification.list({});
+    assert.equal(listed.notifications.length, 0);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("deleting your comment stops its alerts", { skip: dbSuiteSkip }, async () => {
+  const fixture = await createFixture();
+  const { letterId: parentId } = fixture;
+
+  try {
+    const { post: comment } = await fixture.commenter.post.createPost({
+      content: "A comment the writer takes back",
+      parentId,
+    });
+
+    assert.ok(comment);
+    await fixture.commenter.post.deletePost({ postId: comment.id });
+
+    const { post: reply } = await fixture.other.post.createPost({ content: "Later", parentId });
+    assert.ok(reply);
+    assert.deepEqual(await storedRecipients(reply.id), [fixture.authorId]);
+  } finally {
+    await fixture.cleanup();
+  }
+});
 
 test("the unread badge stops counting at the cap", { skip: dbSuiteSkip }, async () => {
   const fixture = await createFixture();
