@@ -15,11 +15,7 @@ interface Lesson {
   reason: string;
 }
 
-/**
- * The only categories where showing a held letter teaches the model to hold
- * less. Danger to life, anything sexual (minors included) and letters the model
- * declined to read are left out: no review ever makes those looser.
- */
+// WARNING: never add threats, self_harm, sexual or other here: one released letter would then make danger to life easier to post.
 const LOOSENABLE_CATEGORIES: ReadonlySet<ModerationCategory> = new Set([
   "harassment",
   "hate",
@@ -141,7 +137,8 @@ interface LearningDependencies {
   logError: (message: string) => void;
 }
 
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const failureOf = (rejected: PromiseRejectedResult) =>
+  rejected.reason instanceof Error ? rejected.reason : new Error(String(rejected.reason));
 
 /**
  * A classifier that learns from reviews. The plain check always runs, and once
@@ -167,14 +164,14 @@ export const learningClassifier =
     ]);
 
     if (learned.status === "rejected") {
-      logError(`[moderation] past reviews not used: ${messageOf(learned.reason)}`);
+      logError(`[moderation] past reviews not used: ${failureOf(learned).message}`);
     }
 
     const answer = learned.status === "fulfilled" ? learned.value : null;
 
     if (plain.status === "rejected") {
       if (answer === null || answer.verdict.allowed || isDeclined(answer.verdict)) {
-        throw new Error(messageOf(plain.reason), { cause: plain.reason });
+        throw failureOf(plain);
       }
 
       return answer.verdict;

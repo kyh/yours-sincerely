@@ -10,10 +10,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 const REVIEWS_READ = 200;
 
-/**
- * When the model check went live (UTC, like `Post.createdAt`). A letter older
- * than this was never sent to the model, and hiding it does not send it now.
- */
+// WARNING: never move this earlier: letters written before the model check went live (UTC) were never sent to the model.
 const CHECK_LIVE_SINCE = "2026-12-24 08:00:00";
 
 /** The latest decisions, newest first. */
@@ -44,11 +41,9 @@ export const recordRestore = async (tx: Tx, postId: string, before: ModerationSt
       ? ({ decision: "SHOWN", note: before.moderationNote } satisfies Review)
       : null;
 
-  if (review === null || lessonFromReview({ ...review, decision: "KEPT" }) === null) {
-    await tx.delete(moderationReview).where(eq(moderationReview.postId, postId));
-  } else {
-    await saveReview(tx, postId, review);
-  }
+  await (review === null || lessonFromReview({ ...review, decision: "KEPT" }) === null
+    ? tx.delete(moderationReview).where(eq(moderationReview.postId, postId))
+    : saveReview(tx, postId, review));
 };
 
 /**
@@ -62,14 +57,12 @@ export const recordHide = async (tx: Tx, postId: string, before: ModerationState
       ? null
       : ({ decision: "KEPT", note: before.moderationNote } satisfies Review);
 
-  if (review !== null && lessonFromReview(review) !== null) {
-    await saveReview(tx, postId, review);
-  } else {
-    await tx
-      .update(moderationReview)
-      .set({ decision: "KEPT", reviewedAt: new Date().toISOString() })
-      .where(eq(moderationReview.postId, postId));
-  }
+  await (review === null || lessonFromReview(review) === null
+    ? tx
+        .update(moderationReview)
+        .set({ decision: "KEPT", reviewedAt: new Date().toISOString() })
+        .where(eq(moderationReview.postId, postId))
+    : saveReview(tx, postId, review));
 };
 
 /** The text of a hidden letter that has taught nothing yet and that the model has already been sent. */

@@ -20,13 +20,10 @@ const HELD_NOTE = "harassment: Mocks a well-known athlete";
 
 const DECLINED_NOTE = "other: The moderation model declined to read this letter.";
 
-const heldByModel = (moderationNote: string): ModerationState => ({
-  heldBy: "MODEL",
-  moderationNote,
-  status: "HELD",
-});
+const heldByModel = (moderationNote: string) =>
+  ({ heldBy: "MODEL", moderationNote, status: "HELD" }) satisfies ModerationState;
 
-const createFixture = async (state: ModerationState, createdAt?: string) => {
+const createFixture = async (state: ModerationState, createdAt = new Date().toISOString()) => {
   const adminId = randomUUID();
   const authorId = randomUUID();
   const letterId = randomUUID();
@@ -37,10 +34,10 @@ const createFixture = async (state: ModerationState, createdAt?: string) => {
   ]);
   await db.insert(post).values({
     ...state,
+    createdAt,
     content: "An invented letter, long enough to satisfy the content floor.",
     id: letterId,
     userId: authorId,
-    ...(createdAt === undefined ? {} : { createdAt }),
   });
 
   const caller = await callerFor(adminId);
