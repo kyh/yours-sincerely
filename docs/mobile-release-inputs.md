@@ -183,9 +183,10 @@ Do not add the upload certificate: users receive binaries signed with the app-si
 
 ## Notifications
 
-Notifications are rows in the `Notification` table, written by the API when someone
-replies to a letter, and pushed to phones through Expo's push service. The device
-credentials live in EAS; the server authenticates its sends with an Expo access token.
+Notifications are rows in the `Notification` table. When someone replies to a letter, the API
+writes one for its author and one for everyone who commented on it, and pushes them to phones
+through Expo's push service. The device credentials live in EAS; the server authenticates its
+sends with an Expo access token.
 
 - `EXPO_ACCESS_TOKEN`: Expo access token for push sends. Web/server only. Set it in
   Vercel production and deploy before turning on enhanced push security in the Expo

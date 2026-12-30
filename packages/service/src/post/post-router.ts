@@ -16,6 +16,7 @@ import { FOREIGN_KEY_VIOLATION, rethrowPgError } from "../pg-error.ts";
 import { sendPushToUser } from "../push/expo-push.ts";
 import { convertDbPostToFeedPost } from "./post-schema.ts";
 import { getPostHistoryFloor, notBlockedBy, postVisibleTo } from "./post-utils.ts";
+import { findReplyRecipients } from "./reply-recipients.ts";
 
 const findMyLikes = async (context: ORPCContext, postIds: string[]) => {
   const viewerId = context.user?.id;
@@ -67,26 +68,18 @@ export const postRouter = {
         inserted.parentId !== null &&
         inserted.parentId !== ""
           ? await tx.query.post.findFirst({
-              columns: { id: true, userId: true },
+              columns: { id: true, status: true, userId: true },
               where: { id: inserted.parentId ?? "" },
             })
           : undefined;
 
-      if (
-        !inserted ||
-        !parent ||
-        parent.userId === inserted.userId ||
-        inserted.status !== "PUBLISHED"
-      ) {
+      if (!inserted || !parent || inserted.status !== "PUBLISHED") {
         return { created: inserted, reply: null };
       }
 
-      const blocked = await tx.query.block.findFirst({
-        columns: { blockerId: true },
-        where: { blockerId: parent.userId, blockingId: inserted.userId },
-      });
+      const recipientIds = await findReplyRecipients(tx, parent, inserted.userId);
 
-      if (blocked) {
+      if (recipientIds.length === 0) {
         return { created: inserted, reply: null };
       }
 
@@ -94,13 +87,15 @@ export const postRouter = {
 
       await tx
         .insert(notification)
-        .values({
-          actorName,
-          commentId: inserted.id,
-          kind: "COMMENT",
-          postId: parent.id,
-          userId: parent.userId,
-        })
+        .values(
+          recipientIds.map((recipientId) => ({
+            actorName,
+            commentId: inserted.id,
+            kind: "COMMENT" as const,
+            postId: parent.id,
+            userId: recipientId,
+          })),
+        )
         .onConflictDoNothing({ target: [notification.userId, notification.commentId] });
 
       return {
@@ -108,8 +103,9 @@ export const postRouter = {
         reply: {
           actorName,
           commentPostId: inserted.id,
+          letterAuthorId: parent.userId,
           parentPostId: parent.id,
-          recipientId: parent.userId,
+          recipientIds,
         },
       };
     });
@@ -123,15 +119,23 @@ export const postRouter = {
           return;
         }
 
-        await sendPushToUser({
-          body: describeNotification({ actorName: reply.actorName, kind: "COMMENT" }),
-          data: {
-            commentPostId: reply.commentPostId,
-            parentPostId: reply.parentPostId,
-          } satisfies NewCommentNotificationData,
-          title: SITE.name,
-          userId: reply.recipientId,
-        });
+        await Promise.all(
+          reply.recipientIds.map(async (recipientId) => {
+            await sendPushToUser({
+              body: describeNotification({
+                actorName: reply.actorName,
+                isOwnLetter: recipientId === reply.letterAuthorId,
+                kind: "COMMENT",
+              }),
+              data: {
+                commentPostId: reply.commentPostId,
+                parentPostId: reply.parentPostId,
+              } satisfies NewCommentNotificationData,
+              title: SITE.name,
+              userId: recipientId,
+            });
+          }),
+        );
       });
     }
 

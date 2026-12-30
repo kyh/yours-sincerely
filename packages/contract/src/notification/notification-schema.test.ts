@@ -87,11 +87,11 @@ test("listNotificationsInput rejects a cursor timestamp Postgres cannot cast", (
 
 test("describeNotification is the one sentence both the row and the push use", () => {
   assert.equal(
-    describeNotification({ actorName: "Kai", kind: "COMMENT" }),
+    describeNotification({ actorName: "Kai", isOwnLetter: true, kind: "COMMENT" }),
     "Kai replied to your letter",
   );
   assert.equal(
-    describeNotification({ actorName: "Anonymous", kind: "COMMENT" }),
-    "Anonymous replied to your letter",
+    describeNotification({ actorName: "Anonymous", isOwnLetter: false, kind: "COMMENT" }),
+    "Anonymous replied to a letter you commented on",
   );
 });

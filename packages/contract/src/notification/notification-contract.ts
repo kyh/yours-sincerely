@@ -9,6 +9,8 @@ export interface NotificationItem {
   commentId: string;
   createdAt: string;
   id: string;
+  /** False when the reader commented on the letter rather than wrote it. */
+  isOwnLetter: boolean;
   kind: NotificationKind;
   postId: string;
   /** The comment, cut to `NOTIFICATION_PREVIEW_MAX_CHARS` graphemes, so no emoji is split. */

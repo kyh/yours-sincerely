@@ -110,7 +110,7 @@ export const PushNotificationRegistration = () => {
         <Text tone="muted" size="sm">
           {prompt.action === "retry"
             ? "Notifications are allowed, but this device still needs to register."
-            : "Get a quiet notification when someone responds to your letter."}
+            : "Get a quiet notification when someone responds to a letter you wrote or commented on."}
         </Text>
       </View>
       <Button

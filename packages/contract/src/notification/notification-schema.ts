@@ -58,10 +58,17 @@ export const NOTIFICATION_PREVIEW_MAX_CHARS = 140;
  * The one sentence both the in-app row and the push body use, so the two
  * never describe the same event differently.
  */
-export const describeNotification = (input: { kind: NotificationKind; actorName: string }) => {
+export const describeNotification = (input: {
+  actorName: string;
+  /** Whether the reader wrote the letter, rather than commented on it. */
+  isOwnLetter: boolean;
+  kind: NotificationKind;
+}) => {
   switch (input.kind) {
     case "COMMENT": {
-      return `${input.actorName} replied to your letter`;
+      return input.isOwnLetter
+        ? `${input.actorName} replied to your letter`
+        : `${input.actorName} replied to a letter you commented on`;
     }
 
     default: {
