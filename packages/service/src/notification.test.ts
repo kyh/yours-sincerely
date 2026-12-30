@@ -287,12 +287,12 @@ test(
 
     try {
       const { post: first } = await fixture.commenter.post.createPost({
-        content: "First",
+        content: "The first comment",
         parentId,
       });
 
       const { post: second } = await fixture.commenter.post.createPost({
-        content: "Second",
+        content: "The second comment",
         parentId,
       });
 
@@ -333,13 +333,18 @@ test(
     const { letterId: parentId } = fixture;
 
     try {
-      await fixture.commenter.post.createPost({ content: "A question", parentId });
-      const { post: answer } = await fixture.author.post.createPost({ content: "Yes", parentId });
+      await fixture.commenter.post.createPost({ content: "A question for the author", parentId });
+
+      const { post: answer } = await fixture.author.post.createPost({
+        content: "An answer from the author",
+        parentId,
+      });
+
       assert.ok(answer);
       assert.deepEqual(await storedRecipients(answer.id), [fixture.commenterId]);
 
       const { post: thanks } = await fixture.commenter.post.createPost({
-        content: "Thank you",
+        content: "Thanks for answering",
         parentId,
       });
 
@@ -425,7 +430,7 @@ test("a held reply leaves a commenter's list and badge", { skip: dbSuiteSkip }, 
   const { letterId: parentId } = fixture;
 
   try {
-    await fixture.commenter.post.createPost({ content: "Here first", parentId });
+    await fixture.commenter.post.createPost({ content: "Somebody was here first", parentId });
 
     const { post: reply } = await fixture.other.post.createPost({
       content: "The community will hide this",
@@ -458,7 +463,11 @@ test("deleting your comment stops its alerts", { skip: dbSuiteSkip }, async () =
     assert.ok(comment);
     await fixture.commenter.post.deletePost({ postId: comment.id });
 
-    const { post: reply } = await fixture.other.post.createPost({ content: "Later", parentId });
+    const { post: reply } = await fixture.other.post.createPost({
+      content: "A reply after that",
+      parentId,
+    });
+
     assert.ok(reply);
     assert.deepEqual(await storedRecipients(reply.id), [fixture.authorId]);
   } finally {
