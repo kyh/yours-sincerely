@@ -37,9 +37,6 @@ export const postStatus = pgEnum("PostStatus", ["PUBLISHED", "HELD", "HIDDEN"]);
  */
 export const moderationSource = pgEnum("ModerationSource", ["MODEL", "REPORTS", "ADMIN"]);
 
-/** What an admin decided about a letter: `SHOWN` overrules the model's hold, `KEPT` keeps it hidden. */
-export const reviewDecision = pgEnum("ReviewDecision", ["SHOWN", "KEPT"]);
-
 /** `FLAG_REASONS` in `@repo/contract/flag/flag-schema`; a service test checks the two match. */
 export const flagReason = pgEnum("FlagReason", [
   "harassment",
@@ -112,13 +109,17 @@ export const post = pgTable(
       .primaryKey()
       .notNull()
       .$defaultFn(() => randomUUID()),
-    /** Who took the post out of view; null while it is `PUBLISHED`. Admin-only. */
+    /**
+     * Who took the post out of view. Null while it is `PUBLISHED`, unless an
+     * admin showed it against the model's hold, which stays `MODEL`. Admin-only.
+     */
     heldBy: moderationSource(),
     /** Real `Like` rows for this post. NOT including `baseLikeCount`. */
     likeCount: integer().default(0).notNull(),
     /**
-     * Why the model held the post (`category: reason`); null otherwise.
-     * Admin-only: it never goes on the wire.
+     * The model's `category: reason` for a post it held or an admin hid; null
+     * otherwise. The model check learns from it. Admin-only: it never goes on
+     * the wire.
      */
     moderationNote: text(),
     parentId: text(),
@@ -388,28 +389,6 @@ export const pushToken = pgTable(
       name: "PushToken_userId_fkey",
     }).onDelete("cascade"),
     index("PushToken_userId_idx").using("btree", table.userId.asc().nullsLast().op("text_ops")),
-  ],
-);
-
-/**
- * What the moderation model learns from: an admin's latest decision on a letter,
- * one row per letter. `note` is the model's own `category: reason`, never the
- * letter's text, and the row goes when the letter is deleted.
- */
-export const moderationReview = pgTable(
-  "ModerationReview",
-  {
-    decision: reviewDecision().notNull(),
-    note: text().notNull(),
-    postId: text().primaryKey().notNull(),
-    reviewedAt: timestamp({ mode: "string", precision: 3 }).notNull().$defaultFn(isoNow),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.postId],
-      foreignColumns: [post.id],
-      name: "ModerationReview_postId_fkey",
-    }).onDelete("cascade"),
   ],
 );
 

@@ -3,7 +3,7 @@ import { isDeclined, MODERATION_SYSTEM_PROMPT, verdictFromNote } from "./moderat
 
 type ModerationCategory = ModerationVerdict["category"];
 
-/** An admin's stored decision on one letter, and the model's words for it. */
+/** An admin's decision on one letter, and the model's words for it. */
 export interface Review {
   decision: "SHOWN" | "KEPT";
   note: string;
