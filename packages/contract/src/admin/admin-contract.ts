@@ -40,7 +40,7 @@ interface AdminPost {
   createdAt: string;
   createdBy: string | null;
   flagCount: number;
-  /** Who took it out of view; null while it is published. */
+  /** Who took it out of view. A published letter has one only if the model held it and an admin showed it. */
   heldBy: ModerationSource | null;
   /** Out of the feed and off its letter's page for everyone but its author. */
   hidden: boolean;
@@ -48,7 +48,7 @@ interface AdminPost {
   permalinkHidden: boolean;
   id: string;
   likeCount: number;
-  /** The model's `category: reason` when it held the letter. */
+  /** The model's `category: reason` when it held the letter or described one an admin hid. */
   moderationNote: string | null;
   parentId: string | null;
   status: PostStatus;

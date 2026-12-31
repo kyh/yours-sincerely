@@ -9,7 +9,9 @@ export const FLAG_HIDE_THRESHOLD = 3;
 
 /**
  * The moderation columns of a `Post` row. `heldBy` and `moderationNote` are
- * null while it is `PUBLISHED`.
+ * null while it is `PUBLISHED`, except on a letter an admin showed against the
+ * model's hold: it keeps both, which is what the model check learns from
+ * (`reviews.ts`).
  */
 export interface ModerationState {
   heldBy: ModerationSource | null;
@@ -44,7 +46,8 @@ export const PUBLISHED_STATE: ModerationState = {
  *   PUBLISHED → HELD. A letter already out of view stays as it is, so a report
  *   never undoes a review.
  * - `adminHid`: PUBLISHED or HELD → HIDDEN, keeping who first held it.
- * - `adminRestored`: HELD or HIDDEN → PUBLISHED.
+ * - `adminRestored`: HELD or HIDDEN → PUBLISHED, keeping the note of a letter the
+ *   model held.
  * - `adminDismissed`: no change; it only judges a showing letter's reports.
  */
 export const nextModerationState: (
@@ -77,5 +80,11 @@ export const nextModerationState: (
     return null;
   }
 
-  return current.status === "PUBLISHED" ? null : PUBLISHED_STATE;
+  if (current.status === "PUBLISHED") {
+    return null;
+  }
+
+  return current.heldBy === "MODEL"
+    ? { heldBy: "MODEL", moderationNote: current.moderationNote, status: "PUBLISHED" }
+    : PUBLISHED_STATE;
 };

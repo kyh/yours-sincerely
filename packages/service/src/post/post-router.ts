@@ -38,7 +38,7 @@ const authed = os.post.use(requireUser);
 export const postRouter = {
   createPost: os.post.createPost.handler(async ({ context, input }) => {
     const userId = await createUserIfNotExists(context, input.createdBy);
-    const moderation = await moderatePost(input.content);
+    const moderation = await moderatePost(context.db, input.content);
 
     const { created, reply } = await context.db.transaction(async (tx) => {
       const [inserted] = await rethrowPgError(

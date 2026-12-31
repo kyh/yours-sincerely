@@ -59,9 +59,19 @@ Every change goes through one pure state machine, `nextModerationState` (`src/mo
 
 - **Model**: `post.createPost` asks an OpenAI model (`openai/gpt-6-luna`) through the Vercel AI Gateway (`moderation.ts`, logic and prompt in `moderation-core.ts`) after the writer's identity is settled and before the insert. A flagged letter is inserted `HELD` by `MODEL`.
 - **Reports**: `reportPost` writes the flag through `recordReport`, which in the same transaction holds a published letter once `flagCount` passes `FLAG_HIDE_THRESHOLD` (more than 3 flags that count, where only established flaggers count; see `sql/010-flagger.sql`).
-- **Restore** (`admin.restorePost`): back to `PUBLISHED`, clears `heldBy` and the note, and sets every flag on the post resolved and not counting, so the same reports can't hold it again. That is the one place the app writes `countsTowardHide`, and it only ever writes `false`.
+- **Restore** (`admin.restorePost`): back to `PUBLISHED`, clears `heldBy` and the note (unless the model held it: then both stay, as a lesson), and sets every flag on the post resolved and not counting, so the same reports can't hold it again. That is the one place the app writes `countsTowardHide`, and it only ever writes `false`.
 - **Dismiss reports** (`admin.dismissReports`): the same to the reports, only while the letter is still showing; CONFLICT once it is held or hidden, so a stale queue never republishes it.
 - **Keep hidden** (`admin.hidePost`): `HIDDEN`, keeping `heldBy` (or `ADMIN` if it was showing), and resolves its open flags.
+
+**The model check learns from Restore and Keep hidden.** There is no table of its own: `loadReviews` (`src/moderation/reviews.ts`) reads the decisions off `Post`. A `HIDDEN` letter with a `moderationNote` was kept back; a `PUBLISHED` one still marked `heldBy = MODEL` was shown against the model's hold. Only the note is used, never the letter's text, and deleting the letter forgets it. Once there are reviews, `learningClassifier` (`learning-core.ts`) asks the model twice at the same time, once with the plain prompt and once with the reviews added, and `settleVerdicts` picks:
+
+- The plain answer stands unless a review **in the same category** backs the change: a kept back letter to start holding, a shown one to stop.
+- **Showing a letter never loosens `threats`, `self_harm`, `sexual` or `other`**, or a refusal. Those reviews never reach the prompt, and a plain hold there is final whatever the second answer says. Don't move that into the prompt: a prompt can be talked round, this can't.
+- A letter hidden after the model let it through has no reason to learn from, so `describeHiddenPost` asks the model for one after the response and marks the letter `ADMIN`. It skips letters older than the check, which the model was never sent.
+- A reason was written about an untrusted letter, so `lessonFromReview` cuts it to one short line and drops any with a link, handle or number.
+- If the reviews can't be read or the second call fails, the plain answer is used and the log says `[moderation] past reviews not used`.
+
+Use the admin page rather than editing a status in the database: a restore that also clears `heldBy` and the note teaches nothing.
 
 The gateway is reached with the OpenAI SDK pointed at `https://ai-gateway.vercel.sh/v1` (chat completions, structured output). On Vercel it authenticates with the deployment's OIDC token (`@vercel/oidc`, read per request because it rotates), so production and previews need no key; anywhere else `AI_GATEWAY_API_KEY` turns it on ([AI Gateway: OIDC](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc)). Locally without a key the check is off.
 

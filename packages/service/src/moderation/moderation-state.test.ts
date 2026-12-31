@@ -73,12 +73,34 @@ test("keeping a letter hidden remembers who held it", () => {
   assert.equal(nextModerationState(hidden, { kind: "adminHid" }), null);
 });
 
-test("restoring publishes a held or hidden letter and clears why it was held", () => {
-  for (const current of [heldByModel, heldByReports, hidden]) {
+test("restoring publishes a letter, keeping only what the model held it for", () => {
+  const hiddenByAdmin: Current = { ...hidden, heldBy: "ADMIN" };
+  const shown = { heldBy: "MODEL", moderationNote: "hate: slur", status: "PUBLISHED" };
+
+  for (const current of [heldByModel, hidden]) {
+    assert.deepEqual(nextModerationState(current, { kind: "adminRestored" }), shown);
+  }
+
+  for (const current of [heldByReports, hiddenByAdmin]) {
     assert.deepEqual(nextModerationState(current, { kind: "adminRestored" }), PUBLISHED_STATE);
   }
 
   assert.equal(nextModerationState(published, { kind: "adminRestored" }), null);
+});
+
+test("a letter shown against the model's hold can be held by reports or hidden again", () => {
+  const shown: Current = { ...heldByModel, status: "PUBLISHED" };
+
+  assert.deepEqual(nextModerationState({ ...shown, flagCount: 9 }, { kind: "reported" }), {
+    heldBy: "REPORTS",
+    moderationNote: null,
+    status: "HELD",
+  });
+  assert.deepEqual(nextModerationState(shown, { kind: "adminHid" }), {
+    heldBy: "MODEL",
+    moderationNote: "hate: slur",
+    status: "HIDDEN",
+  });
 });
 
 test("dismissing reports never changes a letter's state", () => {

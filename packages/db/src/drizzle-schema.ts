@@ -109,13 +109,17 @@ export const post = pgTable(
       .primaryKey()
       .notNull()
       .$defaultFn(() => randomUUID()),
-    /** Who took the post out of view; null while it is `PUBLISHED`. Admin-only. */
+    /**
+     * Who took the post out of view. Null while it is `PUBLISHED`, unless an
+     * admin showed it against the model's hold, which stays `MODEL`. Admin-only.
+     */
     heldBy: moderationSource(),
     /** Real `Like` rows for this post. NOT including `baseLikeCount`. */
     likeCount: integer().default(0).notNull(),
     /**
-     * Why the model held the post (`category: reason`); null otherwise.
-     * Admin-only: it never goes on the wire.
+     * The model's `category: reason` for a post it held or an admin hid; null
+     * otherwise. The model check learns from it. Admin-only: it never goes on
+     * the wire.
      */
     moderationNote: text(),
     parentId: text(),
