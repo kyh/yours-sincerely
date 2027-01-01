@@ -52,7 +52,7 @@ export const PostsPanel = ({ userId }: { userId?: string }) => {
             className={buttonVariants({ size: "sm", variant: "secondary" })}
           >
             One writer only
-            <XIcon aria-label="Show every writer" />
+            <XIcon data-icon="inline-end" aria-label="Show every writer" />
           </Link>
         )}
       </div>

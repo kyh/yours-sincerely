@@ -27,9 +27,9 @@ import { Spinner } from "#/components/spinner.tsx";
 import { DESKTOP_QUERY, useMediaQuery } from "#/hooks/use-media-query.ts";
 
 const itemClassName =
-  "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative flex w-full cursor-default items-center gap-2 rounded-[calc(var(--radius-md)-(--spacing(1)))] px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-const rowClassName = cn(itemClassName, "h-10 justify-start");
+const rowClassName = cn(itemClassName, "h-10 justify-start px-5");
 
 interface ResponsiveMenuContextValue {
   isDesktop: boolean;

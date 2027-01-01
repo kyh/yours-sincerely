@@ -6,7 +6,7 @@ import { Spinner } from "#/components/spinner.tsx";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[border-color,box-shadow,translate,opacity,background-color,color] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent text-sm font-medium whitespace-nowrap transition-[border-color,box-shadow,translate,opacity,background-color,color] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 control-pad [--edge:1px] [--icon:--spacing(4)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon)",
   {
     compoundVariants: [
       { className: "[&>:first-child]:bg-primary", loading: true, variant: "default" },
@@ -29,19 +29,20 @@ const buttonVariants = cva(
         true: "data-disabled:opacity-100",
       },
       size: {
-        action: "h-8 gap-1.5 rounded-lg p-2 text-base font-normal",
+        action:
+          "h-(--h) gap-1.5 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) text-base font-normal [--h:--spacing(8)] [--px:--spacing(1.5)] [--r:var(--radius-lg)]",
         default:
-          "h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "h-(--h) gap-1.5 px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) in-data-[slot=button-group]:rounded-full [--h:--spacing(9)] [--px:--spacing(2.25)] [--r:calc(var(--h)/2)]",
         icon: "size-9",
         "icon-action": "size-8 rounded-lg",
         "icon-lg": "size-10",
         "icon-sm":
           "size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-full",
         "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),8px)] in-data-[slot=button-group]:rounded-full [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        sm: "h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+          "size-6 rounded-[min(var(--radius-md),8px)] in-data-[slot=button-group]:rounded-full [--icon:--spacing(3)]",
+        lg: "h-(--h) gap-1.5 px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) [--h:--spacing(10)] [--px:--spacing(2.25)] [--r:calc(var(--h)/2)]",
+        sm: "h-(--h) gap-1 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) in-data-[slot=button-group]:rounded-full [--h:--spacing(8)] [--px:--spacing(2.25)] [--r:min(var(--radius-md),10px)]",
+        xs: "h-(--h) gap-1 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) text-xs in-data-[slot=button-group]:rounded-full [--h:--spacing(6)] [--icon:--spacing(3)] [--px:--spacing(1.75)] [--r:min(var(--radius-md),8px)]",
       },
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
@@ -51,7 +52,7 @@ const buttonVariants = cva(
           "hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         outline:
-          "border-border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-border bg-background bg-clip-padding shadow-xs hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
       },

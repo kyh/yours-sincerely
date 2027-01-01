@@ -38,7 +38,7 @@ export const DeletePostButton = ({ postId }: { postId: string }) => {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button size="sm" variant="destructive" />}>
-        <Trash2Icon aria-hidden="true" />
+        <Trash2Icon data-icon="inline-start" aria-hidden="true" />
         Delete
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -93,7 +93,7 @@ const BanUserButton = ({ displayName, userId }: BanProps) => {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button size="sm" variant="destructive" />}>
-        <BanIcon aria-hidden="true" />
+        <BanIcon data-icon="inline-start" aria-hidden="true" />
         Ban
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -157,7 +157,7 @@ const UnbanUserButton = ({ displayName, userId }: BanProps) => {
         unban.mutate({ userId });
       }}
     >
-      <UndoIcon aria-hidden="true" />
+      <UndoIcon data-icon="inline-start" aria-hidden="true" />
       Unban
     </Button>
   );
@@ -203,7 +203,7 @@ export const RestorePostButton = ({ postId }: { postId: string }) => {
         restore.mutate({ postId });
       }}
     >
-      <CheckIcon aria-hidden="true" />
+      <CheckIcon data-icon="inline-start" aria-hidden="true" />
       Restore
     </Button>
   );
@@ -246,7 +246,7 @@ export const DismissReportsButton = ({
         dismiss.mutate({ postId, reportsSeenAt });
       }}
     >
-      <CheckIcon aria-hidden="true" />
+      <CheckIcon data-icon="inline-start" aria-hidden="true" />
       Dismiss reports
     </Button>
   );
@@ -279,7 +279,7 @@ export const HidePostButton = ({ postId }: { postId: string }) => {
         hide.mutate({ postId });
       }}
     >
-      <EyeOffIcon aria-hidden="true" />
+      <EyeOffIcon data-icon="inline-start" aria-hidden="true" />
       Keep hidden
     </Button>
   );

@@ -220,7 +220,7 @@ export const LikeButton = ({ post }: Props) => {
       aria-busy={mutationPending}
       onClick={toggleLike}
     >
-      <div className="relative">
+      <div className="relative" data-icon="inline-start">
         {burst !== null && <CircleAnimation />}
         {burst !== null && <BurstAnimation spreads={burst} />}
         {burst === null ? (

@@ -60,7 +60,7 @@ export const PostContent = ({
           <span>Yours Sincerely,</span>
           {post.userId && <ProfileLink userId={post.userId} displayName={post.createdBy} />}
         </div>
-        <div className="text-muted-foreground mt-3 flex items-center justify-between sm:mt-0 sm:gap-1">
+        <div className="text-muted-foreground -mx-2 mt-3 flex items-center justify-between sm:mt-0 sm:ml-0 sm:gap-1">
           {showComment && <CommentButton post={post} />}
           <LikeButton post={post} />
           {showTimer && <TimerButton post={post} />}

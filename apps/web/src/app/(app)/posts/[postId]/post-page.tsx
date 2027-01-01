@@ -38,8 +38,13 @@ export const PostPage = ({ postId }: Props) => {
   return (
     <>
       <header className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={goBack}>
-          <ArrowLeftIcon className="size-4" />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ml-[calc(var(--pad-icon)+var(--edge))]"
+          onClick={goBack}
+        >
+          <ArrowLeftIcon data-icon="inline-start" />
           Back
         </Button>
         <p className="text-xs">{stats.text}</p>
