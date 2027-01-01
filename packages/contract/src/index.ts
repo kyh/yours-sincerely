@@ -1,6 +1,6 @@
 import type {
-  InferContractRouterInputs,
-  InferContractRouterOutputs,
+  InferRouterContractInputs,
+  InferRouterContractOutputs,
   RouterContractClient,
 } from "@orpc/contract";
 
@@ -34,9 +34,9 @@ type Contract = typeof contract;
 
 export type ContractClient = RouterContractClient<Contract>;
 
-type RouterInputs = InferContractRouterInputs<Contract>;
+type RouterInputs = InferRouterContractInputs<Contract>;
 
-export type RouterOutputs = InferContractRouterOutputs<Contract>;
+export type RouterOutputs = InferRouterContractOutputs<Contract>;
 
 export type { FeedPost, WirePost } from "./post/post-contract.ts";
 
