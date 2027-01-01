@@ -20,7 +20,7 @@ import type { TabHref } from "#/lib/use-tab-navigation.ts";
 
 const routeTitles = new Map([
   ["/", "Home"],
-  ["/auth/password-reset", "Request password reset"],
+  ["/auth/password-reset", "Reset password"],
   ["/auth/password-update", "Set New Password"],
   ["/auth/sign-in", "Welcome back"],
   ["/auth/sign-up", "Sign up"],

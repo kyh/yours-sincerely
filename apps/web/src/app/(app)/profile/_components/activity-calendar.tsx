@@ -108,7 +108,12 @@ export const ActivityCalendar = ({ heatmap: { monthLabels, weeks }, theme }: Pro
 
   return (
     <article style={{ maxWidth: width }}>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="calendar">
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        className="calendar h-auto max-w-full overflow-visible"
+      >
         {renderLabels()}
         {renderBlocks()}
       </svg>

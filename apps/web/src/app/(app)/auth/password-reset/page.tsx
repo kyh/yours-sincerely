@@ -7,12 +7,12 @@ import { NOINDEX } from "#/lib/seo.ts";
 
 export const metadata: Metadata = {
   robots: NOINDEX,
-  title: "Request Password Reset",
+  title: "Reset Password",
 };
 
 const Page = () => (
   <>
-    <PageHeader title="Request password reset" />
+    <PageHeader title="Reset password" />
     <PageContent className="flex flex-col gap-5">
       <RequestPasswordResetForm />
       <p className="px-8 text-center text-xs text-muted-foreground">
