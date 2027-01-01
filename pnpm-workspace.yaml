@@ -8,10 +8,10 @@ catalog:
   "@capacitor/core": ^8.6.2
   "@capacitor/splash-screen": ^8.0.2
   "@kyh/tsconfig": ^1.4.1
-  "@orpc/client": 2.0.0-beta.55
-  "@orpc/contract": 2.0.0-beta.55
-  "@orpc/server": 2.0.0-beta.55
-  "@orpc/tanstack-query": 2.0.0-beta.55
+  "@orpc/client": ^2.0.1
+  "@orpc/contract": ^2.0.1
+  "@orpc/server": ^2.0.1
+  "@orpc/tanstack-query": ^2.0.1
   "@tailwindcss/postcss": ^4.3.5
   "@tanstack/react-query": ^5.108.10
   "@types/node": ^26.6.12
