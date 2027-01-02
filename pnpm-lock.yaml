@@ -301,12 +301,18 @@ importers:
       '@repo/contract':
         specifier: workspace:*
         version: link:packages/contract
+      '@repo/db':
+        specifier: workspace:*
+        version: link:packages/db
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
       dotenv-cli:
         specifier: 'catalog:'
         version: 11.1.0
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.6(@opentelemetry/api@1.9.1)(postgres@4.4.0)(zod@4.6.7)
       knip:
         specifier: ^6.58.0
         version: 6.58.0
