@@ -4,7 +4,6 @@ Drizzle schema, the `sql/` half of the schema, the Postgres client and the local
 
 ```bash
 pnpm -F db studio     # Drizzle Studio
-pnpm -F db seed       # Run seed script
 pnpm -F db apply-sql  # Re-apply sql/ only (push already does this)
 pnpm -F db push:test  # Create the test database if missing and push both halves to it
 pnpm -F db push:check # Fail unless a second push would change nothing
