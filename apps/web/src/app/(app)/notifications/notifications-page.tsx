@@ -47,6 +47,7 @@ const MarkAllReadButtonInner = () => {
     <Button
       variant="ghost"
       size="sm"
+      className="-mr-[calc(var(--pad-label)+var(--edge))]"
       loading={markRead.isPending}
       onClick={() => {
         markRead.mutate({ scope: "all" });

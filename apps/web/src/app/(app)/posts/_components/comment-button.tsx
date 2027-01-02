@@ -15,7 +15,7 @@ export const CommentButton = ({ post }: Props) => (
     className={cn(buttonVariants({ size: "action", variant: "ghost" }))}
     href={`/posts/${post.id}`}
   >
-    <MessageCircleIcon className="size-4" />
+    <MessageCircleIcon data-icon="inline-start" />
     <span className="min-w-3">
       <NumberFlow value={post.commentCount} />
       <span className="sr-only"> comments, click to see details</span>

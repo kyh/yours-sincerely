@@ -58,7 +58,7 @@ export const AsideHeader = () => {
     <div className="area-aside-header">
       <ResponsiveMenu open={open} onOpenChange={setOpen}>
         <ResponsiveMenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label="Open menu" />}
+          render={<Button variant="ghost" size="icon" className="-mr-0.5" aria-label="Open menu" />}
         >
           <ProfileAvatar
             className="size-8"

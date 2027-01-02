@@ -12,6 +12,11 @@ import { useKeyboardOpen } from "#/lib/use-keyboard-open.ts";
 import { useWorkspaceUser } from "#/lib/use-workspace-user.ts";
 import { orpc } from "#/orpc/browser.ts";
 
+const navLinkClassName = buttonVariants({
+  className: "[--icon-blank:2.5px] md:-ml-[calc(var(--pad-label)+var(--edge)+var(--icon-blank))]",
+  variant: "ghost",
+});
+
 const loadLottie = async () => {
   const { default: lottie } = await import("lottie-web/build/player/lottie_light");
 
@@ -99,18 +104,14 @@ export const Sidebar = () => {
 
   return (
     <section className="area-nav" data-keyboard-open={keyboardOpen ? "" : undefined}>
-      <nav className="bg-background flex w-full items-start justify-around gap-1 px-2 pb-2 md:-ml-4 md:w-auto md:flex-col md:px-0 md:py-5">
-        <Link
-          href="/"
-          className={buttonVariants({ variant: "ghost" })}
-          onMouseEnter={handleHomeMouseEnter}
-        >
+      <nav className="bg-background flex w-full items-start justify-around gap-1 px-2 pb-2 md:w-auto md:flex-col md:px-0 md:py-5">
+        <Link href="/" className={navLinkClassName} onMouseEnter={handleHomeMouseEnter}>
           <span ref={homeIconRef} className={iconClassName} aria-hidden="true" />
           <span className="sr-only md:not-sr-only">Home</span>
         </Link>
         <Link
           href="/notifications"
-          className={buttonVariants({ variant: "ghost" })}
+          className={navLinkClassName}
           onMouseEnter={handleBellMouseEnter}
         >
           <span className="relative">
@@ -123,14 +124,14 @@ export const Sidebar = () => {
         </Link>
         <Link
           href={user ? `/profile/${user.id}` : `/auth/sign-up`}
-          className={buttonVariants({ variant: "ghost" })}
+          className={navLinkClassName}
           onMouseEnter={handleUserMouseEnter}
         >
           <span ref={userIconRef} className={iconClassName} aria-hidden="true" />
           <span className="sr-only md:not-sr-only">Profile</span>
         </Link>
         {isAdmin && (
-          <Link href="/admin" className={buttonVariants({ variant: "ghost" })}>
+          <Link href="/admin" className={navLinkClassName}>
             <span className="relative">
               <ShieldIcon className="size-6" aria-hidden="true" />
               {reviewCount > 0 && (

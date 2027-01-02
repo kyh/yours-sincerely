@@ -82,6 +82,20 @@
   --ring: oklch(0.552 0.016 285.938);
 }
 
+/* The side padding of a control, from its own shape: height `--h`, corner radius `--r`, icon size
+   `--icon`, label padding `--px` and border width `--edge`. `--pad-icon` leaves an icon as much room
+   at the side as above and below it. `--pad-label` adds back the space a label loses to the rounded
+   corners: two corners cut `2r² (1 - π/4)`, spread over the height. Where CSS can't divide lengths,
+   the first form is exact for a pill and under 1px wide on smaller corners. */
+@utility control-pad {
+  --pad-icon: calc((var(--h) - var(--icon)) / 2 - var(--edge, 0px));
+  --pad-label: calc(var(--px) + var(--r) * 0.2146);
+
+  @supports (width: calc(1px * (1px / 1px))) {
+    --pad-label: calc(var(--px) + var(--r) * (1 - pi / 4) * (2 * var(--r) / var(--h)));
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

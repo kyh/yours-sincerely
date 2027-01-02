@@ -66,17 +66,17 @@ export const AppearanceSettings = ({ className }: { className?: string }) => {
         value={hydrated ? theme : null}
       >
         {themes.map((option) => (
-          <label className="flex flex-col items-center gap-1" key={option.id}>
+          <label className="relative flex flex-col items-start gap-1" key={option.id}>
             <RadioGroupItem
               id={option.id}
               value={option.id}
-              className="peer sr-only after:absolute after:inset-0"
+              className="peer sr-only absolute after:absolute after:inset-0"
             />
             <div
               style={{ background: option.color }}
               className="border-border peer-data-checked:border-ring size-10 cursor-pointer rounded-full border shadow-xs transition-colors"
             />
-            <span className="peer-data-unchecked:text-muted-foreground text-center text-xs">
+            <span className="peer-data-unchecked:text-muted-foreground text-xs">
               {option.label}
             </span>
           </label>
